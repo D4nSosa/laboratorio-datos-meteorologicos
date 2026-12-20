@@ -29,6 +29,8 @@ class SmnCapIngestionTests(unittest.TestCase):
         self.assertEqual(flat["area_descriptions"], ["Corrientes"])
         self.assertEqual(len(flat["areas"][0]["polygon"]), 1)
         self.assertEqual(len(record["content_hash"]), 64)
+        later = MODULE.parse_cap(CAP, "https://example.test/cap.xml", "alertas", "2026-12-20T13:15:00Z")
+        self.assertEqual(record["content_hash"], later["content_hash"])
 
     def test_rss_parser_reads_cap_links(self):
         rss = b"""<rss version="2.0"><channel><item><title>Tormentas</title><link>https://example.test/cap.xml</link></item></channel></rss>"""
