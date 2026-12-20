@@ -49,7 +49,7 @@ function updateRadarFrame(){
  const frame=frames[currentFrame];if(!frame||!map)return;
  const url=radarHost+frame.path+'/256/{z}/{x}/{y}/2/1_1.png';
  if(radarLayer)map.removeLayer(radarLayer);
- radarLayer=L.tileLayer(url,{opacity:.72,attribution:'Radar © RainViewer',crossOrigin:true,tileSize:256,maxNativeZoom:7,maxZoom:17});
+ radarLayer=L.tileLayer(url,{opacity:.72,attribution:'Radar © <a href="https://www.rainviewer.com/" target="_blank" rel="noopener noreferrer">RainViewer</a>',crossOrigin:true,tileSize:256,maxNativeZoom:7,maxZoom:17});
  if($('lnm-storm-show-radar')?.checked)radarLayer.addTo(map);
  const stamp=$('lnm-storm-frame-time');if(stamp)stamp.textContent=(frame.frame_kind==='nowcast'?'NOWCAST · ':'OBSERVADO · ')+when(new Date(Number(frame.time)*1000))+' UTC';
 }
