@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+"""Ingesta reproducible de alertas CAP oficiales del SMN.
+
+No genera alertas propias: conserva los documentos oficiales y sus revisiones.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import tempfile
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+PUBLIC_DIR = ROOT / "docs" / "datos" / "alertas"
+ARCHIVE_DIR = PUBLIC_DIR / "historico"
+FEEDS = {
+    "alertas": "https://ssl.smn.gob.ar/feeds/CAP/rss_alertaCAP_nuevo.xml",
+    "avisos_corto_plazo": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/rss_acpCAP.xml",
+}
+CAP_NS = {"cap": "urn:oasis:names:tc:emergency:cap:1.2"}
+USER_AGENT = "LaboratorioDatosMeteorologicos/1.0 (+https://github.com/D4nSosa/laboratorio-datos-meteorologicos)"
+
+
+def fetch(url: str) -> bytes:
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(request, timeout=35) as response:
+        return response.read()
+
+
+def child_text(node: ET.Element, name: str) -> str | None:
+    child = node.find(f"cap:{name}", CAP_NS)
+    if child is None:
+        child = node.find(name)
+    if child is None or child.text is None:
+        return None
+    return child.text.strip() or None
+
+
+def parse_cap(xml_bytes: bytes, cap_url: str, feed_type: str, fetched_at: str) -> dict[str, Any]:
+    root = ET.fromstring(xml_bytes)
+    infos = root.findall("cap:info", CAP_NS)
+    if not infos:
+        infos = [root]
+    info_blocks = []
+    for info in infos:
+        areas = []
+        for area in info.findall("cap:area", CAP_NS):
+            areas.append({
+                "description": child_text(area, "areaDesc"),
+                "polygon": [v.text.strip() for v in area.findall("cap:polygon", CAP_NS) if v.text],
+                "circle": [v.text.strip() for v in area.findall("cap:circle", CAP_NS) if v.text],
+                "geocodes": [
+                    {"name": child_text(g, "valueName"), "value": child_text(g, "value")}
+                    for g in area.findall("cap:geocode", CAP_NS)
+                ],
+            })
+        info_blocks.append({
+            "language": child_text(info, "language"),
+            "category": [v.text.strip() for v in info.findall("cap:category", CAP_NS) if v.text],
+            "event": child_text(info, "event"),
+            "response_type": [v.text.strip() for v in info.findall("cap:responseType", CAP_NS) if v.text],
+            "urgency": child_text(info, "urgency"),
+            "severity": child_text(info, "severity"),
+            "certainty": child_text(info, "certainty"),
+            "effective": child_text(info, "effective"),
+            "onset": child_text(info, "onset"),
+            "expires": child_text(info, "expires"),
+            "sender_name": child_text(info, "senderName"),
+            "headline": child_text(info, "headline"),
+            "description": child_text(info, "description"),
+            "instruction": child_text(info, "instruction"),
+            "web": child_text(info, "web"),
+            "areas": areas,
+        })
+    record = {
+        "identifier": child_text(root, "identifier"),
+        "sender": child_text(root, "sender"),
+        "sent": child_text(root, "sent"),
+        "status": child_text(root, "status"),
+        "message_type": child_text(root, "msgType"),
+        "scope": child_text(root, "scope"),
+        "references": child_text(root, "references"),
+        "feed_type": feed_type,
+        "cap_url": cap_url,
+        "fetched_at": fetched_at,
+        "info": info_blocks,
+    }
+    canonical = json.dumps(record, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    record["content_hash"] = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    return record
+
+
+def rss_items(xml_bytes: bytes) -> list[tuple[str, str]]:
+    root = ET.fromstring(xml_bytes)
+    items = root.findall(".//item")
+    if not items:
+        items = root.findall(".//{http://www.w3.org/2005/Atom}entry")
+    result = []
+    for item in items:
+        link = item.findtext("link")
+        if not link:
+            atom_link = item.find("{http://www.w3.org/2005/Atom}link")
+            link = atom_link.get("href") if atom_link is not None else None
+        title = item.findtext("title") or item.findtext("{http://www.w3.org/2005/Atom}title") or ""
+        if link and link.startswith("https://"):
+            result.append((title.strip(), link.strip()))
+    return result
+
+
+def parse_time(value: str | None) -> datetime | None:
+    if not value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        return parsed.astimezone(timezone.utc)
+    except ValueError:
+        return None
+
+
+def flatten(record: dict[str, Any]) -> dict[str, Any]:
+    info = record["info"][0] if record.get("info") else {}
+    areas = info.get("areas", [])
+    return {
+        "identifier": record.get("identifier"),
+        "sender": record.get("sender"),
+        "sent": record.get("sent"),
+        "status": record.get("status"),
+        "message_type": record.get("message_type"),
+        "feed_type": record.get("feed_type"),
+        "event": info.get("event"),
+        "headline": info.get("headline"),
+        "description": info.get("description"),
+        "instruction": info.get("instruction"),
+        "severity": info.get("severity"),
+        "urgency": info.get("urgency"),
+        "certainty": info.get("certainty"),
+        "effective": info.get("effective"),
+        "onset": info.get("onset"),
+        "expires": info.get("expires"),
+        "areas": areas,
+        "area_descriptions": [a.get("description") for a in areas if a.get("description")],
+        "cap_url": record.get("cap_url"),
+        "fetched_at": record.get("fetched_at"),
+        "content_hash": record.get("content_hash"),
+    }
+
+
+def atomic_json(path: Path, payload: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False) as handle:
+        json.dump(payload, handle, ensure_ascii=False, indent=2)
+        handle.write("\n")
+        temp_name = handle.name
+    os.replace(temp_name, path)
+
+
+def main() -> int:
+    now = datetime.now(timezone.utc)
+    fetched_at = now.isoformat(timespec="seconds").replace("+00:00", "Z")
+    records: list[dict[str, Any]] = []
+    errors: list[dict[str, str]] = []
+    for feed_type, feed_url in FEEDS.items():
+        try:
+            feed = fetch(feed_url)
+            for title, cap_url in rss_items(feed):
+                try:
+                    records.append(parse_cap(fetch(cap_url), cap_url, feed_type, fetched_at))
+                except Exception as exc:  # preserve feed-level visibility if one CAP document fails
+                    errors.append({"feed": feed_type, "title": title, "url": cap_url, "error": str(exc)})
+        except Exception as exc:
+            errors.append({"feed": feed_type, "url": feed_url, "error": str(exc)})
+
+    if not records and errors:
+        raise RuntimeError("No se pudo recuperar ningún documento CAP; no se reemplaza el snapshot anterior.")
+
+    # Keep every distinct official revision; never deduplicate only by title.
+    month_path = ARCHIVE_DIR / f"{now:%Y-%m}.json"
+    previous = json.loads(month_path.read_text(encoding="utf-8")) if month_path.exists() else {
+        "schema_version": "1.0.0", "month": f"{now:%Y-%m}", "records": []
+    }
+    known = {(r.get("identifier"), r.get("sent"), r.get("content_hash")) for r in previous["records"]}
+    added = 0
+    for record in records:
+        key = (record.get("identifier"), record.get("sent"), record.get("content_hash"))
+        if key not in known:
+            previous["records"].append(record)
+            known.add(key)
+            added += 1
+    previous["records"].sort(key=lambda r: (r.get("sent") or "", r.get("identifier") or ""))
+    atomic_json(month_path, previous)
+
+    current = []
+    for record in records:
+        flat = flatten(record)
+        if (record.get("status") or "").lower() not in {"actual", "system"}:
+            continue
+        if (record.get("message_type") or "").lower() not in {"alert", "update"}:
+            continue
+        expiries = [parse_time(i.get("expires")) for i in record.get("info", [])]
+        valid_expiries = [v for v in expiries if v]
+        if valid_expiries and max(valid_expiries) < now:
+            continue
+        if not valid_expiries:
+            continue
+        flat["active"] = True
+        current.append(flat)
+    current.sort(key=lambda r: (r.get("severity") or "", r.get("sent") or ""), reverse=True)
+    snapshot = {
+        "schema_version": "1.0.0",
+        "generated_at": fetched_at,
+        "source": "Servicio Meteorológico Nacional · CAP/RSS oficial",
+        "feeds": FEEDS,
+        "status": "ok" if not errors else "partial",
+        "errors": errors,
+        "active_count": len(current),
+        "alerts": current,
+    }
+    atomic_json(PUBLIC_DIR / "actuales.json", snapshot)
+    print(f"CAP recuperados: {len(records)} · revisiones nuevas archivadas: {added} · vigentes: {len(current)} · errores: {len(errors)}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
