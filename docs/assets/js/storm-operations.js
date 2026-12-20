@@ -8,7 +8,7 @@ const LIVE_IDS = new Set([1609,1536,1537,1576,1607,1656,1658,1433,1411,1601,1644
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = (v,d=1) => v == null || !Number.isFinite(Number(v)) ? '—' : Number(v).toLocaleString('es-AR',{maximumFractionDigits:d});
 const when = v => { if(!v)return 'Hora no informada';let d=new Date(v);if(Number.isNaN(d.getTime()))return v;return new Intl.DateTimeFormat('es-AR',{dateStyle:'short',timeStyle:'short'}).format(d); };
-let map, radarLayer, stationLayer, frames=[], currentFrame=0, playTimer=null, stations=[], readings=new Map(), modelRows=[], markers=new Map(), busy=false, radarHost='https://tilecache.rainviewer.com';
+let map, radarLayer, stationLayer, alertLayer, frames=[], currentFrame=0, playTimer=null, stations=[], readings=new Map(), modelRows=[], markers=new Map(), busy=false, radarHost='https://tilecache.rainviewer.com';
 function setStatus(message){const el=$('lnm-storm-status');if(el)el.textContent=message;}
 function parseObservedAt(value){if(!value)return null;let text=String(value);if(!/(Z|[+-]\d\d:\d\d)$/.test(text))text+='-03:00';const d=new Date(text);return Number.isNaN(d.getTime())?null:d;}
 function freshness(payload){const obs=payload?.latest_observation;if(!obs)return {state:'stale',label:'Sin lectura'};const d=parseObservedAt(obs.observed_at_local);if(!d)return {state:'stale',label:'Hora no verificable'};const age=(Date.now()-d.getTime())/3600000;if(age<=2)return {state:'fresh',label:'Reciente'};if(age<=12)return {state:'delayed',label:'Demorada'};return {state:'stale',label:'Antigua'};}
@@ -103,12 +103,42 @@ async function loadModelPotential(){
   $('lnm-storm-model-status').textContent='Open-Meteo · próximos 6 h · puntos de grilla próximos a estaciones. Son variables de pronóstico, no detecciones ni mediciones.';
  }catch(error){$('lnm-storm-model-status').textContent='No se pudo consultar el potencial convectivo modelado: '+error.message;}
 }
+function parseCapPoint(value){
+ const pair=String(value||'').trim().split(',');
+ if(pair.length<2)return null;
+ const lat=Number(pair[0]),lon=Number(pair[1]);
+ return Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180?[lat,lon]:null;
+}
+function alertTouchesRegion(alert){
+ const text=(alert.area_descriptions||[]).join(' ').toLocaleLowerCase('es');
+ if(/corrientes|misiones|nea|virasoro|santo tom[eé]|ituzaing[oó]/.test(text))return true;
+ return (alert.areas||[]).some(area=>(area.polygon||[]).some(poly=>
+  poly.trim().split(/\s+/).some(pair=>{const p=parseCapPoint(pair);return p&&p[0]>=-30&&p[0]<=-24&&p[1]>=-60&&p[1]<=-53.5;})
+ ));
+}
+function drawAlertGeometry(alert){
+ (alert.areas||[]).forEach(area=>{
+  (area.polygon||[]).forEach(raw=>{
+   const points=raw.trim().split(/\s+/).map(parseCapPoint).filter(Boolean);
+   if(points.length>=3){
+    L.polygon(points,{color:'#e7ad52',weight:2,fillColor:'#e7ad52',fillOpacity:.13}).bindPopup('<b>'+esc(alert.headline||alert.event||'Alerta SMN')+'</b><br>'+esc(area.description||'Área definida en CAP')+'<br>Vigencia hasta: '+esc(when(alert.expires))+'<br><a href="'+esc(alert.cap_url)+'" target="_blank" rel="noopener noreferrer">Documento oficial ↗</a>').addTo(alertLayer);
+   }
+  });
+  (area.circle||[]).forEach(raw=>{
+   const parts=raw.trim().split(/\s+/),center=parseCapPoint(parts[0]),radius=Number(parts[1]);
+   if(center&&Number.isFinite(radius)&&radius>0&&radius<=1000){
+    L.circle(center,{radius:radius*1000,color:'#e7ad52',weight:2,fillColor:'#e7ad52',fillOpacity:.1}).bindPopup('<b>'+esc(alert.headline||alert.event||'Alerta SMN')+'</b><br>'+esc(area.description||'Área definida en CAP')+'<br>Vigencia hasta: '+esc(when(alert.expires))+'<br><a href="'+esc(alert.cap_url)+'" target="_blank" rel="noopener noreferrer">Documento oficial ↗</a>').addTo(alertLayer);
+   }
+  });
+ });
+}
 async function loadAlerts(){
  const host=$('lnm-storm-alerts');if(!host)return;
  try{
   const data=await fetchJson(ALERTS);
   if(data.status==='pending_first_ingestion'){host.textContent='La ingesta oficial todavía no completó su primera ejecución.';return;}
-  const alerts=(data.alerts||[]).filter(a=>(a.area_descriptions||[]).join(' ').toLocaleLowerCase('es').match(/corrientes|misiones|nea|virasoro|santo tom[eé]|ituzaing[oó]/));
+  const alerts=(data.alerts||[]).filter(alertTouchesRegion);
+  if(alertLayer){alertLayer.clearLayers();alerts.forEach(drawAlertGeometry);}
   host.innerHTML=alerts.length?alerts.map(a=>'<article class="lnm-storm-alert"><b>'+esc(a.headline||a.event||'Aviso SMN')+'</b>'+esc((a.area_descriptions||[]).join(' · '))+' · vence '+esc(when(a.expires))+'<br><a href="'+esc(a.cap_url)+'" target="_blank" rel="noopener noreferrer">Documento oficial ↗</a></article>').join(''):'No hay coincidencias regionales en el snapshot actual. Consultá el mapa oficial del SMN para confirmar el área y vigencia.';
  }catch(error){host.textContent='No se pudo consultar el archivo de alertas: '+error.message+'. Estado desconocido.';}
 }
@@ -122,11 +152,12 @@ function init(){
  if(!$('lnm-storm-desk')||!window.L)return;
  map=L.map('lnm-storm-map',{zoomControl:true}).setView([-27.9,-56.7],7);
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap'}).addTo(map);
- stationLayer=L.layerGroup().addTo(map);
+ stationLayer=L.layerGroup().addTo(map);\n alertLayer=L.layerGroup().addTo(map);
  $('lnm-storm-show-radar')?.addEventListener('change',e=>{if(!radarLayer)return;if(e.target.checked)radarLayer.addTo(map);else map.removeLayer(radarLayer)});
  $('lnm-storm-frame')?.addEventListener('input',e=>{stopPlay();currentFrame=Number(e.target.value);updateRadarFrame()});
  $('lnm-storm-play')?.addEventListener('click',play);
  $('lnm-storm-show-stations')?.addEventListener('change',e=>{if(e.target.checked)stationLayer.addTo(map);else map.removeLayer(stationLayer)});
+ $('lnm-storm-show-alerts')?.addEventListener('change',e=>{if(e.target.checked)alertLayer.addTo(map);else map.removeLayer(alertLayer)});
  $('lnm-storm-refresh')?.addEventListener('click',refresh);
  refresh();
  window.setInterval(()=>{if(document.visibilityState==='visible')refresh()},10*60*1000);
