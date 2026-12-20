@@ -4,6 +4,7 @@ const $ = id => document.getElementById(id);
 const DATA = 'datos/alertas/actuales.json';
 const ARCHIVE_INDEX = 'datos/alertas/historico/indice.json';
 let archiveRecords = [];
+let archiveIndexUpdatedAt = null;
 const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date = value => {
   if (!value) return 'Horario no informado';
@@ -63,7 +64,7 @@ function renderArchive() {
   if (!host || !status) return;
   const query = $('lnm-smn-archive-search')?.value?.trim() || '';
   const rows = archiveRecords.filter(r => archiveRecordMatches(r, query)).slice().sort((a,b) => String(b.sent||'').localeCompare(String(a.sent||'')));
-  status.textContent = archiveRecords.length + ' documentos y revisiones recuperados en el mes seleccionado · ' + rows.length + ' coincidencias.';
+  status.textContent = archiveRecords.length + ' documentos y revisiones recuperados en el mes seleccionado · ' + rows.length + ' coincidencias.' + (archiveIndexUpdatedAt ? ' · índice actualizado ' + date(archiveIndexUpdatedAt) : '');
   if (!rows.length) {
     host.innerHTML = '<p class="lnm-alert-empty">No hay documentos en este mes o no coinciden con la búsqueda. Esto no indica ausencia de fenómenos meteorológicos.</p>';
     return;
@@ -99,6 +100,7 @@ async function loadArchiveIndex() {
     const response = await fetch(ARCHIVE_INDEX+'?v='+Date.now(), {cache:'no-store'});
     if (!response.ok) throw new Error('HTTP '+response.status);
     const index = await response.json();
+    archiveIndexUpdatedAt = index.updated_at || null;
     const months = Array.isArray(index.months) ? index.months.slice().sort((a,b)=>b.month.localeCompare(a.month)) : [];
     select.innerHTML = months.length ? months.map(m=>'<option value="'+esc(m.month)+'">'+esc(m.month)+' · '+fmtCount(m.record_count)+' documentos</option>').join('') : '<option value="">Sin meses archivados</option>';
     if (months.length) await loadArchive();
