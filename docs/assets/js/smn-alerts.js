@@ -33,7 +33,7 @@ function render(payload) {
     list.innerHTML = '<p class="lnm-alert-empty">Consultá el Sistema de Alerta Temprana del SMN mientras se ejecuta la primera actualización.</p>';
     return;
   }
-  status.textContent = (partial ? 'Ingesta parcial' : 'Última ingesta') + ' · ' + generated + ' · ' + payload.active_count + ' alertas vigentes a escala nacional.';
+  status.textContent = (partial ? 'Ingesta parcial' : 'Última actualización del snapshot') + ' · ' + generated + ' · ' + payload.active_count + ' alertas vigentes a escala nacional.';
   if (partial) status.textContent += ' Una o más fuentes no respondieron.';
   if (!payload.alerts.length) {
     list.innerHTML = partial
