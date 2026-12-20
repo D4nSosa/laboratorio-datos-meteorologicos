@@ -212,6 +212,8 @@ def run(inventory_path=DEFAULT_INVENTORY, status_path=DEFAULT_STATUS, workers=3,
             station["location"] = audit["location_text"]
         if audit.get("station_name_page"):
             station["page_name"] = audit["station_name_page"]
+            if not station.get("name"):
+                station["name"] = audit["station_name_page"]
         if audit.get("last_observation_local"):
             station["last_observation"] = audit["last_observation_local"]
         station["last_audit_at_utc"] = audit.get("checked_at_utc")
