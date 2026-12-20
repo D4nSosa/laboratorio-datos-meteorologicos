@@ -65,7 +65,7 @@ def validate_source_catalog(catalog: dict[str, Any]) -> list[str]:
             errors.append(f"Identificador de fuente duplicado: {source_id}.")
         else:
             seen.add(source_id)
-        if source.get("status") not in ALLOWED_SOURCE_STATUSES:
+        if not isinstance(source.get("status"), str) or source.get("status") not in ALLOWED_SOURCE_STATUSES:
             errors.append(f"{prefix}.status no pertenece al vocabulario permitido.")
         for field in ("products", "variables"):
             values = source.get(field)
@@ -213,7 +213,7 @@ def validate_event_catalog(
         elif allowed_phenomena is not None and phenomenon not in allowed_phenomena:
             errors.append(f"{prefix}.phenomenon no existe en el catálogo nacional.")
 
-        if event.get("status") not in ALLOWED_EVENT_STATUSES:
+        if not isinstance(event.get("status"), str) or event.get("status") not in ALLOWED_EVENT_STATUSES:
             errors.append(f"{prefix}.status no es válido.")
 
         region = event.get("region")
