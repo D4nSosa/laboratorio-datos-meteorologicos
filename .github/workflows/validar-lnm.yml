@@ -93,6 +93,7 @@ jobs:
               Path("docs/datos/catalogo-historico.json"),
               Path("docs/datos/alertas/actuales.json"),
               Path("docs/datos/alertas/historico/2026-12.json"),
+              Path("docs/datos/alertas/historico/indice.json"),
               Path("research/events/catalog.json"),
               Path("research/neural/experiment-registry.json"),
               *Path("schemas").glob("*.json"),
