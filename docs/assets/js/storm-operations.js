@@ -41,7 +41,7 @@ function renderTrack(){
  }
  trackPoints.forEach((p,i)=>{
   L.circleMarker([p.lat,p.lon],{radius:6,color:'#17252a',weight:2,fillColor:'#f4d06f',fillOpacity:1,bubblingMouseEvents:false})
-   .bindPopup('<b>Seguimiento manual · punto '+(i+1)+'</b><br>'+esc(when(new Date(p.time)))+'<br>'+fmt(p.lat,4)+', '+fmt(p.lon,4)+'<br>'+esc(p.frame_kind==='nowcast'?'Cuadro nowcast':'Cuadro observado')).addTo(trackLayer);
+   .bindPopup('<b>Seguimiento de fenómeno · punto '+(i+1)+'</b><br>'+esc(when(new Date(p.time)))+'<br>'+fmt(p.lat,4)+', '+fmt(p.lon,4)+'<br>'+esc(p.frame_kind==='nowcast'?'Cuadro nowcast':'Cuadro observado')).addTo(trackLayer);
  });
  if(trackPoints.length>1){
   const a=trackPoints[trackPoints.length-2],b=trackPoints[trackPoints.length-1],metric=distanceAndBearing(a,b),hours=(b.time-a.time)/3600000;
@@ -51,7 +51,7 @@ function renderTrack(){
    return;
   }
  }
- setTrackStatus(trackPoints.length+' puntos guardados · marcá el centro de un eco en un cuadro posterior para calcular desplazamiento.');
+ setTrackStatus(trackPoints.length+' puntos guardados · marcá la ubicación del fenómeno en un cuadro posterior para calcular desplazamiento.');
 }
 function addTrackPoint(event){
  if(!tracking)return;
@@ -73,8 +73,8 @@ function loadTrack(){
 function toggleTracking(){
  tracking=!tracking;
  const button=$('lnm-storm-track-toggle');
- if(button){button.textContent=tracking?'Dejar de marcar':'Marcar núcleo';button.classList.toggle('active',tracking);}
- setTrackStatus(tracking?'Modo de seguimiento manual activo: seleccioná un cuadro de radar y tocá el centro del eco en el mapa.':'Seguimiento manual pausado.');
+ if(button){button.textContent=tracking?'Dejar de marcar':'Marcar fenómeno';button.classList.toggle('active',tracking);}
+ setTrackStatus(tracking?'Modo de seguimiento manual activo: seleccioná un cuadro y marcá en el mapa la ubicación del fenómeno que querés documentar.':'Seguimiento manual pausado.');
 }
 function undoTrackPoint(){
  if(!trackPoints.length)return;
@@ -93,7 +93,7 @@ function exportTrack(){
  });
  const csv=rows.map(row=>row.join(',')).join('\n');
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download='seguimiento-tormenta-'+new Date(trackPoints[trackPoints.length-1].time).toISOString().slice(0,10)+'.csv';a.click();URL.revokeObjectURL(url);
+ a.href=url;a.download='seguimiento-meteorologico-'+new Date(trackPoints[trackPoints.length-1].time).toISOString().slice(0,10)+'.csv';a.click();URL.revokeObjectURL(url);
 }
 function setStatus(message){const el=$('lnm-storm-status');if(el)el.textContent=message;}
 function parseObservedAt(value){if(!value)return null;let text=String(value);if(!/(Z|[+-]\d\d:\d\d)$/.test(text))text+='-03:00';const d=new Date(text);return Number.isNaN(d.getTime())?null:d;}
@@ -220,23 +220,23 @@ async function loadModelPotential(){
  if(!selected.length)return;
  const lat=selected.map(s=>Number(s.latitude)).join(','),lon=selected.map(s=>Number(s.longitude)).join(',');
  try{
-  const url='https://api.open-meteo.com/v1/forecast?latitude='+encodeURIComponent(lat)+'&longitude='+encodeURIComponent(lon)+'&hourly=cape,thunderstorm_probability,precipitation_probability,precipitation,wind_gusts_10m&forecast_hours=48&timezone=America%2FArgentina%2FCordoba';
+  const hourly='temperature_2m,relative_humidity_2m,dew_point_2m,apparent_temperature,precipitation_probability,precipitation,rain,showers,snowfall,wind_speed_10m,wind_gusts_10m,wind_direction_10m,pressure_msl,cloud_cover,visibility,cape,thunderstorm_probability,uv_index';
+  const url='https://api.open-meteo.com/v1/forecast?latitude='+encodeURIComponent(lat)+'&longitude='+encodeURIComponent(lon)+'&hourly='+hourly+'&forecast_hours=48&timezone=America%2FArgentina%2FCordoba';
   const data=await fetchJson(url,25000),items=Array.isArray(data)?data:[data];
   modelRows=items.map((d,i)=>{
    const h=d.hourly||{},now=Date.now(),end=now+6*3600000;
    const future=(h.time||[]).map((value,index)=>({index,time:new Date(value).getTime()})).filter(x=>Number.isFinite(x.time)&&x.time>=now-30*60000&&x.time<=end);
-   const values=key=>future.map(x=>(h[key]||[])[x.index]).filter(Number.isFinite);
-   const prob=values('thunderstorm_probability'),cape=values('cape'),rain=values('precipitation_probability'),gust=values('wind_gusts_10m');
-   const maxProb=prob.length?Math.max(...prob):null,maxCape=cape.length?Math.max(...cape):null,maxRain=rain.length?Math.max(...rain):null,maxGust=gust.length?Math.max(...gust):null;
-   let label='Sin señal destacada del modelo';
-   if(maxProb!==null&&maxProb>=50&&maxCape!==null&&maxCape>=1000)label='Potencial convectivo elevado';
-   else if((maxProb!==null&&maxProb>=30)||(maxCape!==null&&maxCape>=700))label='Vigilancia de convección';
-   return {station:selected[i],prob:maxProb,cape:maxCape,rain:maxRain,gust:maxGust,label};
+   const values=key=>future.map(x=>(h[key]||[])[x.index]).filter(v=>v!==null&&v!==undefined&&Number.isFinite(Number(v))).map(Number);
+   const max=key=>{const v=values(key);return v.length?Math.max(...v):null;};
+   const min=key=>{const v=values(key);return v.length?Math.min(...v):null;};
+   const sum=key=>{const v=values(key);return v.length?v.reduce((a,b)=>a+b,0):null;};
+   const avg=key=>{const v=values(key);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;};
+   return {station:selected[i],rain:sum('precipitation'),snow:sum('snowfall'),precipProb:max('precipitation_probability'),tempMax:max('temperature_2m'),tempMin:min('temperature_2m'),humidity:avg('relative_humidity_2m'),dew:max('dew_point_2m'),wind:max('wind_speed_10m'),gust:max('wind_gusts_10m'),pressure:min('pressure_msl'),cloud:avg('cloud_cover'),visibility:min('visibility'),cape:max('cape'),thunder:max('thunderstorm_probability'),uv:max('uv_index')};
   });
   const host=$('lnm-storm-models');
-  if(host)host.innerHTML='<div class="lnm-storm-table-wrap"><table class="lnm-storm-table"><thead><tr><th>Punto</th><th>Prob. tormenta máx.</th><th>CAPE máx.</th><th>Ráfaga pronosticada</th><th>Señal del modelo</th></tr></thead><tbody>'+modelRows.map(r=>'<tr><td>'+esc((r.station.name||'').replace(/^Estación:\s*/i,''))+'</td><td>'+fmt(r.prob,0)+'%</td><td>'+fmt(r.cape,0)+' J/kg</td><td>'+fmt(r.gust,0)+' km/h</td><td>'+esc(r.label)+'</td></tr>').join('')+'</tbody></table></div>';
-  $('lnm-storm-model-status').textContent='Open-Meteo · próximos 6 h · puntos de grilla próximos a estaciones. Son variables de pronóstico, no detecciones ni mediciones.';
- }catch(error){$('lnm-storm-model-status').textContent='No se pudo consultar el potencial convectivo modelado: '+error.message;$('lnm-storm-models').textContent='No se muestran valores anteriores como si fueran actuales.';}
+  if(host)host.innerHTML='<div class="lnm-storm-table-wrap"><table class="lnm-storm-table"><thead><tr><th>Punto</th><th>Lluvia prevista</th><th>Prob. precip.</th><th>Temperatura</th><th>HR media</th><th>Viento máx.</th><th>Ráfaga máx.</th><th>CAPE máx.</th></tr></thead><tbody>'+modelRows.map(r=>'<tr><td>'+esc((r.station.name||'').replace(/^Estación:\s*/i,''))+'</td><td>'+fmt(r.rain)+' mm</td><td>'+fmt(r.precipProb,0)+'%</td><td>'+fmt(r.tempMin)+' / '+fmt(r.tempMax)+' °C</td><td>'+fmt(r.humidity,0)+'%</td><td>'+fmt(r.wind,0)+' km/h</td><td>'+fmt(r.gust,0)+' km/h</td><td>'+fmt(r.cape,0)+' J/kg</td></tr>').join('')+'</tbody></table></div>';
+  $('lnm-storm-model-status').textContent='Open-Meteo · próximas 6 h · precipitación, temperatura, humedad, viento y potencial convectivo en puntos próximos a estaciones. Son pronósticos de modelo, no observaciones ni detecciones.';
+ }catch(error){$('lnm-storm-model-status').textContent='No se pudieron consultar los indicadores meteorológicos modelados: '+error.message;$('lnm-storm-models').textContent='No se muestran valores anteriores como si fueran actuales.';}
 }
 function parseCapPoint(value){
  const pair=String(value||'').trim().split(',');
