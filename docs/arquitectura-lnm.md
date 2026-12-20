@@ -136,3 +136,12 @@ node --check docs/assets/js/laboratorio-nacional.js
 ## Inventario federado de estaciones
 
 Las estaciones se identifican por red + station_id. El mapa combina los puntos georreferenciados del directorio AgroClima con el catálogo dinámico INTA-SIGA cuando el snapshot de SIGA está disponible. Las observaciones recientes solo se consultan por el conector AgroClima actualmente implementado y mediante una muestra espacial acotada; los puntos INTA-SIGA se muestran como catálogo de series hasta que se integre y valide su descarga histórica. El registro SMN se mantiene documentado, pero no se conecta a la API de prueba como si fuera producción. Ver [red nacional de estaciones](red-nacional-estaciones.md).
+
+
+## Alcance integral de observación meteorológica
+
+El Centro de operaciones no es exclusivamente un rastreador de tormentas. Su dominio incluye precipitación y fases (lluvia, nieve, granizo), convección y actividad eléctrica, viento y ráfagas, temperatura y extremos térmicos, humedad y visibilidad, sequía y déficit hídrico, crecidas e inundaciones, tiempo propicio para incendios, humo y dinámica sinóptica/climática. El vocabulario, las variables y los tipos de evidencia están definidos en [catálogo nacional de fenómenos](datos/catalogo-fenomenos.json), y el marco metodológico en [investigación nacional de fenómenos](investigacion-fenomenos-nacionales.md).
+
+La arquitectura debe admitir detectores especializados por fenómeno. Los datos de radar pueden aportar estructura e intensidad de precipitación; satélites, nubosidad, temperatura de brillo y estimaciones de precipitación; estaciones, condiciones puntuales de superficie; redes de rayos, actividad eléctrica; modelos, evolución prevista; y redes hidrométricas, respuesta de ríos y cuencas. Ninguna fuente cubre por sí sola todos los fenómenos. Un producto de potencial convectivo no confirma tormenta, una señal radar no confirma granizo en superficie y la lluvia intensa no confirma inundación.
+
+Virasoro es el primer punto de validación local, Corrientes permite ampliar la evaluación regional y la arquitectura, los catálogos y los contratos de datos mantienen alcance nacional desde el inicio. La expansión de cobertura se reportará por fuente, variable, provincia, período y frescura real; nunca se inferirá cobertura nacional homogénea por el simple hecho de tener un mapa nacional.
