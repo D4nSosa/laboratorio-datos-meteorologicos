@@ -3,8 +3,8 @@
 const $ = id => document.getElementById(id);
 const INVENTORY = 'datos/agroclima/estaciones.json';
 const ALERTS = 'datos/alertas/actuales.json';
-const REGION = s => Number(s.latitude) >= -30 && Number(s.latitude) <= -24 && Number(s.longitude) >= -60 && Number(s.longitude) <= -53.5;
-const LIVE_IDS = new Set([1609,1536,1537,1576,1607,1656,1658,1433,1411,1601,1644,1471,1476]);
+const ARGENTINA_BOUNDS = {south:-55.2,north:-21.7,west:-73.6,east:-53.5};
+let liveStations = [];
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = (v,d=1) => v == null || !Number.isFinite(Number(v)) ? '—' : Number(v).toLocaleString('es-AR',{maximumFractionDigits:d});
 const when = v => { if(!v)return 'Hora no informada';let d=new Date(v);if(Number.isNaN(d.getTime()))return v;return new Intl.DateTimeFormat('es-AR',{dateStyle:'short',timeStyle:'short'}).format(d); };
@@ -120,7 +120,7 @@ function addStationMarker(station){
  m.addTo(stationLayer);markers.set(station.station_id,m);
 }
 function renderStationTable(){
- const rows=stations.filter(s=>LIVE_IDS.has(Number(s.station_id))).map(s=>({s,p:readings.get(s.station_id),o:readings.get(s.station_id)?.latest_observation,q:freshness(readings.get(s.station_id))}));
+ const rows=liveStations.map(s=>({s,p:readings.get(s.station_id),o:readings.get(s.station_id)?.latest_observation,q:freshness(readings.get(s.station_id))}));
  const host=$('lnm-storm-stations');if(!host)return;
  host.innerHTML='<div class="lnm-storm-table-wrap"><table class="lnm-storm-table"><thead><tr><th>Estación</th><th>Estado</th><th>Última obs.</th><th>Lluvia</th><th>Viento</th><th>Presión</th><th>Δ presión 2–4 h</th></tr></thead><tbody>'+rows.map(({s,p,o,q})=>'<tr><td>'+esc((s.name||'').replace(/^Estación:\s*/i,''))+'</td><td><span class="lnm-storm-pill '+q.state+'">'+esc(q.label)+'</span></td><td>'+esc(when(o?.observed_at_local))+'</td><td>'+fmt(o?.rain_mm)+' mm</td><td>'+fmt(o?.wind_speed_kmh)+' km/h</td><td>'+fmt(o?.pressure_hpa)+' hPa</td><td>'+((pressureTrend(p))?((pressureTrend(p).delta>0?'+':'')+fmt(pressureTrend(p).delta)+' hPa'):'—')+'</td></tr>').join('')+'</tbody></table></div>';
  const fresh=rows.filter(x=>x.q.state==='fresh').length,delayed=rows.filter(x=>x.q.state==='delayed').length;
@@ -155,17 +155,30 @@ async function loadStations(){
  const status=$('lnm-storm-station-summary');
  try{
   const inventory=await fetchJson(INVENTORY);
-  stations=(inventory.stations||[]).filter(s=>REGION(s)&&Number.isFinite(Number(s.station_id)));
-  if(!stations.length)throw Error('El inventario no contiene estaciones regionales georreferenciadas.');
+  stations=(inventory.stations||[]).filter(s=>Number.isFinite(Number(s.station_id))&&Number.isFinite(Number(s.latitude))&&Number.isFinite(Number(s.longitude))&&Number(s.latitude)>=-90&&Number(s.latitude)<=90&&Number(s.longitude)>=-180&&Number(s.longitude)<=180);
+  if(!stations.length)throw Error('El inventario no contiene estaciones con coordenadas válidas.');
   stations.forEach(s=>addStationMarker(s));
+  liveStations=selectNationalSample(stations,12);
   if($('lnm-storm-station-count'))$('lnm-storm-station-count').textContent=String(stations.length);
-  if(status)status.textContent=stations.length+' estaciones AgroClima catalogadas en el NEA; se consulta una selección regional.';
+  if(status)status.textContent=stations.length+' estaciones AgroClima georreferenciadas en Argentina; '+liveStations.length+' puntos distribuidos se consultan como muestra operativa nacional.';
  }catch(error){if(status)status.textContent='No se pudo cargar el inventario regional: '+error.message;}
 }
+function selectNationalSample(items,limit){
+ const targets=[];
+ for(const lat of [-25,-35,-45])for(const lon of [-70,-64,-58,-54])targets.push({lat,lon});
+ const available=[...items],chosen=[];
+ targets.forEach(target=>{
+  if(!available.length||chosen.length>=limit)return;
+  let bestIndex=0,bestScore=Infinity;
+  available.forEach((station,index)=>{const dy=(Number(station.latitude)-target.lat)*Math.cos(target.lat*Math.PI/180),dx=Number(station.longitude)-target.lon,score=dy*dy+dx*dx;if(score<bestScore){bestScore=score;bestIndex=index;}});
+  chosen.push(available.splice(bestIndex,1)[0]);
+ });
+ return chosen;
+}
 async function loadLiveStations(){
- const selected=stations.filter(s=>LIVE_IDS.has(Number(s.station_id)));
+ const selected=liveStations;
  const base=window.LNM_AGROCLIMA_API_BASE_URL;
- if(!base){setStatus('API AgroClima no configurada; se muestran solo las ubicaciones del inventario.');return;}
+ if(!base){setStatus('API AgroClima no configurada; se muestran las ubicaciones nacionales del inventario, sin lecturas en vivo.');renderStationTable();return;}
  let completed=0,failed=0,index=0;
  async function worker(){
   while(index<selected.length){
@@ -177,10 +190,10 @@ async function loadLiveStations(){
  }
  await Promise.all(Array.from({length:4},worker));
  renderStationTable();
- setStatus('Observaciones AgroClima: '+completed+' estaciones consultadas · '+failed+' sin respuesta válida. Los registros antiguos se mantienen identificados como tales.');
+ setStatus('Muestra nacional AgroClima: '+completed+' estaciones consultadas · '+failed+' sin respuesta válida. No representa cobertura homogénea ni un censo de telemetría.');
 }
 async function loadModelPotential(){
- const selected=stations.filter(s=>LIVE_IDS.has(Number(s.station_id)));
+ const selected=liveStations;
  if(!selected.length)return;
  const lat=selected.map(s=>Number(s.latitude)).join(','),lon=selected.map(s=>Number(s.longitude)).join(',');
  try{
@@ -209,11 +222,8 @@ function parseCapPoint(value){
  return Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180?[lat,lon]:null;
 }
 function alertTouchesRegion(alert){
- const text=(alert.area_descriptions||[]).join(' ').toLocaleLowerCase('es');
- if(/corrientes|misiones|nea|virasoro|santo tom[eé]|ituzaing[oó]/.test(text))return true;
- return (alert.areas||[]).some(area=>(area.polygon||[]).some(poly=>
-  poly.trim().split(/\s+/).some(pair=>{const p=parseCapPoint(pair);return p&&p[0]>=-30&&p[0]<=-24&&p[1]>=-60&&p[1]<=-53.5;})
- ));
+ // CAP oficiales se muestran para todo el país; no hay filtro provincial fijo.
+ return Boolean(alert && Array.isArray(alert.areas));
 }
 function drawAlertGeometry(alert){
  (alert.areas||[]).forEach(area=>{
@@ -252,7 +262,7 @@ async function refresh(){
 }
 function init(){
  if(!$('lnm-storm-desk')||!window.L)return;
- map=L.map('lnm-storm-map',{zoomControl:true}).setView([-27.9,-56.7],7);
+ map=L.map('lnm-storm-map',{zoomControl:true}).fitBounds([[-55.2,-73.6],[-21.7,-53.5]],{padding:[12,12]});
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'}).addTo(map);
  stationLayer=L.layerGroup().addTo(map);
  coverageLayer=L.tileLayer(radarHost+'/v2/coverage/0/256/{z}/{x}/{y}/0/0_0.png',{opacity:.28,attribution:'Cobertura © <a href="https://www.rainviewer.com/" target="_blank" rel="noopener noreferrer">RainViewer</a>',crossOrigin:true,tileSize:256,maxNativeZoom:7,maxZoom:17});
