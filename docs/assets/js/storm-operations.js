@@ -223,6 +223,7 @@ async function loadAlerts(){
  try{
   const data=await fetchJson(ALERTS);
   if(data.status==='pending_first_ingestion'){if(alertLayer)alertLayer.clearLayers();host.textContent='La ingesta oficial todavía no completó su primera ejecución.';return;}
+  if(data.status==='unavailable'){if(alertLayer)alertLayer.clearLayers();host.textContent='No se pudo consultar ninguna fuente oficial en la última ejecución. El estado actual es desconocido; verificá el SMN.';return;}
   const alerts=(data.alerts||[]).filter(alertTouchesRegion);
   if(alertLayer){alertLayer.clearLayers();alerts.forEach(drawAlertGeometry);}
   if(data.status==='partial'&&!alerts.length){host.textContent='Ingesta parcial: no se pudo confirmar el estado regional completo. Consultá el visor oficial del SMN.';return;}
