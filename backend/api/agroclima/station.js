@@ -59,7 +59,7 @@ function parseDateTime(value) {
   };
 }
 
-function parseStationPage(html, stationId, sourceUrl, fetchedAt) {
+function parseStationPage(html, stationId, sourceUrl, fetchedAt, includeHtml = true) {
   const title = decodeHtml((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "");
   const heading = decodeHtml((html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || "");
   const location = decodeHtml((html.match(/Ubicaci[oó]n:\s*([\s\S]*?)<\/p>/i) || [])[1] || "");
@@ -127,7 +127,7 @@ function parseStationPage(html, stationId, sourceUrl, fetchedAt) {
     observation_count: observations.length,
     observations,
     // Kept temporarily for the current Pages frontend until the JSON UI is migrated.
-    html
+    ...(includeHtml ? { html } : {})
   };
 }
 
@@ -140,6 +140,7 @@ module.exports = async function handler(req, res) {
   if (req.method !== "GET") return send(res, 405, { ok: false, error: "method_not_allowed" });
 
   const rawId = String(req.query?.id || "");
+  const includeHtml = String(req.query?.format || "").toLowerCase() !== "compact";
   if (!/^\d{1,4}$/.test(rawId) || Number(rawId) < 1 || Number(rawId) > 9999) {
     return send(res, 400, { ok: false, error: "invalid_station_id" });
   }
@@ -173,7 +174,7 @@ module.exports = async function handler(req, res) {
         continue;
       }
       const fetchedAt = new Date().toISOString();
-      const payload = parseStationPage(html, Number(rawId), response.url || upstream.toString(), fetchedAt);
+      const payload = parseStationPage(html, Number(rawId), response.url || upstream.toString(), fetchedAt, includeHtml);
       // A valid provider page remains useful to the current frontend even if
       // AgroClima changes its table headers and the structured parser needs updating.
       payload.normalization_status = payload.observation_count > 0 ? "parsed" : "html_available_parser_review_required";
