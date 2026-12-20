@@ -51,6 +51,14 @@ class SmnCapIngestionTests(unittest.TestCase):
             {("smn", "alert-1", "2026-12-20T10:00:00Z"), ("smn", "update-1", "2026-12-20T11:00:00Z")},
         )
 
+
+    def test_official_smn_index_extracts_xml_cap_documents(self):
+        page = b"""<html><body><h3>Tormentas fuertes</h3><a href="/feeds/CAP/alerta.xml">Ver XML CAP</a></body></html>"""
+        self.assertEqual(
+            MODULE.cap_index_items(page, "https://ssl.smn.gob.ar/CAP/AR.php"),
+            [("Ver XML CAP", "https://ssl.smn.gob.ar/feeds/CAP/alerta.xml")],
+        )
+
     def test_time_parser_normalizes_offsets(self):
         parsed = MODULE.parse_time("2026-12-20T10:00:00-03:00")
         self.assertEqual(parsed.isoformat(), "2026-12-20T13:00:00+00:00")
