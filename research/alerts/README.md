@@ -31,3 +31,6 @@ python scripts/actualizar_alertas_smn.py
 \`\`\`
 
 La ingesta depende de conectividad saliente hacia los dominios oficiales del SMN. El workflow necesita permiso de escritura de contenido para versionar el snapshot y el archivo histórico.
+
+
+El snapshot incluye `last_checked_at` y distingue los estados `ok`, `partial`, `unavailable` y `pending_first_ingestion`. Si todas las fuentes fallan, el sitio muestra estado desconocido, nunca “sin alertas”. El timestamp de consulta se versiona como máximo cada hora cuando no hay cambios de contenido; un aviso nuevo, una cancelación, un cambio de vigencia o un cambio de disponibilidad se publica inmediatamente. El workflow solicita una nueva publicación de GitHub Pages solo cuando hay cambios en los archivos públicos.
