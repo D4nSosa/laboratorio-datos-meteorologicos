@@ -8,7 +8,77 @@ const LIVE_IDS = new Set([1609,1536,1537,1576,1607,1656,1658,1433,1411,1601,1644
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = (v,d=1) => v == null || !Number.isFinite(Number(v)) ? '—' : Number(v).toLocaleString('es-AR',{maximumFractionDigits:d});
 const when = v => { if(!v)return 'Hora no informada';let d=new Date(v);if(Number.isNaN(d.getTime()))return v;return new Intl.DateTimeFormat('es-AR',{dateStyle:'short',timeStyle:'short'}).format(d); };
-let map, radarLayer, coverageLayer, stationLayer, alertLayer, frames=[], currentFrame=0, playTimer=null, stations=[], readings=new Map(), modelRows=[], markers=new Map(), busy=false, radarHost='https://tilecache.rainviewer.com';
+let map, radarLayer, coverageLayer, stationLayer, alertLayer, trackLayer, frames=[], currentFrame=0, playTimer=null, stations=[], readings=new Map(), modelRows=[], markers=new Map(), trackPoints=[], tracking=false, busy=false, radarHost='https://tilecache.rainviewer.com';
+const TRACK_STORAGE = 'lnm-storm-manual-track-v1';
+function saveTrack(){
+ try{localStorage.setItem(TRACK_STORAGE,JSON.stringify(trackPoints));}catch(error){setTrackStatus('El navegador no permitió guardar el seguimiento local.');}
+}
+function setTrackStatus(message){
+ const el=$('lnm-storm-track-status');if(el)el.textContent=message;
+}
+function bearingLabel(degrees){
+ const labels=['N','NE','E','SE','S','SO','O','NO'];
+ return labels[Math.round(degrees/45)%8];
+}
+function distanceAndBearing(a,b){
+ const rad=x=>x*Math.PI/180,R=6371;
+ const lat1=rad(a.lat),lat2=rad(b.lat),dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon);
+ const h=Math.sin(dLat/2)**2+Math.cos(lat1)*Math.cos(lat2)*Math.sin(dLon/2)**2;
+ const distance=2*R*Math.asin(Math.sqrt(h));
+ const y=Math.sin(dLon)*Math.cos(lat2),x=Math.cos(lat1)*Math.sin(lat2)-Math.sin(lat1)*Math.cos(lat2)*Math.cos(dLon);
+ const bearing=(Math.atan2(y,x)*180/Math.PI+360)%360;
+ return {distance,bearing};
+}
+function renderTrack(){
+ if(!trackLayer)return;
+ trackLayer.clearLayers();
+ if(trackPoints.length>1){
+  L.polyline(trackPoints.map(p=>[p.lat,p.lon]),{color:'#f4d06f',weight:3,dashArray:'7 5'}).addTo(trackLayer);
+ }
+ trackPoints.forEach((p,i)=>{
+  L.circleMarker([p.lat,p.lon],{radius:6,color:'#17252a',weight:2,fillColor:'#f4d06f',fillOpacity:1})
+   .bindPopup('<b>Seguimiento manual · punto '+(i+1)+'</b><br>'+esc(when(new Date(p.time)))+'<br>'+fmt(p.lat,4)+', '+fmt(p.lon,4)+'<br>'+esc(p.frame_kind==='nowcast'?'Cuadro nowcast':'Cuadro observado')).addTo(trackLayer);
+ });
+ if(trackPoints.length>1){
+  const a=trackPoints[trackPoints.length-2],b=trackPoints[trackPoints.length-1],metric=distanceAndBearing(a,b),hours=(b.time-a.time)/3600000;
+  if(hours>0){
+   const speed=metric.distance/hours;
+   setTrackStatus(trackPoints.length+' puntos guardados · último tramo '+fmt(metric.distance,1)+' km · '+fmt(speed,1)+' km/h · rumbo '+bearingLabel(metric.bearing)+' ('+Math.round(metric.bearing)+'°).');
+   return;
+  }
+ }
+ setTrackStatus(trackPoints.length+' puntos guardados · marcá el centro de un eco en un cuadro posterior para calcular desplazamiento.');
+}
+function addTrackPoint(event){
+ if(!tracking)return;
+ const frame=frames[currentFrame];
+ if(!frame){setTrackStatus('No hay un cuadro radar válido para asignar hora al punto.');return;}
+ const point={lat:event.latlng.lat,lon:event.latlng.lng,time:Number(frame.time)*1000,frame_kind:frame.frame_kind||'observed'};
+ const previous=trackPoints[trackPoints.length-1];
+ if(previous&&point.time<=previous.time){setTrackStatus('Elegí un cuadro posterior al último punto antes de marcar otra posición.');return;}
+ trackPoints.push(point);
+ saveTrack();renderTrack();
+}
+function loadTrack(){
+ try{
+  const stored=JSON.parse(localStorage.getItem(TRACK_STORAGE)||'[]');
+  if(Array.isArray(stored))trackPoints=stored.filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&Number.isFinite(p.time));
+ }catch(error){trackPoints=[];}
+ renderTrack();
+}
+function toggleTracking(){
+ tracking=!tracking;
+ const button=$('lnm-storm-track-toggle');
+ if(button){button.textContent=tracking?'Dejar de marcar':'Marcar núcleo';button.classList.toggle('active',tracking);}
+ setTrackStatus(tracking?'Modo de seguimiento manual activo: seleccioná un cuadro de radar y tocá el centro del eco en el mapa.':'Seguimiento manual pausado.');
+}
+function undoTrackPoint(){
+ if(!trackPoints.length)return;
+ trackPoints.pop();saveTrack();renderTrack();
+}
+function clearTrack(){
+ trackPoints=[];saveTrack();renderTrack();setTrackStatus('Seguimiento local borrado.');
+}
 function setStatus(message){const el=$('lnm-storm-status');if(el)el.textContent=message;}
 function parseObservedAt(value){if(!value)return null;let text=String(value);if(!/(Z|[+-]\d\d:\d\d)$/.test(text))text+='-03:00';const d=new Date(text);return Number.isNaN(d.getTime())?null:d;}
 function freshness(payload){const obs=payload?.latest_observation;if(!obs)return {state:'stale',label:'Sin lectura'};const d=parseObservedAt(obs.observed_at_local);if(!d)return {state:'stale',label:'Hora no verificable'};const age=(Date.now()-d.getTime())/3600000;if(age<=2)return {state:'fresh',label:'Reciente'};if(age<=12)return {state:'delayed',label:'Demorada'};return {state:'stale',label:'Antigua'};}
@@ -180,6 +250,12 @@ function init(){
  $('lnm-storm-show-stations')?.addEventListener('change',e=>{if(e.target.checked)stationLayer.addTo(map);else map.removeLayer(stationLayer)});
  $('lnm-storm-show-alerts')?.addEventListener('change',e=>{if(e.target.checked)alertLayer.addTo(map);else map.removeLayer(alertLayer)});
  $('lnm-storm-refresh')?.addEventListener('click',refresh);
+ $('lnm-storm-track-toggle')?.addEventListener('click',toggleTracking);
+ $('lnm-storm-track-undo')?.addEventListener('click',undoTrackPoint);
+ $('lnm-storm-track-clear')?.addEventListener('click',clearTrack);
+ map.on('click',addTrackPoint);
+ trackLayer=L.layerGroup().addTo(map);
+ loadTrack();
  refresh();
  window.setInterval(()=>{if(document.visibilityState==='visible')refresh()},10*60*1000);
  setTimeout(()=>map.invalidateSize(),300);
