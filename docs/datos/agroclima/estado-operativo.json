@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0.0",
+  "dataset": "AgroClima station page availability and observation freshness audit",
+  "generated_at_utc": null,
+  "status": "pending_first_automated_audit",
+  "source_inventory_generated_at_utc": "2026-11-02T17:27:08+00:00",
+  "method": "HTTP page check, timestamp extraction and recent table sample inspection; no independent sensor telemetry validation",
+  "freshness_thresholds_minutes": {"fresh_max": 120, "delayed_max": 720},
+  "summary": {"attempted": 0, "page_reachable": 0, "freshness": {}},
+  "stations": []
+}
