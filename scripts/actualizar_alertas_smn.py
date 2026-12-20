@@ -6,6 +6,7 @@ No genera alertas propias: conserva los documentos oficiales y sus revisiones.
 from __future__ import annotations
 
 import hashlib
+from html.parser import HTMLParser
 import json
 import os
 import tempfile
@@ -20,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_DIR = ROOT / "docs" / "datos" / "alertas"
 ARCHIVE_DIR = PUBLIC_DIR / "historico"
 FEEDS = {
-    "alertas": "https://ssl.smn.gob.ar/feeds/CAP/rss_alertaCAP_nuevo.xml",
+    "alertas": "https://ssl.smn.gob.ar/CAP/AR.php",
     "avisos_corto_plazo": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/rss_acpCAP.xml",
 }
 CAP_NS = {"cap": "urn:oasis:names:tc:emergency:cap:1.2"}
@@ -115,6 +116,46 @@ def rss_items(xml_bytes: bytes, base_url: str) -> list[tuple[str, str]]:
     return result
 
 
+class CapIndexParser(HTMLParser):
+    """Extract official XML CAP links from the SMN public alert index."""
+    def __init__(self) -> None:
+        super().__init__()
+        self.current_href: str | None = None
+        self.current_text: list[str] = []
+        self.links: list[tuple[str, str]] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag.lower() == "a":
+            self.current_href = dict(attrs).get("href")
+            self.current_text = []
+
+    def handle_data(self, data: str) -> None:
+        if self.current_href is not None:
+            self.current_text.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag.lower() != "a" or self.current_href is None:
+            return
+        title = " ".join("".join(self.current_text).split())
+        if "xml cap" in title.lower() or self.current_href.lower().endswith((".xml", ".cap")):
+            self.links.append((title or "Documento CAP oficial", self.current_href))
+        self.current_href = None
+        self.current_text = []
+
+
+def cap_index_items(html_bytes: bytes, base_url: str) -> list[tuple[str, str]]:
+    parser = CapIndexParser()
+    parser.feed(html_bytes.decode("utf-8", errors="replace"))
+    found = []
+    seen = set()
+    for title, href in parser.links:
+        resolved = urljoin(base_url, href)
+        if urlparse(resolved).scheme == "https" and resolved not in seen:
+            found.append((title, resolved))
+            seen.add(resolved)
+    return found
+
+
 def parse_time(value: str | None) -> datetime | None:
     if not value:
         return None
@@ -186,7 +227,8 @@ def main() -> int:
     for feed_type, feed_url in FEEDS.items():
         try:
             feed = fetch(feed_url)
-            for title, cap_url in rss_items(feed, feed_url):
+            items = cap_index_items(feed, feed_url) if feed_type == "alertas" else rss_items(feed, feed_url)
+            for title, cap_url in items:
                 try:
                     records.append(parse_cap(fetch(cap_url), cap_url, feed_type, fetched_at))
                 except Exception as exc:  # preserve feed-level visibility if one CAP document fails
