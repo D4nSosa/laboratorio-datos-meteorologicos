@@ -1,0 +1,43 @@
+name: Auditar redes nacionales de estaciones meteorológicas
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auditar-red-estaciones
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Update public INTA-SIGA station catalogue
+        run: python scripts/actualizar_catalogo_siga.py
+      - name: Audit AgroClima public station pages
+        run: python scripts/auditar_estaciones_agroclima.py --workers 3 --timeout 15
+      - name: Validate audit parsers
+        run: python -m unittest tests.test_station_network_audit tests.test_siga_catalog_ingestion -v
+      - name: Commit station metadata and audit snapshots
+        if: github.ref == 'refs/heads/main'
+        run: |
+          if [[ -n "$(git status --porcelain docs/datos/agroclima docs/datos/siga)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add docs/datos/agroclima docs/datos/siga
+            git commit -m "data: refresh national weather station catalogues and health audit"
+            git push
+          else
+            echo "No se detectaron cambios en los catálogos de estaciones."
+          fi
