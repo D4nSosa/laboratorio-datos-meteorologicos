@@ -31,6 +31,13 @@ class AgroClimaAuditTests(unittest.TestCase):
         self.assertEqual(result["sample_observation_count"], 3)
         self.assertEqual(result["estimated_sample_interval_minutes"], 5)
 
+    def test_page_without_timestamp_is_not_classified_as_live(self):
+        page = "<h1>Estación sin datos</h1><p>Ubicación: San Pedro - Buenos Aires</p>"
+        checked = datetime(2026, 12, 20, 12, 0, tzinfo=timezone.utc)
+        result = MODULE.parse_station_page(page, {"station_id": 77}, checked)
+        self.assertEqual(result["freshness_status"], "unknown")
+        self.assertEqual(result["normalization_status"], "page_only_or_partial")
+
     def test_midnight_interval_rollover(self):
         self.assertEqual(MODULE.estimate_interval_minutes(["23:55", "00:00", "00:05"]), 5)
 
