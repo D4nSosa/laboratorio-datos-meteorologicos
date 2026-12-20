@@ -53,12 +53,54 @@ function parseDateTime(value) {
   const match = String(value || "").match(/(\d{2})-(\d{2})-(\d{4})\s+(\d{2}):(\d{2})/);
   if (!match) return null;
   const [, day, month, year, hour, minute] = match;
-  return {
-    date: `${year}-${month}-${day}`,
-    local: `${year}-${month}-${day}T${hour}:${minute}:00`
-  };
+  const date = year + "-" + month + "-" + day;
+  const local = date + "T" + hour + ":" + minute + ":00";
+  const utc = new Date(local + "-03:00");
+  if (!Number.isFinite(utc.getTime())) return null;
+  if (utc.toISOString().slice(0, 16) !== date + "T" + hour + ":" + minute) return null;
+  return { date, local, utc: utc.toISOString() };
 }
 
+function canonicalObservations(rows, stationId, sourceUrl, fetchedAt) {
+  const variables = [
+    ["temperature_c", "air_temperature", "Cel"],
+    ["humidity_pct", "relative_humidity", "%"],
+    ["wind_speed_kmh", "wind_speed", "km/h"],
+    ["rain_mm", "precipitation_amount", "mm"],
+    ["pressure_hpa", "air_pressure", "hPa"],
+    ["dew_point_c", "dew_point_temperature", "Cel"],
+    ["feels_like_c", "apparent_temperature", "Cel"]
+  ];
+  const records = [];
+  for (const row of rows) {
+    if (!row.observed_at_local) continue;
+    const timestamp = new Date(row.observed_at_local + "-03:00");
+    if (!Number.isFinite(timestamp.getTime())) continue;
+    const observedAt = timestamp.toISOString();
+    for (const [field, variable, unit] of variables) {
+      const value = row[field];
+      const valid = typeof value === "number" && Number.isFinite(value);
+      records.push({
+        record_id: "agroclima:" + stationId + ":" + variable + ":" + observedAt,
+        source_id: "agroclima",
+        product_id: "station-subdaily",
+        variable,
+        value: valid ? value : null,
+        ...(valid ? {} : { missing_reason: "not_reported" }),
+        unit,
+        observation_kind: "station_observation",
+        time_start: observedAt,
+        time_end: observedAt,
+        retrieved_at: fetchedAt,
+        spatial_support: "station",
+        location: { station_id: String(stationId) },
+        quality: { flag: "unchecked", notes: "Parser estructural; pendiente de validación meteorológica." },
+        provenance: { source_url: sourceUrl, retrieval_method: "AgroClima public station HTML" }
+      });
+    }
+  }
+  return records;
+}
 function parseStationPage(html, stationId, sourceUrl, fetchedAt, includeHtml = true) {
   const title = decodeHtml((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "");
   const heading = decodeHtml((html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || "");
@@ -126,6 +168,7 @@ function parseStationPage(html, stationId, sourceUrl, fetchedAt, includeHtml = t
     latest_observation: current,
     observation_count: observations.length,
     observations,
+    canonical_observations: canonicalObservations(observations, stationId, sourceUrl, fetchedAt),
     // Kept temporarily for the current Pages frontend until the JSON UI is migrated.
     ...(includeHtml ? { html } : {})
   };
