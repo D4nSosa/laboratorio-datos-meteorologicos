@@ -92,7 +92,8 @@ jobs:
         run: |
           PYTHONPATH=src python -m lnm sources
           PYTHONPATH=src python -m lnm events
-          PYTHONPATH=src python -m lnm phenomena\n          PYTHONPATH=src python -m lnm observations
+          PYTHONPATH=src python -m lnm phenomena
+          PYTHONPATH=src python -m lnm observations
       - name: Validate browser scripts
         run: |
           node --check docs/assets/js/laboratorio-nacional.js
@@ -118,7 +119,9 @@ jobs:
               Path("docs/datos/alertas/actuales.json"),
               Path("docs/datos/alertas/historico/2026-12.json"),
               Path("docs/datos/alertas/historico/indice.json"),
-              Path("research/events/catalog.json"),\n              Path("research/observations/catalog.json"),\n              Path("schemas/observation-record.schema.json"),
+              Path("research/events/catalog.json"),
+              Path("research/observations/catalog.json"),
+              Path("schemas/observation-record.schema.json"),
               Path("schemas/weather-event.schema.json"),
               Path("research/neural/experiment-registry.json"),
               *Path("schemas").glob("*.json"),
