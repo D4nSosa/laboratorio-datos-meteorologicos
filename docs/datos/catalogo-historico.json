@@ -1,0 +1,187 @@
+{
+  "schema_version": "1.0.0",
+  "updated": "2026-12-20",
+  "purpose": "Índice de los conjuntos históricos que utiliza o documenta el Laboratorio. Las coberturas efectivas deben verificarse por archivo, estación, variable y período; este índice no inventa observaciones.",
+  "groups": [
+    {
+      "id": "observaciones_superficie",
+      "label": "Observaciones de superficie",
+      "description": "Mediciones puntuales de estaciones y registros administrativos. No interpolar huecos como si fueran mediciones.",
+      "datasets": [
+        {
+          "id": "inta_siga",
+          "name": "INTA-SIGA",
+          "source_id": "inta_siga",
+          "status": "archived",
+          "temporal_coverage": "Mixta; por estación y variable",
+          "spatial_support": "Estación",
+          "variables": [
+            "precipitación",
+            "variables meteorológicas según disponibilidad"
+          ],
+          "limitations": "Revisar unidades, duplicados, frecuencia, cambios de instrumento y metadatos de estación."
+        },
+        {
+          "id": "corrientes_production",
+          "name": "Precipitaciones de Corrientes",
+          "source_id": "corrientes_production",
+          "status": "archived",
+          "temporal_coverage": "Diaria y mensual según snapshot",
+          "spatial_support": "Departamento / localidad reportada",
+          "variables": [
+            "precipitación"
+          ],
+          "limitations": "Cobertura desigual. No asignar registros departamentales a una localidad sin correspondencia explícita."
+        }
+      ]
+    },
+    {
+      "id": "estimaciones_satelitales",
+      "label": "Estimaciones satelitales",
+      "description": "Productos en grilla; no equivalen a pluviómetros ni estaciones locales.",
+      "datasets": [
+        {
+          "id": "chirps_v3_final",
+          "name": "CHIRPS v3 Final/rnl",
+          "source_id": "chirps",
+          "status": "archived",
+          "temporal_coverage": "Desde 1981 según producto; cobertura local exacta por archivo disponible",
+          "spatial_support": "Grilla aproximada de 0,05°; serie puntual por celda próxima a estaciones IGRA",
+          "variables": [
+            "precipitación diaria"
+          ],
+          "limitations": "La desagregación diaria rnl utiliza ERA5 y no es independiente de ERA5."
+        },
+        {
+          "id": "gpm_imerg_late_v07",
+          "name": "NASA GPM IMERG Late V07",
+          "source_id": "gpm_imerg",
+          "status": "archived",
+          "temporal_coverage": "Archivos mensuales disponibles en el inventario; cobertura exacta por archivo",
+          "spatial_support": "Grilla de 0,1° y resolución temporal nativa de 30 minutos; derivados diarios",
+          "variables": [
+            "tasa y acumulación de precipitación"
+          ],
+          "limitations": "Estimación satelital. Los derivados diarios suman intervalos válidos y exponen completitud; no equivalen al producto IMERG Daily ni Final."
+        },
+        {
+          "id": "nasa_power_daily",
+          "name": "NASA POWER Daily Point",
+          "source_id": "nasa_power",
+          "status": "operational",
+          "temporal_coverage": "Consulta diaria histórica por coordenadas; depende de variable y disponibilidad",
+          "spatial_support": "Grilla meteorológica global aproximada de 0,5° × 0,625°",
+          "variables": [
+            "precipitación",
+            "temperatura",
+            "humedad",
+            "viento",
+            "radiación"
+          ],
+          "limitations": "Estimación/modelado de grilla, no observación puntual. Los valores faltantes no se convierten en cero."
+        }
+      ]
+    },
+    {
+      "id": "reanálisis",
+      "label": "Reanálisis y reconstrucciones",
+      "description": "Campos atmosféricos reconstruidos mediante asimilación y modelos; no son observaciones de estación.",
+      "datasets": [
+        {
+          "id": "era5_virasoro",
+          "name": "ERA5 · referencia Virasoro",
+          "source_id": "era5",
+          "status": "archived",
+          "temporal_coverage": "Serie archivada 1991–2025",
+          "spatial_support": "Celda de grilla ERA5",
+          "variables": [
+            "precipitación diaria"
+          ],
+          "limitations": "No representa un pluviómetro local ni una reconstrucción completa de todos los campos atmosféricos."
+        },
+        {
+          "id": "open_meteo_historical",
+          "name": "Open-Meteo Historical / ERA5 y ERA5-Land",
+          "source_id": "open_nwp",
+          "status": "operational",
+          "temporal_coverage": "Según modelo y variable; consultar API en cada solicitud",
+          "spatial_support": "Grilla de reanálisis",
+          "variables": [
+            "temperatura",
+            "humedad",
+            "precipitación",
+            "presión",
+            "viento y otras"
+          ],
+          "limitations": "Producto de reanálisis consultado por coordenadas; no es medición puntual."
+        }
+      ]
+    },
+    {
+      "id": "alta_atmosfera",
+      "label": "Alta atmósfera",
+      "description": "Perfiles verticales observados; mantener separados de perfiles modelados.",
+      "datasets": [
+        {
+          "id": "igra_radiosondes",
+          "name": "NOAA IGRA · radiosondeos",
+          "source_id": "radiosondes",
+          "status": "archived",
+          "temporal_coverage": "Por estación y lanzamiento; revisar inventario",
+          "spatial_support": "Perfil vertical en estación de radiosondeo",
+          "variables": [
+            "presión",
+            "temperatura",
+            "punto de rocío",
+            "viento",
+            "altura"
+          ],
+          "limitations": "La disponibilidad y continuidad dependen de estación, fecha y variable."
+        }
+      ]
+    },
+    {
+      "id": "eventos",
+      "label": "Eventos y alertas",
+      "description": "Mensajes oficiales y eventos meteorológicos investigados. No confundir una alerta emitida con un fenómeno observado/confirmado.",
+      "datasets": [
+        {
+          "id": "smn_cap_alerts",
+          "name": "Alertas y avisos oficiales SMN (CAP)",
+          "source_id": "smn",
+          "status": "ingestion_scheduled",
+          "temporal_coverage": "Desde la activación de la ingesta automática; versiones mensuales",
+          "spatial_support": "Áreas geográficas definidas en cada CAP",
+          "variables": [
+            "fenómeno",
+            "severidad",
+            "vigencia",
+            "áreas",
+            "instrucciones"
+          ],
+          "limitations": "Mensajes oficiales archivados; no constituyen observaciones ni detecciones propias."
+        },
+        {
+          "id": "investigated_events",
+          "name": "Catálogo de eventos investigados",
+          "source_id": "research_events",
+          "status": "manual_review",
+          "temporal_coverage": "Se incorpora con evidencia trazable",
+          "spatial_support": "Área y período definidos en cada caso",
+          "variables": [
+            "fenómeno investigado",
+            "evidencia",
+            "estado de revisión"
+          ],
+          "limitations": "Los candidatos requieren revisión; una imagen aislada no confirma fenómenos severos."
+        }
+      ]
+    }
+  ],
+  "conventions": {
+    "time": "Guardar timestamps originales con zona horaria y normalizar consultas a UTC; conservar la hora local solo como presentación.",
+    "missing": "Nulos y códigos de faltantes permanecen ausentes; nunca convertirlos a cero.",
+    "provenance": "Cada derivado debe incluir fuente, versión/producto, variable, unidad, resolución espacial/temporal, período, fecha de descarga y método.",
+    "comparability": "No combinar observación, estimación satelital, reanálisis, pronóstico y alerta como si fueran la misma clase de dato."
+  }
+}
