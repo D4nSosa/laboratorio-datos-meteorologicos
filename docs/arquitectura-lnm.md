@@ -108,6 +108,10 @@ El archivo de eventos comienza vacío deliberadamente. Cada candidato requiere i
 
 El entorno neuronal es experimental. No hay un modelo entrenado ni una predicción propia operativa. Los experimentos futuros requieren datos etiquetados, separación por evento y tiempo, líneas base, evaluación independiente y revisión manual antes de publicar resultados.
 
+## Observatorio meteorológico en tiempo casi real
+
+El Centro de operaciones incluye un panel de vigilancia visual que consulta la antigüedad del manifiesto RainViewer y presenta productos sectoriales GOES-19 ABI/GLM de NOAA. GPM IMERG Early se documenta como estimación casi en tiempo real con latencia nominal mínima de unas cuatro horas; su ingesta PPS/GES DISC no se declara operativa. El RMA19 de Ituzaingó se mantiene como estado no verificado porque el Laboratorio no dispone de telemetría oficial. El alcance y las limitaciones están documentados en [Observatorio en tiempo casi real](observatorio-tiempo-casi-real.md).
+
 ## Límites operativos actuales
 
 - El dashboard histórico de Virasoro se basa en ERA5 para una celda de grilla, no en un pluviómetro local.
