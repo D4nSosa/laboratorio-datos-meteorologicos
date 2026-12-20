@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <link rel="stylesheet" href="assets/css/laboratorio-nacional.css?v=20261106-radar-locality1">
 <link rel="stylesheet" href="assets/css/lnm-center.css?v=20261106-arch1">
+<link rel="stylesheet" href="assets/css/live-observatory.css?v=20261220-1">
 <link rel="stylesheet" href="assets/css/historical-datasets.css?v=20261107-data1">
 <style>
 :root{color-scheme:dark;--bg:#0b1417;--surface:#111f23;--surface2:#17282d;--line:#2b4045;--text:#e9f1ee;--muted:#9aadaa;--accent:#7be0c3;--accent2:#7fc8dc;--warn:#e9bd72;--danger:#e58e82;--shadow:0 16px 45px #0003;--radius:15px}
@@ -378,6 +379,37 @@ main,.view,.panel,.hero,.hero-copy,.hero-fact,.sectionhead,.participation-hero{m
 <article class="lnm-health-card"><span>Radar compuesto · RainViewer</span><strong class="lnm-health-value loading" id="lnm-radar-state">Pendiente</strong><small id="lnm-radar-state-detail">Verificación de cuadros recientes; cobertura parcial.</small></article>
 
 </div>
+<section class="lnm-live-observatory" id="lnm-live-observatory" aria-labelledby="lnm-live-title">
+  <div class="lnm-live-heading">
+    <div><div class="eyebrow">Vigilancia atmosférica · observación reciente</div><h3 id="lnm-live-title">Observatorio meteorológico en tiempo casi real</h3>
+    <p>Contraste visual de radar compuesto, satélite geoestacionario y actividad eléctrica sobre Sudamérica. Las capas conservan su propia hora, resolución y limitaciones.</p></div>
+    <div class="lnm-live-actions"><small id="lnm-live-updated" aria-live="polite">Esperando consulta…</small><button type="button" class="btn" id="lnm-live-refresh">↻ Actualizar fuentes</button></div>
+  </div>
+  <div class="lnm-live-grid" aria-live="polite">
+    <article class="lnm-live-card"><span>Radar compuesto · RainViewer</span><strong id="lnm-live-radar-state" class="lnm-health-value loading">Pendiente</strong><small id="lnm-live-radar-detail">Consulta de cuadros recientes; cobertura parcial.</small><a href="https://www.rainviewer.com/weather-radar-map-live.html" target="_blank" rel="noopener noreferrer">Abrir mapa de radar ↗</a></article>
+    <article class="lnm-live-card"><span>Satélite · GOES-19 ABI</span><strong id="lnm-live-goes-state" class="lnm-health-value loading">Pendiente</strong><small id="lnm-live-goes-detail">Comprobación de acceso a imagen NOAA. La hora de adquisición se consulta en el producto.</small><a href="https://www.star.nesdis.noaa.gov/GOES/sector.php?sat=G19&amp;sector=ssa" target="_blank" rel="noopener noreferrer">Ver productos NOAA ↗</a></article>
+    <article class="lnm-live-card"><span>Actividad eléctrica · GOES-19 GLM</span><strong class="lnm-health-value documented">Visor disponible</strong><small>Flash Extent Density (FED): densidad de extensión de flashes por celda en ventanas aproximadas de cinco minutos; no son ubicaciones individuales de rayos.</small><a href="https://www.star.nesdis.noaa.gov/GOES/sector_band.php?band=EXTENT3&amp;length=24&amp;sat=G19&amp;sector=ssa" target="_blank" rel="noopener noreferrer">Abrir GLM FED ↗</a></article>
+    <article class="lnm-live-card"><span>Precipitación satelital · NASA GPM IMERG Early</span><strong class="lnm-health-value documented">Casi tiempo real · ~4 h</strong><small>Estimación global cada 30 minutos y grilla cercana a 10 km. No equivale a un pluviómetro; el acceso automatizado al producto PPS requiere configuración de acceso.</small><a href="https://gpm.nasa.gov/data/imerg" target="_blank" rel="noopener noreferrer">Documentación y visualización NASA ↗</a></article>
+  </div>
+  <div class="lnm-live-viewer">
+    <div class="lnm-live-viewer-head"><div><b>Secuencia satelital NOAA · Sudamérica austral</b><small id="lnm-live-viewer-note">GLM FED3 + GeoColor · secuencia reciente publicada por NOAA.</small></div>
+      <label>Producto
+        <select id="lnm-live-product">
+          <option value="EXTENT3">GLM · actividad eléctrica</option>
+          <option value="GEOCOLOR">ABI · GeoColor</option>
+          <option value="13">ABI · infrarrojo banda 13</option>
+          <option value="8">ABI · vapor de agua banda 8</option>
+          <option value="11">ABI · fase nubosa banda 11</option>
+          <option value="2">ABI · visible banda 2</option>
+        </select>
+      </label>
+      <a id="lnm-live-open-noaa" href="https://www.star.nesdis.noaa.gov/GOES/sector_band.php?band=EXTENT3&amp;length=24&amp;sat=G19&amp;sector=ssa" target="_blank" rel="noopener noreferrer">Abrir producto NOAA ↗</a>
+    </div>
+    <iframe id="lnm-live-noaa-frame" title="Secuencia GOES-19 NOAA para Sudamérica austral" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://www.star.nesdis.noaa.gov/GOES/sector_band.php?band=EXTENT3&amp;length=24&amp;sat=G19&amp;sector=ssa"></iframe>
+  </div>
+  <div class="lnm-live-note"><b>Radar de Ituzaingó (RMA19):</b> se informó públicamente una interrupción del servicio el 9 de diciembre de 2026. Este laboratorio no dispone de una API oficial verificada para consultar su telemetría; por eso su estado actual queda como <em>no verificado</em>, no como activo ni como fuera de servicio. Consultá el <a href="https://www.smn.gob.ar/radares" target="_blank" rel="noopener noreferrer">visor de radares del SMN</a> y el <a href="https://www.argentina.gob.ar/obras-publicas/recursos-hidricos/sistema-nacional-de-radares-meteorologicos-sinarame" target="_blank" rel="noopener noreferrer">sistema SINARAME</a>. El visor WebMet25 permanece en Mapa y monitoreo.</div>
+  <div class="lnm-live-note">Esta versión permite vigilancia visual y verificación de disponibilidad de productos. No genera todavía polígonos automáticos de tormenta, estimaciones locales de milímetros ni alertas propias: para eso hace falta integrar y validar datos originales de radar/GLM y un proceso de detección reproducible. Las alertas oficiales corresponden al SMN.</div>
+</section>
 <div class="lnm-ops-note">Este tablero verifica la disponibilidad de tres productos externos. No es una red de estaciones en tiempo real ni un sistema de alertas. La hora de consulta no equivale a la hora de observación del producto. Consultá siempre la marca temporal de cada imagen o cuadro.</div>
 <div class="lnm-ops-toolbar"><div><b>Catálogo y trazabilidad de fuentes</b><br><small id="lnm-catalog-status" aria-live="polite">Cargando catálogo…</small></div><div class="lnm-stat" id="lnm-source-count">—</div></div>
 <p id="lnm-source-summary" class="lnm-ops-note">Clasificando fuentes…</p>
@@ -389,6 +421,7 @@ main,.view,.panel,.hero,.hero-copy,.hero-fact,.sectionhead,.participation-hero{m
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="assets/js/laboratorio-nacional.js?v=20261107-forecast1" defer></script>
 <script src="assets/js/lnm-center.js?v=20261106-radar-locality1" defer></script>
+<script src="assets/js/live-observatory.js?v=20261220-1" defer></script>
 <script src="assets/js/historical-datasets.js?v=20261107-data1" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"></script>
 
