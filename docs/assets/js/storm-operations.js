@@ -89,7 +89,7 @@ function exportTrack(){
   if(i>0){const prev=trackPoints[i-1],metric=distanceAndBearing(prev,p),hours=(p.time-prev.time)/3600000;distance=metric.distance.toFixed(2);speed=hours>0?(metric.distance/hours).toFixed(2):'';bearing=metric.bearing.toFixed(0);direction=bearingLabel(metric.bearing);}
   rows.push([i+1,new Date(p.time).toISOString(),p.frame_kind,p.lat.toFixed(6),p.lon.toFixed(6),distance,speed,bearing,direction]);
  });
- const csv=rows.map(row=>row.join(',')).join('\\n');
+ const csv=rows.map(row=>row.join(',')).join('\n');
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='seguimiento-tormenta-'+new Date(trackPoints[trackPoints.length-1].time).toISOString().slice(0,10)+'.csv';a.click();URL.revokeObjectURL(url);
 }
