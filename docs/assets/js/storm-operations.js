@@ -8,6 +8,7 @@ const LIVE_IDS = new Set([1609,1536,1537,1576,1607,1656,1658,1433,1411,1601,1644
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = (v,d=1) => v == null || !Number.isFinite(Number(v)) ? '—' : Number(v).toLocaleString('es-AR',{maximumFractionDigits:d});
 const when = v => { if(!v)return 'Hora no informada';let d=new Date(v);if(Number.isNaN(d.getTime()))return v;return new Intl.DateTimeFormat('es-AR',{dateStyle:'short',timeStyle:'short'}).format(d); };
+const whenUTC = v => { const d=new Date(v);return Number.isNaN(d.getTime())?'Hora no informada':new Intl.DateTimeFormat('es-AR',{dateStyle:'short',timeStyle:'short',timeZone:'UTC'}).format(d); };
 let map, radarLayer, coverageLayer, stationLayer, alertLayer, trackLayer, frames=[], currentFrame=0, playTimer=null, stations=[], readings=new Map(), modelRows=[], markers=new Map(), trackPoints=[], tracking=false, busy=false, radarHost='https://tilecache.rainviewer.com';
 const TRACK_STORAGE = 'lnm-storm-manual-track-v1';
 function saveTrack(){
@@ -133,7 +134,7 @@ function updateRadarFrame(){
  if(radarLayer)map.removeLayer(radarLayer);
  radarLayer=L.tileLayer(url,{opacity:.72,attribution:'Radar © <a href="https://www.rainviewer.com/" target="_blank" rel="noopener noreferrer">RainViewer</a>',crossOrigin:true,tileSize:256,maxNativeZoom:7,maxZoom:17});
  if($('lnm-storm-show-radar')?.checked)radarLayer.addTo(map);
- const stamp=$('lnm-storm-frame-time');if(stamp)stamp.textContent=(frame.frame_kind==='nowcast'?'NOWCAST · ':'OBSERVADO · ')+when(new Date(Number(frame.time)*1000))+' UTC';
+ const stamp=$('lnm-storm-frame-time');if(stamp)stamp.textContent=(frame.frame_kind==='nowcast'?'NOWCAST · ':'OBSERVADO · ')+whenUTC(Number(frame.time)*1000)+' UTC';
 }
 function stopPlay(){if(playTimer)clearInterval(playTimer);playTimer=null;const b=$('lnm-storm-play');if(b)b.textContent='▶ Reproducir';}
 function play(){if(playTimer){stopPlay();return;}if(frames.length<2)return;const b=$('lnm-storm-play');if(b)b.textContent='Ⅱ Pausar';playTimer=setInterval(()=>{currentFrame=(currentFrame+1)%frames.length;$('lnm-storm-frame').value=String(currentFrame);updateRadarFrame();},850);}
