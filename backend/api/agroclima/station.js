@@ -49,16 +49,27 @@ function extractCellValues(row) {
     .map(match => decodeHtml(match[1]));
 }
 
+function parseArgentinaLocalTimestamp(value) {
+  const match = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/);
+  if (!match) return null;
+  const [, year, month, day, hour, minute, second = "00"] = match;
+  const [y, mo, d, h, mi, s] = [year, month, day, hour, minute, second].map(Number);
+  if (mo < 1 || mo > 12 || h > 23 || mi > 59 || s > 59) return null;
+  // AgroClima station pages publish Argentina local time (UTC-03:00).
+  const wallClock = new Date(Date.UTC(y, mo - 1, d, h, mi, s));
+  if (wallClock.getUTCFullYear() !== y || wallClock.getUTCMonth() !== mo - 1 ||
+      wallClock.getUTCDate() !== d || wallClock.getUTCHours() !== h ||
+      wallClock.getUTCMinutes() !== mi || wallClock.getUTCSeconds() !== s) return null;
+  const local = year + "-" + month + "-" + day + "T" + hour + ":" + minute + ":" + second;
+  const utc = new Date(wallClock.getTime() + 3 * 60 * 60 * 1000);
+  return { date: year + "-" + month + "-" + day, local, utc: utc.toISOString() };
+}
+
 function parseDateTime(value) {
-  const match = String(value || "").match(/(\d{2})-(\d{2})-(\d{4})\s+(\d{2}):(\d{2})/);
+  const match = String(value || "").match(/^(\d{2})-(\d{2})-(\d{4})\s+(\d{2}):(\d{2})$/);
   if (!match) return null;
   const [, day, month, year, hour, minute] = match;
-  const date = year + "-" + month + "-" + day;
-  const local = date + "T" + hour + ":" + minute + ":00";
-  const utc = new Date(local + "-03:00");
-  if (!Number.isFinite(utc.getTime())) return null;
-  if (utc.toISOString().slice(0, 16) !== date + "T" + hour + ":" + minute) return null;
-  return { date, local, utc: utc.toISOString() };
+  return parseArgentinaLocalTimestamp(year + "-" + month + "-" + day + "T" + hour + ":" + minute + ":00");
 }
 
 function canonicalObservations(rows, stationId, sourceUrl, fetchedAt) {
@@ -74,9 +85,9 @@ function canonicalObservations(rows, stationId, sourceUrl, fetchedAt) {
   const records = [];
   for (const row of rows) {
     if (!row.observed_at_local) continue;
-    const timestamp = new Date(row.observed_at_local + "-03:00");
-    if (!Number.isFinite(timestamp.getTime())) continue;
-    const observedAt = timestamp.toISOString();
+    const parsedTime = parseArgentinaLocalTimestamp(row.observed_at_local);
+    if (!parsedTime) continue;
+    const observedAt = parsedTime.utc;
     for (const [field, variable, unit] of variables) {
       const value = row[field];
       const valid = typeof value === "number" && Number.isFinite(value);
@@ -232,4 +243,5 @@ module.exports = async function handler(req, res) {
 };
 
 module.exports.parseDateTime = parseDateTime;
+module.exports.parseArgentinaLocalTimestamp = parseArgentinaLocalTimestamp;
 module.exports.canonicalObservations = canonicalObservations;

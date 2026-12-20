@@ -15,7 +15,8 @@
     "retrieved_at",
     "spatial_support",
     "location",
-    "quality"
+    "quality",
+    "provenance"
   ],
   "properties": {
     "record_id": {
@@ -138,10 +139,12 @@
       "properties": {
         "source_url": {
           "type": "string",
-          "format": "uri"
+          "format": "uri",
+          "pattern": "^https://"
         },
         "retrieval_method": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         "processing_version": {
           "type": "string"
@@ -151,7 +154,11 @@
           "pattern": "^[a-fA-F0-9]{64}$"
         }
       },
-      "additionalProperties": true
+      "additionalProperties": true,
+      "required": [
+        "source_url",
+        "retrieval_method"
+      ]
     }
   },
   "additionalProperties": false

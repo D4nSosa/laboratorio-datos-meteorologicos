@@ -50,7 +50,7 @@ def validate_observation(record: Any) -> list[str]:
     required = {
         "record_id", "source_id", "product_id", "variable", "value", "unit",
         "observation_kind", "time_start", "time_end", "retrieved_at",
-        "spatial_support", "quality",
+        "spatial_support", "quality", "provenance",
     }
     missing = sorted(required - record.keys())
     if missing:
@@ -129,14 +129,14 @@ def validate_observation(record: Any) -> list[str]:
             errors.append("uncertainty.value debe ser un número finito no negativo.")
 
     provenance = record.get("provenance")
-    if provenance is not None:
-        if not isinstance(provenance, dict):
-            errors.append("provenance debe ser un objeto.")
-        elif "source_url" in provenance and (
-            not isinstance(provenance["source_url"], str)
-            or not provenance["source_url"].startswith("https://")
-        ):
+    if not isinstance(provenance, dict):
+        errors.append("provenance debe ser un objeto.")
+    else:
+        source_url = provenance.get("source_url")
+        if not isinstance(source_url, str) or not source_url.startswith("https://"):
             errors.append("provenance.source_url debe ser HTTPS.")
+        if not _non_empty(provenance.get("retrieval_method")):
+            errors.append("provenance.retrieval_method debe ser texto no vacío.")
 
     return errors
 

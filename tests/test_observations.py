@@ -18,7 +18,7 @@ def valid_record(**changes):
         "spatial_support": "station",
         "location": {"station_id": "001"},
         "quality": {"flag": "unchecked"},
-        "provenance": {"source_url": "https://example.org/data"},
+        "provenance": {"source_url": "https://example.org/data", "retrieval_method": "official API"},
     }
     record.update(changes)
     return record
@@ -62,6 +62,17 @@ class ObservationRecordTests(unittest.TestCase):
     def test_naive_timestamp_is_rejected(self):
         errors = validate_observation(valid_record(time_start="2026-12-20T12:00:00"))
         self.assertTrue(any("zona horaria" in e for e in errors))
+
+    def test_provenance_is_required_and_must_be_descriptive(self):
+        self.assertTrue(any("provenance" in e for e in validate_observation(
+            {k: v for k, v in valid_record().items() if k != "provenance"}
+        )))
+        self.assertTrue(any("HTTPS" in e for e in validate_observation(
+            valid_record(provenance={"source_url": "http://example.org", "retrieval_method": "API"})
+        )))
+        self.assertTrue(any("retrieval_method" in e for e in validate_observation(
+            valid_record(provenance={"source_url": "https://example.org"})
+        )))
 
     def test_duplicate_record_ids_are_rejected(self):
         record = valid_record()

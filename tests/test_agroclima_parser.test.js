@@ -2,7 +2,8 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
   parseDateTime,
-  canonicalObservations
+  canonicalObservations,
+  parseArgentinaLocalTimestamp
 } = require("../backend/api/agroclima/station.js");
 
 test("AgroClima local timestamps are converted to UTC with Argentina offset", () => {
@@ -10,8 +11,10 @@ test("AgroClima local timestamps are converted to UTC with Argentina offset", ()
   assert.equal(parsed.utc, "2026-12-20T15:00:00.000Z");
 });
 
-test("invalid calendar dates are rejected", () => {
+test("invalid calendar dates and impossible local timestamps are rejected", () => {
   assert.equal(parseDateTime("31-02-2026 12:00"), null);
+  assert.equal(parseArgentinaLocalTimestamp("2026-02-31T12:00:00"), null);
+  assert.equal(parseArgentinaLocalTimestamp("2026-12-20T25:00:00"), null);
 });
 
 test("station readings map to canonical records without promoting quality", () => {
@@ -38,4 +41,9 @@ test("station readings map to canonical records without promoting quality", () =
   assert.equal(records[1].missing_reason, "not_reported");
   assert.equal(records[3].value, 0);
   assert.equal(records[3].unit, "mm");
+});
+
+test("canonical observations skip malformed local timestamps rather than normalizing them", () => {
+  const rows = [{ observed_at_local: "2026-02-31T12:00:00", temperature_c: 25 }];
+  assert.deepEqual(canonicalObservations(rows, 42, "https://agroclima.com/station", "2026-12-20T15:05:00Z"), []);
 });

@@ -65,5 +65,9 @@ class SmnCapIngestionTests(unittest.TestCase):
         parsed = MODULE.parse_time("2026-12-20T10:00:00-03:00")
         self.assertEqual(parsed.isoformat(), "2026-12-20T13:00:00+00:00")
 
+    def test_time_parser_rejects_timezone_naive_values(self):
+        self.assertIsNone(MODULE.parse_time("2026-12-20T10:00:00"))
+        self.assertIsNone(MODULE.parse_time("not-a-timestamp"))
+
 if __name__ == "__main__":
     unittest.main()
