@@ -429,6 +429,12 @@ main,.view,.panel,.hero,.hero-copy,.hero-fact,.sectionhead,.participation-hero{m
   </div>
   <p class="lnm-alert-status" id="lnm-smn-alert-status" aria-live="polite">Esperando el primer archivo de alertas…</p>
   <div class="lnm-alert-list" id="lnm-smn-alert-list"><p class="lnm-alert-empty">La ingesta automática se ejecutará al activarse el workflow.</p></div>
+  <div class="lnm-alert-archive">
+    <div class="lnm-alert-archive-head"><div><b>Archivo histórico de alertas CAP</b><small>Consultá avisos emitidos en meses anteriores, incluidos los que ya vencieron o fueron actualizados.</small></div>
+      <div class="lnm-alert-archive-controls"><select id="lnm-smn-archive-month" aria-label="Mes del archivo de alertas"><option value="">Cargando meses…</option></select><input id="lnm-smn-archive-search" type="search" placeholder="Buscar fenómeno, área o identificador" aria-label="Buscar en archivo histórico"><button type="button" class="btn" id="lnm-smn-archive-load">Consultar mes</button></div></div>
+    <p class="lnm-alert-status" id="lnm-smn-archive-status" aria-live="polite">Preparando índice histórico…</p>
+    <div class="lnm-alert-archive-list" id="lnm-smn-archive-list"><p class="lnm-alert-empty">El archivo se completa a partir de la primera ingesta automática.</p></div>
+  </div>
   <div class="lnm-alert-links">
     <a href="https://www.smn.gob.ar/alertas" target="_blank" rel="noopener noreferrer">Sistema de Alerta Temprana del SMN ↗</a>
     <a href="https://ws2.smn.gob.ar/avisos_a_muy_corto_plazo" target="_blank" rel="noopener noreferrer">Avisos a muy corto plazo ↗</a>
