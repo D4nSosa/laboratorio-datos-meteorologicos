@@ -8,7 +8,7 @@ const LIVE_IDS = new Set([1609,1536,1537,1576,1607,1656,1658,1433,1411,1601,1644
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = (v,d=1) => v == null || !Number.isFinite(Number(v)) ? '—' : Number(v).toLocaleString('es-AR',{maximumFractionDigits:d});
 const when = v => { if(!v)return 'Hora no informada';let d=new Date(v);if(Number.isNaN(d.getTime()))return v;return new Intl.DateTimeFormat('es-AR',{dateStyle:'short',timeStyle:'short'}).format(d); };
-let map, radarLayer, stationLayer, alertLayer, frames=[], currentFrame=0, playTimer=null, stations=[], readings=new Map(), modelRows=[], markers=new Map(), busy=false, radarHost='https://tilecache.rainviewer.com';
+let map, radarLayer, coverageLayer, stationLayer, alertLayer, frames=[], currentFrame=0, playTimer=null, stations=[], readings=new Map(), modelRows=[], markers=new Map(), busy=false, radarHost='https://tilecache.rainviewer.com';
 function setStatus(message){const el=$('lnm-storm-status');if(el)el.textContent=message;}
 function parseObservedAt(value){if(!value)return null;let text=String(value);if(!/(Z|[+-]\d\d:\d\d)$/.test(text))text+='-03:00';const d=new Date(text);return Number.isNaN(d.getTime())?null:d;}
 function freshness(payload){const obs=payload?.latest_observation;if(!obs)return {state:'stale',label:'Sin lectura'};const d=parseObservedAt(obs.observed_at_local);if(!d)return {state:'stale',label:'Hora no verificable'};const age=(Date.now()-d.getTime())/3600000;if(age<=2)return {state:'fresh',label:'Reciente'};if(age<=12)return {state:'delayed',label:'Demorada'};return {state:'stale',label:'Antigua'};}
@@ -153,8 +153,11 @@ function init(){
  map=L.map('lnm-storm-map',{zoomControl:true}).setView([-27.9,-56.7],7);
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap'}).addTo(map);
  stationLayer=L.layerGroup().addTo(map);
+ coverageLayer=L.tileLayer(radarHost+'/v2/coverage/0/256/{z}/{x}/{y}/0/0_0.png',{opacity:.28,attribution:'Cobertura © <a href="https://www.rainviewer.com/" target="_blank" rel="noopener noreferrer">RainViewer</a>',crossOrigin:true,tileSize:256,maxNativeZoom:7,maxZoom:17});
+ if($('lnm-storm-show-coverage')?.checked)coverageLayer.addTo(map);
  alertLayer=L.layerGroup().addTo(map);
  $('lnm-storm-show-radar')?.addEventListener('change',e=>{if(!radarLayer)return;if(e.target.checked)radarLayer.addTo(map);else map.removeLayer(radarLayer)});
+ $('lnm-storm-show-coverage')?.addEventListener('change',e=>{if(!coverageLayer)return;if(e.target.checked)coverageLayer.addTo(map);else map.removeLayer(coverageLayer)});
  $('lnm-storm-frame')?.addEventListener('input',e=>{stopPlay();currentFrame=Number(e.target.value);updateRadarFrame()});
  $('lnm-storm-play')?.addEventListener('click',play);
  $('lnm-storm-show-stations')?.addEventListener('change',e=>{if(e.target.checked)stationLayer.addTo(map);else map.removeLayer(stationLayer)});
