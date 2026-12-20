@@ -131,3 +131,8 @@ PYTHONPATH=src python -m lnm events
 node --check docs/assets/js/lnm-center.js
 node --check docs/assets/js/laboratorio-nacional.js
 ```
+
+
+## Inventario federado de estaciones
+
+Las estaciones se identifican por red + station_id. El mapa combina los puntos georreferenciados del directorio AgroClima con el catálogo dinámico INTA-SIGA cuando el snapshot de SIGA está disponible. Las observaciones recientes solo se consultan por el conector AgroClima actualmente implementado y mediante una muestra espacial acotada; los puntos INTA-SIGA se muestran como catálogo de series hasta que se integre y valide su descarga histórica. El registro SMN se mantiene documentado, pero no se conecta a la API de prueba como si fuera producción. Ver [red nacional de estaciones](red-nacional-estaciones.md).
