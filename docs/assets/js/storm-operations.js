@@ -152,7 +152,8 @@ function init(){
  if(!$('lnm-storm-desk')||!window.L)return;
  map=L.map('lnm-storm-map',{zoomControl:true}).setView([-27.9,-56.7],7);
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap'}).addTo(map);
- stationLayer=L.layerGroup().addTo(map);\n alertLayer=L.layerGroup().addTo(map);
+ stationLayer=L.layerGroup().addTo(map);
+ alertLayer=L.layerGroup().addTo(map);
  $('lnm-storm-show-radar')?.addEventListener('change',e=>{if(!radarLayer)return;if(e.target.checked)radarLayer.addTo(map);else map.removeLayer(radarLayer)});
  $('lnm-storm-frame')?.addEventListener('input',e=>{stopPlay();currentFrame=Number(e.target.value);updateRadarFrame()});
  $('lnm-storm-play')?.addEventListener('click',play);
