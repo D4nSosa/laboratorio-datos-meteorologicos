@@ -126,7 +126,7 @@ async function loadRadar(){
   updateRadarFrame();
   if($('lnm-storm-frame-count'))$('lnm-storm-frame-count').textContent=String(frames.length);
   if(status)status.textContent='Radar compuesto · '+frames.filter(f=>f.frame_kind==='observed').length+' cuadros recientes + '+frames.filter(f=>f.frame_kind==='nowcast').length+' cuadros de extrapolación (nowcast).';
- }catch(error){frames=[];if(radarLayer&&map)map.removeLayer(radarLayer);radarLayer=null;const slider=$('lnm-storm-frame');if(slider){slider.max='0';slider.value='0';}if(status)status.textContent='Radar no disponible: '+error.message+'. La capa anterior se retiró para no mostrarla como actual.';}
+ }catch(error){frames=[];if(radarLayer&&map)map.removeLayer(radarLayer);radarLayer=null;const slider=$('lnm-storm-frame');if(slider){slider.max='0';slider.value='0';}if($('lnm-storm-frame-count'))$('lnm-storm-frame-count').textContent='0';if($('lnm-storm-frame-time'))$('lnm-storm-frame-time').textContent='—';if(status)status.textContent='Radar no disponible: '+error.message+'. La capa anterior se retiró para no mostrarla como actual.';}
 }
 function updateRadarFrame(){
  const frame=frames[currentFrame];if(!frame||!map)return;
@@ -187,7 +187,7 @@ async function loadModelPotential(){
   const host=$('lnm-storm-models');
   if(host)host.innerHTML='<div class="lnm-storm-table-wrap"><table class="lnm-storm-table"><thead><tr><th>Punto</th><th>Prob. tormenta máx.</th><th>CAPE máx.</th><th>Ráfaga pronosticada</th><th>Señal del modelo</th></tr></thead><tbody>'+modelRows.map(r=>'<tr><td>'+esc((r.station.name||'').replace(/^Estación:\s*/i,''))+'</td><td>'+fmt(r.prob,0)+'%</td><td>'+fmt(r.cape,0)+' J/kg</td><td>'+fmt(r.gust,0)+' km/h</td><td>'+esc(r.label)+'</td></tr>').join('')+'</tbody></table></div>';
   $('lnm-storm-model-status').textContent='Open-Meteo · próximos 6 h · puntos de grilla próximos a estaciones. Son variables de pronóstico, no detecciones ni mediciones.';
- }catch(error){$('lnm-storm-model-status').textContent='No se pudo consultar el potencial convectivo modelado: '+error.message;}
+ }catch(error){$('lnm-storm-model-status').textContent='No se pudo consultar el potencial convectivo modelado: '+error.message;$('lnm-storm-models').textContent='No se muestran valores anteriores como si fueran actuales.';}
 }
 function parseCapPoint(value){
  const pair=String(value||'').trim().split(',');
@@ -222,13 +222,13 @@ async function loadAlerts(){
  const host=$('lnm-storm-alerts');if(!host)return;
  try{
   const data=await fetchJson(ALERTS);
-  if(data.status==='pending_first_ingestion'){host.textContent='La ingesta oficial todavía no completó su primera ejecución.';return;}
+  if(data.status==='pending_first_ingestion'){if(alertLayer)alertLayer.clearLayers();host.textContent='La ingesta oficial todavía no completó su primera ejecución.';return;}
   const alerts=(data.alerts||[]).filter(alertTouchesRegion);
   if(alertLayer){alertLayer.clearLayers();alerts.forEach(drawAlertGeometry);}
   if(data.status==='partial'&&!alerts.length){host.textContent='Ingesta parcial: no se pudo confirmar el estado regional completo. Consultá el visor oficial del SMN.';return;}
   const partialNote=data.status==='partial'?'<p class="lnm-alert-scope">Ingesta parcial: una o más fuentes no respondieron; el listado puede estar incompleto.</p>':'';
   host.innerHTML=partialNote+(alerts.length?alerts.map(a=>'<article class="lnm-storm-alert"><b>'+esc(a.headline||a.event||'Aviso SMN')+'</b>'+esc((a.area_descriptions||[]).join(' · '))+' · vence '+esc(when(a.expires))+'<br><a href="'+esc(a.cap_url)+'" target="_blank" rel="noopener noreferrer">Documento oficial ↗</a></article>').join(''):(data.status==='partial'?'Ingesta parcial: no hay coincidencias regionales verificadas. Consultá el mapa oficial del SMN.':'No hay coincidencias regionales en el snapshot actual. Consultá el mapa oficial del SMN para confirmar el área y vigencia.'));
- }catch(error){host.textContent='No se pudo consultar el archivo de alertas: '+error.message+'. Estado desconocido.';}
+ }catch(error){if(alertLayer)alertLayer.clearLayers();host.textContent='No se pudo consultar el archivo de alertas: '+error.message+'. Estado desconocido.';}
 }
 async function refresh(){
  if(busy)return;busy=true;
