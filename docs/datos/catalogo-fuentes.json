@@ -74,9 +74,9 @@
       "type": "surface_observations_and_official_products",
       "status": "documented",
       "products": [
-        "Station observations",
-        "Official warnings",
-        "Public data products subject to availability"
+        "Observaciones de estaciones según disponibilidad",
+        "Alertas y avisos oficiales en formato CAP/RSS con archivo de revisiones en implementación",
+        "Productos públicos sujetos a disponibilidad"
       ],
       "variables": [
         "temperature",
@@ -89,7 +89,7 @@
       "spatial_resolution": "station / product grid",
       "coverage": "Argentina; station and product availability varies",
       "url": "https://www.smn.gob.ar/descarga-de-datos",
-      "limitations": "A source reference is not an operational connector. Verify endpoints, terms, latency, station metadata and historical continuity."
+      "limitations": "A source reference is not an operational connector. Verify endpoints, terms, latency, station metadata and historical continuity. La ingesta CAP se activa por GitHub Actions tras integrar la rama; hasta la primera ejecución exitosa, el snapshot se marca pendiente."
     },
     {
       "id": "noaa_climate_indices",
@@ -367,6 +367,7 @@
       "products": [
         "Teselas de reflectividad radar compuesta",
         "Hasta 2 horas de cuadros históricos en intervalos aproximados de 10 minutos",
+        "Cuadros nowcast de extrapolación de corto plazo cuando el proveedor los publica",
         "Máscara de cobertura radar disponible en el servicio"
       ],
       "variables": [
@@ -378,6 +379,31 @@
       "coverage": "Cobertura mundial parcial. Para Argentina, la atribución de RainViewer identifica el feed de radar del SMN; el alcance espacial, la continuidad y la disponibilidad efectiva varían y no equivalen a toda la red nacional.",
       "url": "https://www.rainviewer.com/api.html",
       "limitations": "The public API uses the Universal Blue (scheme 2) palette and native zoom up to 7. Use is intended for personal, educational and small-scale community purposes; visible attribution is required and no SLA is provided. It does not replace the complete official network, has gaps and latency, and missing echoes/tiles do not demonstrate no precipitation."
+    },
+    {
+      "id": "smn_cap",
+      "name": "SMN · Alertas oficiales CAP",
+      "organization": "Servicio Meteorológico Nacional",
+      "type": "official_alerts",
+      "status": "documented",
+      "products": [
+        "Alertas y avisos meteorológicos en CAP/RSS",
+        "Archivo mensual de documentos y revisiones",
+        "Vigencia, severidad, urgencia, certeza y áreas geográficas"
+      ],
+      "variables": [
+        "fenómeno",
+        "severidad",
+        "urgencia",
+        "certeza",
+        "vigencia",
+        "áreas de afectación"
+      ],
+      "temporal_resolution": "Consulta automática programada cada 15 minutos tras activación del workflow",
+      "spatial_resolution": "Polígonos, círculos y descripciones de área definidos en cada CAP",
+      "coverage": "Argentina; alcance regional según cada documento oficial",
+      "url": "https://www.smn.gob.ar/alertas",
+      "limitations": "El Laboratorio archiva mensajes oficiales y no los genera. La primera ejecución de ingesta debe completarse antes de tratar el snapshot como actualizado."
     },
     {
       "id": "smn_radar",
@@ -419,6 +445,30 @@
       "coverage": "23 provincias y Ciudad Autónoma de Buenos Aires; geometrías de referencia nacional.",
       "url": "https://apis.datos.gob.ar/georef/api/v2.0/provincias.geojson",
       "limitations": "Los límites administrativos permiten agrupar puntos de muestreo, pero no convierten una muestra puntual en un promedio areal oficial. La agregación del Laboratorio se calcula sobre puntos de grilla muestreados y debe mostrar cantidad de puntos y huecos."
+    },
+    {
+      "id": "agroclima",
+      "name": "AgroClima · red de estaciones",
+      "organization": "AgroClima",
+      "type": "surface_observations",
+      "status": "operational",
+      "products": [
+        "Inventario georreferenciado de estaciones",
+        "Consulta de observaciones subdiarias publicadas por estación mediante proxy del Laboratorio"
+      ],
+      "variables": [
+        "temperatura",
+        "humedad",
+        "presión",
+        "viento",
+        "precipitación",
+        "punto de rocío según ficha"
+      ],
+      "temporal_resolution": "Según estación y frecuencia de publicación; la antigüedad se calcula por observación",
+      "spatial_resolution": "Estación puntual",
+      "coverage": "Red de estaciones publicadas por AgroClima; disponibilidad y metadatos heterogéneos",
+      "url": "https://agroclima.com/3/public/mapa.php",
+      "limitations": "El catálogo incluye estaciones con distinta calidad de metadatos y continuidad. Una ficha disponible no garantiza observación reciente. Las lecturas pueden estar demoradas y no equivalen a una red oficial validada."
     }
   ]
 }
