@@ -145,3 +145,14 @@ El Centro de operaciones no es exclusivamente un rastreador de tormentas. Su dom
 La arquitectura debe admitir detectores especializados por fenómeno. Los datos de radar pueden aportar estructura e intensidad de precipitación; satélites, nubosidad, temperatura de brillo y estimaciones de precipitación; estaciones, condiciones puntuales de superficie; redes de rayos, actividad eléctrica; modelos, evolución prevista; y redes hidrométricas, respuesta de ríos y cuencas. Ninguna fuente cubre por sí sola todos los fenómenos. Un producto de potencial convectivo no confirma tormenta, una señal radar no confirma granizo en superficie y la lluvia intensa no confirma inundación.
 
 Virasoro es el primer punto de validación local, Corrientes permite ampliar la evaluación regional y la arquitectura, los catálogos y los contratos de datos mantienen alcance nacional desde el inicio. La expansión de cobertura se reportará por fuente, variable, provincia, período y frescura real; nunca se inferirá cobertura nacional homogénea por el simple hecho de tener un mapa nacional.
+
+
+## Contrato canónico de observaciones
+
+El laboratorio incorpora un contrato común para representar registros de estación, hidrometría, satélite, radar, actividad eléctrica, reanálisis, pronóstico y variables derivadas sin borrar las diferencias entre sus fuentes. La implementación está en `src/lnm/observations.py`, el contrato formal en `schemas/observation-record.schema.json` y el catálogo inicial en `research/observations/catalog.json`.
+
+Cada registro conserva identificadores de fuente y producto, variable, valor y unidad, tipo de información, intervalo temporal, hora de recuperación, soporte espacial, calidad y procedencia. Las observaciones puntuales se identifican por estación; los puntos y celdas requieren coordenadas; los polígonos, cuencas y regiones requieren una referencia geométrica. La incertidumbre puede acompañarse con su método y unidad.
+
+Los valores ausentes se representan como `null` y requieren un motivo explícito. Cero es un valor medido o estimado, nunca un sustituto de ausencia. Las fechas deben incluir zona horaria y los intervalos se comparan como instantes, no como cadenas. Los registros conservan su clase original: un pronóstico no se convierte en observación por pasar por el mismo contrato.
+
+El validador comprueba estructura, vocabularios, rangos espaciales, tiempos, valores numéricos finitos, ausencia explícita y duplicación de identificadores. Superar esa validación significa consistencia estructural; no certifica la calidad meteorológica del proveedor. La integración de cada conector debe mapear sus campos al contrato sin inventar unidades, coordenadas, timestamps ni valores de calidad.
