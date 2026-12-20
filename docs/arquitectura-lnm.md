@@ -110,7 +110,7 @@ El entorno neuronal es experimental. No hay un modelo entrenado ni una predicci�
 
 ## Observatorio meteorológico en tiempo casi real
 
-El Centro de operaciones incluye un panel de vigilancia visual que consulta la antigüedad del manifiesto RainViewer y presenta productos sectoriales GOES-19 ABI/GLM de NOAA. GPM IMERG Early se documenta como estimación casi en tiempo real con latencia nominal mínima de unas cuatro horas; su ingesta PPS/GES DISC no se declara operativa. El RMA19 de Ituzaingó se mantiene como estado no verificado porque el Laboratorio no dispone de telemetría oficial. El alcance y las limitaciones están documentados en [Observatorio en tiempo casi real](observatorio-tiempo-casi-real.md).
+El Centro de operaciones incorpora una secuencia de radar RainViewer con cuadros pasados y nowcast cuando el proveedor los publica; un mapa regional independiente con estaciones AgroClima, lectura de observaciones subdiarias, potencial convectivo Open-Meteo a seis horas y consulta de alertas oficiales SMN CAP. La interfaz clasifica la frescura de cada observación y mantiene separados los registros INTA-SIGA históricos, las lecturas actuales de AgroClima, las estimaciones satelitales, el radar compuesto y los campos de pronóstico. La secuencia permite seguimiento visual, pero todavía no calcula polígonos automáticos ni trayectorias de células. GPM IMERG Early se documenta como estimación casi en tiempo real con latencia nominal mínima de unas cuatro horas; su ingesta PPS/GES DISC no se declara operativa. El RMA19 de Ituzaingó se mantiene como estado no verificado porque el Laboratorio no dispone de telemetría oficial. El alcance y las limitaciones están documentados en [Observatorio en tiempo casi real](observatorio-tiempo-casi-real.md).
 
 ## Límites operativos actuales
 
@@ -119,7 +119,7 @@ El Centro de operaciones incluye un panel de vigilancia visual que consulta la a
 - Los datos diarios provinciales de Corrientes tienen cobertura desigual y el snapshot archivado no contiene filas diarias explícitamente etiquetadas como Virasoro.
 - El conector AgroClima consulta fichas/observaciones recientes; no reemplaza una serie histórica diaria de lluvia.
 - RainViewer está integrado como radar compuesto de cobertura parcial; no reemplaza al visor oficial SMN/SINARAME ni a la red completa. GOES-19 ABI y GLM FED tienen visores sectoriales NOAA embebidos. GPM IMERG, CHIRPS, radiosondeos e ingesta directa SINARAME siguen pendientes. Open-Meteo aporta pronóstico e histórico por coordenadas y agregados provinciales muestreados, no una observación continua nacional.
-- El Laboratorio no es un sistema oficial de pronóstico ni de alerta hidrometeorológica.
+- La vigilancia experimental no es un sistema oficial de pronóstico ni de alerta hidrometeorológica. Los mensajes CAP del SMN se muestran como alertas oficiales; cualquier futura detección propia debe identificarse como experimental, con evidencia, vigencia y evaluación.
 
 ## Validación
 
