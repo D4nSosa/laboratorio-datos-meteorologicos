@@ -10,6 +10,7 @@ from html.parser import HTMLParser
 import json
 import os
 import tempfile
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import urllib.request
 from urllib.parse import urljoin, urlparse
 import xml.etree.ElementTree as ET
@@ -28,9 +29,9 @@ CAP_NS = {"cap": "urn:oasis:names:tc:emergency:cap:1.2"}
 USER_AGENT = "LaboratorioDatosMeteorologicos/1.0 (+https://github.com/D4nSosa/laboratorio-datos-meteorologicos)"
 
 
-def fetch(url: str) -> bytes:
+def fetch(url: str, timeout: int = 35) -> bytes:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=35) as response:
+    with urllib.request.urlopen(request, timeout=timeout) as response:
         return response.read()
 
 
@@ -224,17 +225,31 @@ def main() -> int:
     fetched_at = now.isoformat(timespec="seconds").replace("+00:00", "Z")
     records: list[dict[str, Any]] = []
     errors: list[dict[str, str]] = []
+    items_to_fetch: list[tuple[str, str, str]] = []
+    seen_urls: set[str] = set()
     for feed_type, feed_url in FEEDS.items():
         try:
             feed = fetch(feed_url)
             items = cap_index_items(feed, feed_url) if feed_type == "alertas" else rss_items(feed, feed_url)
             for title, cap_url in items:
-                try:
-                    records.append(parse_cap(fetch(cap_url), cap_url, feed_type, fetched_at))
-                except Exception as exc:  # preserve feed-level visibility if one CAP document fails
-                    errors.append({"feed": feed_type, "title": title, "url": cap_url, "error": str(exc)})
+                if cap_url not in seen_urls:
+                    items_to_fetch.append((feed_type, title, cap_url))
+                    seen_urls.add(cap_url)
         except Exception as exc:
             errors.append({"feed": feed_type, "url": feed_url, "error": str(exc)})
+
+    def fetch_cap(item: tuple[str, str, str]) -> dict[str, Any]:
+        feed_type, _title, cap_url = item
+        return parse_cap(fetch(cap_url, timeout=15), cap_url, feed_type, fetched_at)
+
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        futures = {executor.submit(fetch_cap, item): item for item in items_to_fetch}
+        for future in as_completed(futures):
+            feed_type, title, cap_url = futures[future]
+            try:
+                records.append(future.result())
+            except Exception as exc:  # preserve source-level visibility if one CAP document fails
+                errors.append({"feed": feed_type, "title": title, "url": cap_url, "error": str(exc)})
 
     if not records and errors:
         raise RuntimeError("No se pudo recuperar ningún documento CAP; no se reemplaza el snapshot anterior.")
