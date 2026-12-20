@@ -60,16 +60,16 @@ def validate_observation(record: Any) -> list[str]:
         if not _non_empty(record.get(field)):
             errors.append(f"{field} debe ser texto no vacío.")
 
-    if record.get("observation_kind") not in OBSERVATION_KINDS:
+    if not isinstance(record.get("observation_kind"), str) or record.get("observation_kind") not in OBSERVATION_KINDS:
         errors.append("observation_kind no pertenece al vocabulario permitido.")
 
-    if record.get("spatial_support") not in SPATIAL_SUPPORTS:
+    if not isinstance(record.get("spatial_support"), str) or record.get("spatial_support") not in SPATIAL_SUPPORTS:
         errors.append("spatial_support no pertenece al vocabulario permitido.")
 
     quality = record.get("quality")
     if not isinstance(quality, dict):
         errors.append("quality debe ser un objeto.")
-    elif quality.get("flag") not in QUALITY_FLAGS:
+    elif not isinstance(quality.get("flag"), str) or quality.get("flag") not in QUALITY_FLAGS:
         errors.append("quality.flag no pertenece al vocabulario permitido.")
 
     times: dict[str, datetime] = {}
@@ -83,7 +83,7 @@ def validate_observation(record: Any) -> list[str]:
 
     value = record.get("value")
     if value is None:
-        if record.get("missing_reason") not in MISSING_REASONS:
+        if not isinstance(record.get("missing_reason"), str) or record.get("missing_reason") not in MISSING_REASONS:
             errors.append("Un valor null requiere missing_reason válido.")
     else:
         if isinstance(value, bool) or not isinstance(value, (int, float)) or not isfinite(value):
