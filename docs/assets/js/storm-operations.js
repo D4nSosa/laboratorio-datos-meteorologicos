@@ -33,6 +33,7 @@ function distanceAndBearing(a,b){
 function renderTrack(){
  if(!trackLayer)return;
  trackLayer.clearLayers();
+ const exportButton=$('lnm-storm-track-export');if(exportButton)exportButton.disabled=!trackPoints.length;
  if(trackPoints.length>1){
   L.polyline(trackPoints.map(p=>[p.lat,p.lon]),{color:'#f4d06f',weight:3,dashArray:'7 5'}).addTo(trackLayer);
  }
@@ -49,7 +50,6 @@ function renderTrack(){
   }
  }
  setTrackStatus(trackPoints.length+' puntos guardados · marcá el centro de un eco en un cuadro posterior para calcular desplazamiento.');
- const exportButton=$('lnm-storm-track-export');if(exportButton)exportButton.disabled=!trackPoints.length;
 }
 function addTrackPoint(event){
  if(!tracking)return;
