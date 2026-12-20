@@ -164,6 +164,20 @@ def atomic_json(path: Path, payload: Any) -> None:
     os.replace(temp_name, path)
 
 
+def referenced_messages(records: list[dict[str, Any]]) -> set[tuple[str, str, str]]:
+    """Return CAP messages superseded or cancelled by later Update/Cancel documents."""
+    referenced: set[tuple[str, str, str]] = set()
+    for record in records:
+        message_type = (record.get("message_type") or "").lower()
+        if message_type not in {"update", "cancel"}:
+            continue
+        for reference in (record.get("references") or "").split():
+            parts = reference.split(",", 2)
+            if len(parts) == 3:
+                referenced.add((parts[0].strip(), parts[1].strip(), parts[2].strip()))
+    return referenced
+
+
 def main() -> int:
     now = datetime.now(timezone.utc)
     fetched_at = now.isoformat(timespec="seconds").replace("+00:00", "Z")
@@ -200,8 +214,12 @@ def main() -> int:
     atomic_json(month_path, previous)
 
     current = []
+    superseded = referenced_messages(records)
     for record in records:
         flat = flatten(record)
+        key = (record.get("sender") or "", record.get("identifier") or "", record.get("sent") or "")
+        if key in superseded:
+            continue
         if (record.get("status") or "").lower() not in {"actual", "system"}:
             continue
         if (record.get("message_type") or "").lower() not in {"alert", "update"}:
