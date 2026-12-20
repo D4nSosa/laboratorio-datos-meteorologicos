@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: actualizar-alertas-smn
@@ -26,6 +27,9 @@ jobs:
       - name: Ingest official CAP feeds
         run: python scripts/actualizar_alertas_smn.py
       - name: Commit alert snapshot and archive
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: \${{ github.token }}
         run: |
           if [[ -n "$(git status --porcelain docs/datos/alertas)" ]]; then
             git config user.name "github-actions[bot]"
@@ -33,6 +37,7 @@ jobs:
             git add docs/datos/alertas
             git commit -m "data: update official SMN alerts archive"
             git push
+            gh workflow run publicar-pages.yml --ref main
           else
-            echo "No hay cambios nuevos en el archivo de alertas."
+            echo "No hay cambios nuevos en el archivo de alertas; no se publica un nuevo sitio."
           fi
