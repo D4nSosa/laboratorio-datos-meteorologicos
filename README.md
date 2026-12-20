@@ -77,6 +77,7 @@ No convertimos datos faltantes en cero, no inventamos mediciones y no presentamo
 - [Cierre de estabilización y estado de respuestas — 7 de noviembre de 2026](investigaciones/cierre-estabilizacion-2026-11-07.md)
 - [Conector AgroClima en Vercel](docs/agroclima-vercel.md)
 - [Observatorio meteorológico en tiempo casi real](docs/observatorio-tiempo-casi-real.md) · [Red nacional de estaciones](docs/red-nacional-estaciones.md)
+- [Catálogo nacional de fenómenos](docs/datos/catalogo-fenomenos.json) · [Marco de investigación meteorológica e hidrometeorológica](docs/investigacion-fenomenos-nacionales.md)
 - [Archivo y criterios de revisión de eventos](research/events/README.md)
 - [Entorno experimental de investigación neuronal](research/neural/README.md)
 
@@ -91,6 +92,7 @@ python -m pip install -r requirements.txt
 PYTHONPATH=src python -m unittest discover -s tests -v
 PYTHONPATH=src python -m lnm sources
 PYTHONPATH=src python -m lnm events
+PYTHONPATH=src python -m lnm phenomena
 node --check docs/assets/js/laboratorio-nacional.js
 node --check docs/assets/js/lnm-center.js
 ```
