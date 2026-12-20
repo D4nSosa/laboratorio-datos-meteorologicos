@@ -28,7 +28,8 @@ jobs:
       - name: Audit AgroClima public station pages
         run: python scripts/auditar_estaciones_agroclima.py --workers 3 --timeout 15
       - name: Validate audit parsers
-        run: python -m unittest discover -s tests -p 'test_station_network_audit.py' -v
+        run: |
+          python -m unittest discover -s tests -p 'test_station_network_audit.py' -v
           python -m unittest discover -s tests -p 'test_siga_catalog_ingestion.py' -v
       - name: Commit station metadata and audit snapshots
         if: github.ref == 'refs/heads/main'
