@@ -4,7 +4,7 @@ Este archivo conserva documentos CAP publicados por el Servicio Meteorológico N
 
 ## Fuentes
 
-- Alertas y advertencias: https://ssl.smn.gob.ar/feeds/CAP/rss_alertaCAP_nuevo.xml
+- Alertas y advertencias: https://ssl.smn.gob.ar/CAP/AR.php (índice público de documentos XML CAP)
 - Avisos a muy corto plazo (ACP): https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/rss_acpCAP.xml
 - Sistema de Alerta Temprana del SMN: https://www.smn.gob.ar/alertas
 
