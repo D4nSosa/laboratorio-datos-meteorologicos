@@ -1,0 +1,647 @@
+{
+  "schema_version": "1.0.0",
+  "title": "Catálogo nacional de fenómenos y variables meteorológicas e hidrometeorológicas",
+  "scope": "Argentina; cobertura efectiva variable según red, producto y período. El catálogo define el vocabulario de investigación, no implica que todas las variables estén operativas.",
+  "principles": [
+    "Separar observaciones, estimaciones remotas, reanálisis, pronósticos, alertas oficiales e inferencias experimentales.",
+    "Un indicador de potencial no confirma la ocurrencia de un fenómeno.",
+    "La ausencia de detección o de datos no equivale a ausencia del fenómeno.",
+    "Los fenómenos de impacto requieren evidencia apropiada a su naturaleza y revisión antes de confirmarse."
+  ],
+  "groups": [
+    {
+      "id": "precipitation",
+      "label": "Precipitación",
+      "description": "Fase, intensidad, acumulación y distribución espacial.",
+      "phenomena": [
+        {
+          "id": "rain",
+          "label": "Lluvia",
+          "variables": [
+            "precipitation_amount",
+            "precipitation_rate"
+          ],
+          "evidence": [
+            "station_gauge",
+            "radar",
+            "satellite_estimate",
+            "gridded_analysis"
+          ],
+          "caution": "Distinguir acumulado medido, estimación remota y pronóstico."
+        },
+        {
+          "id": "drizzle",
+          "label": "Llovizna",
+          "variables": [
+            "precipitation_amount",
+            "visibility"
+          ],
+          "evidence": [
+            "station_observation",
+            "present_weather"
+          ],
+          "caution": "Puede no ser detectable con fiabilidad por productos de grilla gruesa."
+        },
+        {
+          "id": "snow",
+          "label": "Nieve",
+          "variables": [
+            "precipitation_phase",
+            "temperature_2m"
+          ],
+          "evidence": [
+            "station_observation",
+            "radar",
+            "satellite"
+          ],
+          "caution": "La temperatura de superficie por sí sola no confirma nieve."
+        },
+        {
+          "id": "sleet_freezing_rain",
+          "label": "Aguanieve o lluvia engelante",
+          "variables": [
+            "precipitation_phase",
+            "temperature_2m",
+            "temperature_profile"
+          ],
+          "evidence": [
+            "station_observation",
+            "vertical_profile"
+          ],
+          "caution": "Requiere evidencia de fase y perfil térmico; no inferir solo por temperatura superficial."
+        },
+        {
+          "id": "hail",
+          "label": "Granizo",
+          "variables": [
+            "hail_size",
+            "hail_occurrence",
+            "reflectivity",
+            "storm_top"
+          ],
+          "evidence": [
+            "ground_report",
+            "hail_pad",
+            "radar_signature",
+            "damage_survey"
+          ],
+          "caution": "La reflectividad o una tormenta intensa no prueban granizo en superficie."
+        },
+        {
+          "id": "graupel",
+          "label": "Graupel o nieve granulada",
+          "variables": [
+            "precipitation_phase"
+          ],
+          "evidence": [
+            "station_observation",
+            "ground_report"
+          ],
+          "caution": "Diferenciar de granizo mediante observación adecuada."
+        }
+      ]
+    },
+    {
+      "id": "convection",
+      "label": "Convección y electricidad atmosférica",
+      "description": "Tormentas, rayos y estructuras convectivas.",
+      "phenomena": [
+        {
+          "id": "thunderstorm",
+          "label": "Tormenta eléctrica",
+          "variables": [
+            "lightning_flash_rate",
+            "cape",
+            "precipitation_rate"
+          ],
+          "evidence": [
+            "lightning_network",
+            "radar",
+            "satellite_glm",
+            "station_observation"
+          ],
+          "caution": "CAPE es potencial; GLM observa actividad óptica de rayos en nube y no sustituye una red de descargas a tierra."
+        },
+        {
+          "id": "severe_convection",
+          "label": "Convección severa",
+          "variables": [
+            "wind_gust",
+            "hail_size",
+            "rain_rate",
+            "lightning_flash_rate"
+          ],
+          "evidence": [
+            "official_report",
+            "station_observation",
+            "radar",
+            "damage_survey"
+          ],
+          "caution": "Clasificar por impactos y umbrales documentados; no por una imagen aislada."
+        },
+        {
+          "id": "tornado",
+          "label": "Tornado",
+          "variables": [
+            "rotation_signature",
+            "wind_damage"
+          ],
+          "evidence": [
+            "damage_survey",
+            "ground_report",
+            "radar_velocity"
+          ],
+          "caution": "Requiere investigación específica; no inferir tornado únicamente por reflectividad o rotación aparente."
+        },
+        {
+          "id": "downburst",
+          "label": "Ráfaga descendente",
+          "variables": [
+            "wind_gust",
+            "wind_direction"
+          ],
+          "evidence": [
+            "station_observation",
+            "damage_survey",
+            "radar"
+          ],
+          "caution": "Distinguir de otros mecanismos de viento fuerte."
+        },
+        {
+          "id": "lightning",
+          "label": "Actividad eléctrica",
+          "variables": [
+            "lightning_flash_rate",
+            "lightning_density"
+          ],
+          "evidence": [
+            "lightning_network",
+            "satellite_glm"
+          ],
+          "caution": "Indicar si el producto detecta rayos nube-nube, nube-tierra o destellos ópticos."
+        }
+      ]
+    },
+    {
+      "id": "wind",
+      "label": "Viento y transporte",
+      "description": "Viento sostenido, ráfagas y fenómenos asociados.",
+      "phenomena": [
+        {
+          "id": "strong_wind",
+          "label": "Viento fuerte",
+          "variables": [
+            "wind_speed_10m",
+            "wind_gust_10m",
+            "wind_direction_10m"
+          ],
+          "evidence": [
+            "station_observation",
+            "model_analysis",
+            "official_alert"
+          ],
+          "caution": "Conservar altura de medición, promedio temporal y definición de ráfaga."
+        },
+        {
+          "id": "dust_storm",
+          "label": "Polvareda o tormenta de polvo",
+          "variables": [
+            "visibility",
+            "wind_gust_10m",
+            "aerosol_optical_depth"
+          ],
+          "evidence": [
+            "station_observation",
+            "satellite",
+            "ground_report"
+          ],
+          "caution": "No confundir polvo, humo y nubosidad."
+        }
+      ]
+    },
+    {
+      "id": "thermal",
+      "label": "Temperatura y estrés térmico",
+      "description": "Extremos térmicos y condiciones de exposición.",
+      "phenomena": [
+        {
+          "id": "heatwave",
+          "label": "Ola de calor",
+          "variables": [
+            "temperature_2m",
+            "apparent_temperature",
+            "relative_humidity"
+          ],
+          "evidence": [
+            "station_series",
+            "quality_controlled_analysis"
+          ],
+          "caution": "Aplicar definición temporal y umbrales regionales documentados."
+        },
+        {
+          "id": "coldwave",
+          "label": "Ola de frío",
+          "variables": [
+            "temperature_2m",
+            "wind_chill"
+          ],
+          "evidence": [
+            "station_series",
+            "quality_controlled_analysis"
+          ],
+          "caution": "Aplicar definición temporal y umbrales regionales documentados."
+        },
+        {
+          "id": "frost",
+          "label": "Helada",
+          "variables": [
+            "temperature_2m",
+            "temperature_2m_min",
+            "soil_temperature"
+          ],
+          "evidence": [
+            "station_observation",
+            "agrometeorological_observation"
+          ],
+          "caution": "La temperatura del aire a 2 m no equivale necesariamente a temperatura de hoja o superficie."
+        },
+        {
+          "id": "extreme_temperature",
+          "label": "Temperatura extrema puntual",
+          "variables": [
+            "temperature_2m",
+            "temperature_2m_max",
+            "temperature_2m_min"
+          ],
+          "evidence": [
+            "station_observation",
+            "quality_controlled_analysis"
+          ],
+          "caution": "Comparar con climatología homogénea y metadatos instrumentales."
+        }
+      ]
+    },
+    {
+      "id": "moisture_visibility",
+      "label": "Humedad y visibilidad",
+      "description": "Estado higrométrico y reducción de visibilidad.",
+      "phenomena": [
+        {
+          "id": "fog",
+          "label": "Niebla o neblina",
+          "variables": [
+            "visibility",
+            "relative_humidity",
+            "dew_point"
+          ],
+          "evidence": [
+            "station_observation",
+            "satellite"
+          ],
+          "caution": "Distinguir niebla en superficie de nubes bajas y humo."
+        },
+        {
+          "id": "low_cloud",
+          "label": "Nubosidad baja",
+          "variables": [
+            "cloud_base",
+            "cloud_cover"
+          ],
+          "evidence": [
+            "station_observation",
+            "satellite"
+          ],
+          "caution": "La nubosidad satelital no garantiza impacto en superficie."
+        }
+      ]
+    },
+    {
+      "id": "hydrology",
+      "label": "Hidrología y extremos hídricos",
+      "description": "Respuesta de ríos, cuencas, suelos y áreas urbanas a condiciones meteorológicas.",
+      "phenomena": [
+        {
+          "id": "flash_flood",
+          "label": "Inundación repentina",
+          "variables": [
+            "precipitation_amount",
+            "river_level",
+            "soil_moisture"
+          ],
+          "evidence": [
+            "hydrometric_station",
+            "official_report",
+            "flood_extent"
+          ],
+          "caution": "La lluvia intensa es un factor, no confirmación de inundación."
+        },
+        {
+          "id": "river_flood",
+          "label": "Crecida o inundación fluvial",
+          "variables": [
+            "river_level",
+            "river_discharge",
+            "basin_precipitation"
+          ],
+          "evidence": [
+            "hydrometric_station",
+            "official_report",
+            "flood_extent"
+          ],
+          "caution": "Requiere nivel/caudal y referencias de estación o área afectada."
+        },
+        {
+          "id": "drought",
+          "label": "Sequía meteorológica o agrícola",
+          "variables": [
+            "precipitation_anomaly",
+            "soil_moisture",
+            "evapotranspiration"
+          ],
+          "evidence": [
+            "quality_controlled_series",
+            "satellite",
+            "reanalysis"
+          ],
+          "caution": "Especificar tipo, índice, período y escala espacial."
+        },
+        {
+          "id": "water_deficit",
+          "label": "Déficit hídrico",
+          "variables": [
+            "precipitation_amount",
+            "evapotranspiration",
+            "soil_moisture"
+          ],
+          "evidence": [
+            "station_series",
+            "satellite",
+            "reanalysis"
+          ],
+          "caution": "No equiparar déficit estimado con sequía oficialmente declarada."
+        },
+        {
+          "id": "soil_saturation",
+          "label": "Saturación de suelo",
+          "variables": [
+            "soil_moisture",
+            "precipitation_amount"
+          ],
+          "evidence": [
+            "soil_sensor",
+            "satellite",
+            "model_analysis"
+          ],
+          "caution": "La humedad modelada o satelital depende de profundidad y producto."
+        },
+        {
+          "id": "low_flow",
+          "label": "Bajante o caudal bajo",
+          "variables": [
+            "river_level",
+            "river_discharge"
+          ],
+          "evidence": [
+            "hydrometric_station",
+            "official_report"
+          ],
+          "caution": "Comparar con referencias hidrológicas locales y estacionales."
+        }
+      ]
+    },
+    {
+      "id": "fire_weather",
+      "label": "Tiempo propicio para incendios",
+      "description": "Condiciones meteorológicas que favorecen ignición y propagación; no equivalen a detección de fuego.",
+      "phenomena": [
+        {
+          "id": "fire_weather",
+          "label": "Peligro meteorológico de incendios",
+          "variables": [
+            "temperature_2m",
+            "relative_humidity",
+            "wind_speed_10m",
+            "precipitation_amount"
+          ],
+          "evidence": [
+            "station_observation",
+            "model_analysis",
+            "fire_weather_index"
+          ],
+          "caution": "Indicador de condiciones favorables, no detección de incendio ni pronóstico de ignición."
+        },
+        {
+          "id": "smoke",
+          "label": "Humo y transporte de humo",
+          "variables": [
+            "aerosol_optical_depth",
+            "visibility",
+            "wind_direction_10m"
+          ],
+          "evidence": [
+            "satellite",
+            "air_quality_sensor",
+            "ground_report"
+          ],
+          "caution": "Distinguir humo de polvo, nubes y otros aerosoles."
+        }
+      ]
+    },
+    {
+      "id": "synoptic_climate",
+      "label": "Dinámica atmosférica y clima",
+      "description": "Contexto sinóptico, circulación y variabilidad climática.",
+      "phenomena": [
+        {
+          "id": "front",
+          "label": "Frente o zona frontal",
+          "variables": [
+            "pressure_msl",
+            "temperature_2m",
+            "wind_direction_10m",
+            "dew_point"
+          ],
+          "evidence": [
+            "synoptic_analysis",
+            "station_network",
+            "satellite"
+          ],
+          "caution": "La identificación frontal requiere análisis espacial y temporal."
+        },
+        {
+          "id": "pressure_system",
+          "label": "Sistema de presión",
+          "variables": [
+            "pressure_msl",
+            "geopotential_height"
+          ],
+          "evidence": [
+            "synoptic_analysis",
+            "model_analysis"
+          ],
+          "caution": "Diferenciar análisis y pronóstico."
+        },
+        {
+          "id": "climate_anomaly",
+          "label": "Anomalía climática",
+          "variables": [
+            "temperature_anomaly",
+            "precipitation_anomaly"
+          ],
+          "evidence": [
+            "quality_controlled_series",
+            "reanalysis"
+          ],
+          "caution": "Definir período base, escala, homogeneidad y significancia."
+        }
+      ]
+    }
+  ],
+  "variable_definitions": [
+    {
+      "id": "precipitation_amount",
+      "label": "Precipitación acumulada",
+      "unit": "mm",
+      "temporal_support": "intervalo explícito"
+    },
+    {
+      "id": "precipitation_rate",
+      "label": "Intensidad de precipitación",
+      "unit": "mm/h",
+      "temporal_support": "intervalo explícito"
+    },
+    {
+      "id": "hail_size",
+      "label": "Diámetro de granizo",
+      "unit": "mm",
+      "temporal_support": "observación puntual"
+    },
+    {
+      "id": "temperature_2m",
+      "label": "Temperatura del aire a 2 m",
+      "unit": "°C",
+      "temporal_support": "instante o promedio declarado"
+    },
+    {
+      "id": "relative_humidity",
+      "label": "Humedad relativa",
+      "unit": "%",
+      "temporal_support": "instante o promedio declarado"
+    },
+    {
+      "id": "dew_point",
+      "label": "Punto de rocío",
+      "unit": "°C",
+      "temporal_support": "instante o promedio declarado"
+    },
+    {
+      "id": "wind_speed_10m",
+      "label": "Velocidad del viento a 10 m",
+      "unit": "km/h",
+      "temporal_support": "promedio declarado"
+    },
+    {
+      "id": "wind_gust_10m",
+      "label": "Ráfaga a 10 m",
+      "unit": "km/h",
+      "temporal_support": "máximo en intervalo declarado"
+    },
+    {
+      "id": "wind_direction_10m",
+      "label": "Dirección del viento a 10 m",
+      "unit": "grados",
+      "temporal_support": "convención meteorológica"
+    },
+    {
+      "id": "pressure_msl",
+      "label": "Presión reducida al nivel del mar",
+      "unit": "hPa",
+      "temporal_support": "instante o promedio declarado"
+    },
+    {
+      "id": "visibility",
+      "label": "Visibilidad horizontal",
+      "unit": "m",
+      "temporal_support": "observación puntual"
+    },
+    {
+      "id": "cape",
+      "label": "Energía potencial convectiva disponible",
+      "unit": "J/kg",
+      "temporal_support": "producto de análisis o pronóstico"
+    },
+    {
+      "id": "lightning_flash_rate",
+      "label": "Frecuencia de destellos eléctricos",
+      "unit": "destellos/intervalo",
+      "temporal_support": "intervalo del producto"
+    },
+    {
+      "id": "river_level",
+      "label": "Nivel hidrométrico",
+      "unit": "m",
+      "temporal_support": "referencia de escala local"
+    },
+    {
+      "id": "river_discharge",
+      "label": "Caudal",
+      "unit": "m³/s",
+      "temporal_support": "método y estación declarados"
+    },
+    {
+      "id": "soil_moisture",
+      "label": "Humedad del suelo",
+      "unit": "m³/m³",
+      "temporal_support": "profundidad y producto declarados"
+    },
+    {
+      "id": "precipitation_anomaly",
+      "label": "Anomalía de precipitación",
+      "unit": "mm o %",
+      "temporal_support": "período y climatología base"
+    },
+    {
+      "id": "temperature_anomaly",
+      "label": "Anomalía de temperatura",
+      "unit": "°C",
+      "temporal_support": "período y climatología base"
+    }
+  ],
+  "evidence_types": [
+    "station_observation",
+    "station_gauge",
+    "station_series",
+    "agrometeorological_observation",
+    "radar",
+    "radar_signature",
+    "radar_velocity",
+    "satellite",
+    "satellite_estimate",
+    "satellite_glm",
+    "lightning_network",
+    "model_analysis",
+    "synoptic_analysis",
+    "reanalysis",
+    "official_alert",
+    "official_report",
+    "ground_report",
+    "damage_survey",
+    "hydrometric_station",
+    "soil_sensor",
+    "flood_extent",
+    "present_weather",
+    "vertical_profile",
+    "quality_controlled_analysis",
+    "fire_weather_index"
+  ],
+  "data_classes": [
+    "observation",
+    "remote_sensing",
+    "reanalysis",
+    "forecast",
+    "official_alert",
+    "derived_indicator",
+    "manual_report",
+    "research_interpretation"
+  ]
+}
