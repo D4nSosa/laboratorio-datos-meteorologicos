@@ -314,7 +314,7 @@ def main() -> int:
     index_path = ARCHIVE_DIR / "indice.json"
     index_payload = {"schema_version": "1.0.0", "months": archive_index}
     previous_index = json.loads(index_path.read_text(encoding="utf-8")) if index_path.exists() else None
-    if previous_index != index_payload:
+    if not previous_index or previous_index.get("months") != archive_index:
         index_payload["updated_at"] = fetched_at
         atomic_json(index_path, index_payload)
 
