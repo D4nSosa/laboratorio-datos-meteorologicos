@@ -1,0 +1,136 @@
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const INVENTORY = 'datos/agroclima/estaciones.json';
+const ALERTS = 'datos/alertas/actuales.json';
+const REGION = s => Number(s.latitude) >= -30 && Number(s.latitude) <= -24 && Number(s.longitude) >= -60 && Number(s.longitude) <= -53.5;
+const LIVE_IDS = new Set([1609,1536,1537,1576,1607,1656,1658,1433,1411,1601,1644,1471,1476]);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (v,d=1) => v == null || !Number.isFinite(Number(v)) ? '—' : Number(v).toLocaleString('es-AR',{maximumFractionDigits:d});
+const when = v => { if(!v)return 'Hora no informada';let d=new Date(v);if(Number.isNaN(d.getTime()))return v;return new Intl.DateTimeFormat('es-AR',{dateStyle:'short',timeStyle:'short'}).format(d); };
+let map, radarLayer, stationLayer, frames=[], currentFrame=0, playTimer=null, stations=[], readings=new Map(), modelRows=[], markers=new Map(), busy=false, radarHost='https://tilecache.rainviewer.com';
+function setStatus(message){const el=$('lnm-storm-status');if(el)el.textContent=message;}
+function parseObservedAt(value){if(!value)return null;let text=String(value);if(!/(Z|[+-]\d\d:\d\d)$/.test(text))text+='-03:00';const d=new Date(text);return Number.isNaN(d.getTime())?null:d;}
+function freshness(payload){const obs=payload?.latest_observation;if(!obs)return {state:'stale',label:'Sin lectura'};const d=parseObservedAt(obs.observed_at_local);if(!d)return {state:'stale',label:'Hora no verificable'};const age=(Date.now()-d.getTime())/3600000;if(age<=2)return {state:'fresh',label:'Reciente'};if(age<=12)return {state:'delayed',label:'Demorada'};return {state:'stale',label:'Antigua'};}
+function addStationMarker(station){
+ const payload=readings.get(station.station_id),obs=payload?.latest_observation,quality=freshness(payload);
+ const marker=markers.get(station.station_id);
+ const color=quality.state==='fresh'?'#35bf91':quality.state==='delayed'?'#d8ad55':quality.state==='stale'?'#d87970':'#9ba9aa';
+ const rain=Number(obs?.rain_mm),gust=Number(obs?.wind_speed_kmh);
+ const radius=Number.isFinite(rain)&&rain>0?Math.min(13,7+rain/4):Number.isFinite(gust)&&gust>=50?10:7;
+ const html='<b>'+esc(station.name||('Estación '+station.station_id))+'</b><br>AgroClima · ID '+station.station_id+'<br><b>Estado:</b> '+esc(quality.label)+'<br><b>Última observación:</b> '+esc(when(obs?.observed_at_local))+'<br><b>Temperatura:</b> '+fmt(obs?.temperature_c)+' °C · <b>HR:</b> '+fmt(obs?.humidity_pct,0)+'%<br><b>Presión:</b> '+fmt(obs?.pressure_hpa)+' hPa<br><b>Viento:</b> '+fmt(obs?.wind_speed_kmh)+' km/h · <b>Lluvia:</b> '+fmt(obs?.rain_mm)+' mm<br><small>Lectura publicada por AgroClima; antigüedad calculada desde la hora de observación, no desde la consulta.</small>';
+ if(marker){marker.setStyle({color,fillColor:color,radius});marker.setPopupContent(html);return;}
+ const m=L.circleMarker([Number(station.latitude),Number(station.longitude)],{radius,color,weight:1.5,fillColor:color,fillOpacity:.9}).bindPopup(html);
+ m.addTo(stationLayer);markers.set(station.station_id,m);
+}
+function renderStationTable(){
+ const rows=stations.filter(s=>LIVE_IDS.has(Number(s.station_id))).map(s=>({s,p:readings.get(s.station_id),o:readings.get(s.station_id)?.latest_observation,q:freshness(readings.get(s.station_id))}));
+ const host=$('lnm-storm-stations');if(!host)return;
+ host.innerHTML='<div class="lnm-storm-table-wrap"><table class="lnm-storm-table"><thead><tr><th>Estación</th><th>Estado</th><th>Última obs.</th><th>Lluvia</th><th>Viento</th><th>Presión</th></tr></thead><tbody>'+rows.map(({s,o,q})=>'<tr><td>'+esc((s.name||'').replace(/^Estación:\s*/i,''))+'</td><td><span class="lnm-storm-pill '+q.state+'">'+esc(q.label)+'</span></td><td>'+esc(when(o?.observed_at_local))+'</td><td>'+fmt(o?.rain_mm)+' mm</td><td>'+fmt(o?.wind_speed_kmh)+' km/h</td><td>'+fmt(o?.pressure_hpa)+' hPa</td></tr>').join('')+'</tbody></table></div>';
+ const fresh=rows.filter(x=>x.q.state==='fresh').length,delayed=rows.filter(x=>x.q.state==='delayed').length;
+ $('lnm-storm-station-summary').textContent=rows.length+' estaciones consultadas · '+fresh+' recientes · '+delayed+' demoradas · '+(rows.length-fresh-delayed)+' antiguas o sin lectura.';
+}
+async function fetchJson(url,timeout=18000){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);try{const r=await fetch(url,{cache:'no-store',signal:controller.signal,headers:{Accept:'application/json'}});if(!r.ok)throw Error('HTTP '+r.status);return await r.json();}finally{clearTimeout(timer);}}
+async function loadRadar(){
+ const status=$('lnm-storm-radar-status');
+ try{
+  const data=await fetchJson('https://api.rainviewer.com/public/weather-maps.json');
+  radarHost=data.host||'https://tilecache.rainviewer.com';
+  frames=(data.radar?.past||[]).filter(f=>f.path&&Number.isFinite(Number(f.time))).slice(-12);
+  if(!frames.length)throw Error('RainViewer no publicó cuadros de radar recientes.');
+  currentFrame=frames.length-1;
+  const input=$('lnm-storm-frame');input.max=String(frames.length-1);input.value=String(currentFrame);
+  updateRadarFrame();
+  if($('lnm-storm-frame-count'))$('lnm-storm-frame-count').textContent=String(frames.length);
+  if(status)status.textContent='Radar compuesto · '+frames.length+' cuadros · último: '+when(new Date(Number(frames[currentFrame].time)*1000))+' UTC.';
+ }catch(error){if(status)status.textContent='Radar no disponible: '+error.message+'. La capa no se presenta como actual.';}
+}
+function updateRadarFrame(){
+ const frame=frames[currentFrame];if(!frame||!map)return;
+ const url=radarHost+frame.path+'/256/{z}/{x}/{y}/2/1_1.png';
+ if(radarLayer)map.removeLayer(radarLayer);
+ radarLayer=L.tileLayer(url,{opacity:.72,attribution:'Radar © RainViewer',crossOrigin:true,tileSize:256,maxZoom:12});
+ if($('lnm-storm-show-radar')?.checked)radarLayer.addTo(map);
+ const stamp=$('lnm-storm-frame-time');if(stamp)stamp.textContent=when(new Date(Number(frame.time)*1000))+' UTC';
+}
+function stopPlay(){if(playTimer)clearInterval(playTimer);playTimer=null;const b=$('lnm-storm-play');if(b)b.textContent='▶ Reproducir';}
+function play(){if(playTimer){stopPlay();return;}if(frames.length<2)return;const b=$('lnm-storm-play');if(b)b.textContent='Ⅱ Pausar';playTimer=setInterval(()=>{currentFrame=(currentFrame+1)%frames.length;$('lnm-storm-frame').value=String(currentFrame);updateRadarFrame();},850);}
+async function loadStations(){
+ const status=$('lnm-storm-station-summary');
+ try{
+  const inventory=await fetchJson(INVENTORY);
+  stations=(inventory.stations||[]).filter(s=>REGION(s)&&Number.isFinite(Number(s.station_id)));
+  if(!stations.length)throw Error('El inventario no contiene estaciones regionales georreferenciadas.');
+  stations.forEach(s=>addStationMarker(s));
+  if($('lnm-storm-station-count'))$('lnm-storm-station-count').textContent=String(stations.length);
+  if(status)status.textContent=stations.length+' estaciones AgroClima catalogadas en el NEA; se consulta una selección regional.';
+ }catch(error){if(status)status.textContent='No se pudo cargar el inventario regional: '+error.message;}
+}
+async function loadLiveStations(){
+ const selected=stations.filter(s=>LIVE_IDS.has(Number(s.station_id)));
+ const base=window.LNM_AGROCLIMA_API_BASE_URL;
+ if(!base){setStatus('API AgroClima no configurada; se muestran solo las ubicaciones del inventario.');return;}
+ let completed=0,failed=0,index=0;
+ async function worker(){
+  while(index<selected.length){
+   const s=selected[index++];
+   try{const data=await fetchJson(base+'/station?id='+encodeURIComponent(s.station_id),16000);if(data.ok&&data.latest_observation){readings.set(s.station_id,data);addStationMarker(s);}else failed++;}
+   catch(e){failed++;}
+   completed++;
+  }
+ }
+ await Promise.all(Array.from({length:4},worker));
+ renderStationTable();
+ setStatus('Observaciones AgroClima: '+completed+' estaciones consultadas · '+failed+' sin respuesta válida. Los registros antiguos se mantienen identificados como tales.');
+}
+async function loadModelPotential(){
+ const selected=stations.filter(s=>LIVE_IDS.has(Number(s.station_id)));
+ if(!selected.length)return;
+ const lat=selected.map(s=>Number(s.latitude)).join(','),lon=selected.map(s=>Number(s.longitude)).join(',');
+ try{
+  const url='https://api.open-meteo.com/v1/forecast?latitude='+encodeURIComponent(lat)+'&longitude='+encodeURIComponent(lon)+'&hourly=cape,thunderstorm_probability,precipitation_probability,precipitation,wind_gusts_10m&forecast_hours=6&timezone=America%2FArgentina%2FCordoba';
+  const data=await fetchJson(url,25000),items=Array.isArray(data)?data:[data];
+  modelRows=items.map((d,i)=>{
+   const h=d.hourly||{},prob=(h.thunderstorm_probability||[]).filter(Number.isFinite),cape=(h.cape||[]).filter(Number.isFinite),rain=(h.precipitation_probability||[]).filter(Number.isFinite),gust=(h.wind_gusts_10m||[]).filter(Number.isFinite);
+   const maxProb=prob.length?Math.max(...prob):null,maxCape=cape.length?Math.max(...cape):null,maxRain=rain.length?Math.max(...rain):null,maxGust=gust.length?Math.max(...gust):null;
+   let label='Sin señal destacada del modelo';
+   if(maxProb!==null&&maxProb>=50&&maxCape!==null&&maxCape>=1000)label='Potencial convectivo elevado';
+   else if((maxProb!==null&&maxProb>=30)||(maxCape!==null&&maxCape>=700))label='Vigilancia de convección';
+   return {station:selected[i],prob:maxProb,cape:maxCape,rain:maxRain,gust:maxGust,label};
+  });
+  const host=$('lnm-storm-models');
+  if(host)host.innerHTML='<div class="lnm-storm-table-wrap"><table class="lnm-storm-table"><thead><tr><th>Punto</th><th>Prob. tormenta máx.</th><th>CAPE máx.</th><th>Ráfaga pronosticada</th><th>Señal del modelo</th></tr></thead><tbody>'+modelRows.map(r=>'<tr><td>'+esc((r.station.name||'').replace(/^Estación:\s*/i,''))+'</td><td>'+fmt(r.prob,0)+'%</td><td>'+fmt(r.cape,0)+' J/kg</td><td>'+fmt(r.gust,0)+' km/h</td><td>'+esc(r.label)+'</td></tr>').join('')+'</tbody></table></div>';
+  $('lnm-storm-model-status').textContent='Open-Meteo · próximos 6 h · puntos de grilla próximos a estaciones. Son variables de pronóstico, no detecciones ni mediciones.';
+ }catch(error){$('lnm-storm-model-status').textContent='No se pudo consultar el potencial convectivo modelado: '+error.message;}
+}
+async function loadAlerts(){
+ const host=$('lnm-storm-alerts');if(!host)return;
+ try{
+  const data=await fetchJson(ALERTS);
+  if(data.status==='pending_first_ingestion'){host.textContent='La ingesta oficial todavía no completó su primera ejecución.';return;}
+  const alerts=(data.alerts||[]).filter(a=>(a.area_descriptions||[]).join(' ').toLocaleLowerCase('es').match(/corrientes|misiones|nea|virasoro|santo tom[eé]|ituzaing[oó]/));
+  host.innerHTML=alerts.length?alerts.map(a=>'<article class="lnm-storm-alert"><b>'+esc(a.headline||a.event||'Aviso SMN')+'</b>'+esc((a.area_descriptions||[]).join(' · '))+' · vence '+esc(when(a.expires))+'<br><a href="'+esc(a.cap_url)+'" target="_blank" rel="noopener noreferrer">Documento oficial ↗</a></article>').join(''):'No hay coincidencias regionales en el snapshot actual. Consultá el mapa oficial del SMN para confirmar el área y vigencia.';
+ }catch(error){host.textContent='No se pudo consultar el archivo de alertas: '+error.message+'. Estado desconocido.';}
+}
+async function refresh(){
+ if(busy)return;busy=true;
+ const b=$('lnm-storm-refresh');if(b){b.disabled=true;b.textContent='Actualizando…'}
+ try{await loadRadar();await loadStations();await Promise.all([loadLiveStations(),loadModelPotential(),loadAlerts()]);$('lnm-storm-updated').textContent='Última actualización del centro: '+when(new Date());}
+ finally{busy=false;if(b){b.disabled=false;b.textContent='↻ Actualizar vigilancia'}}
+}
+function init(){
+ if(!$('lnm-storm-desk')||!window.L)return;
+ map=L.map('lnm-storm-map',{zoomControl:true}).setView([-27.9,-56.7],7);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap'}).addTo(map);
+ stationLayer=L.layerGroup().addTo(map);
+ $('lnm-storm-show-radar')?.addEventListener('change',e=>{if(!radarLayer)return;if(e.target.checked)radarLayer.addTo(map);else map.removeLayer(radarLayer)});
+ $('lnm-storm-frame')?.addEventListener('input',e=>{stopPlay();currentFrame=Number(e.target.value);updateRadarFrame()});
+ $('lnm-storm-play')?.addEventListener('click',play);
+ $('lnm-storm-show-stations')?.addEventListener('change',e=>{if(e.target.checked)stationLayer.addTo(map);else map.removeLayer(stationLayer)});
+ $('lnm-storm-refresh')?.addEventListener('click',refresh);
+ refresh();
+ window.setInterval(()=>{if(document.visibilityState==='visible')refresh()},10*60*1000);
+ setTimeout(()=>map.invalidateSize(),300);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
