@@ -22,7 +22,7 @@ Se informó públicamente una interrupción del RMA19 el 9 de diciembre de 2026.
 
 ## Límites de esta etapa
 
-La integración permite observación visual y comprobación de disponibilidad. Todavía no calcula polígonos automáticos de tormenta, trayectorias de celdas, acumulados locales subdiarios de lluvia ni alertas propias. Para detección algorítmica reproducible se necesita acceso estable a datos originales (por ejemplo, volúmenes/tiles de radar y productos GLM), procesamiento geoespacial, control de calidad, persistencia de eventos y evaluación frente a observaciones independientes. Las alertas oficiales corresponden al SMN.
+La integración permite observación visual y comprobación de disponibilidad. El centro regional añade una secuencia de radar RainViewer con cuadros recientes y nowcast, estaciones AgroClima georreferenciadas con consulta de observaciones subdiarias, potencial convectivo de Open-Meteo a seis horas y consulta del archivo CAP oficial del SMN. La antigüedad de cada observación se calcula desde su hora de medición. Todavía no calcula polígonos automáticos de tormenta ni trayectorias de células a partir de reflectividad cruda. La secuencia RainViewer permite seguir visualmente la evolución, pero no equivale a un algoritmo de seguimiento de células. Para detección algorítmica reproducible se necesita acceso estable a reflectividad original georreferenciada y productos GLM, procesamiento geoespacial, segmentación y asociación temporal de núcleos, control de calidad, persistencia de eventos y evaluación frente a observaciones independientes. RainViewer ofrece su API pública gratuita para uso personal/educativo y sin SLA; el uso comercial o de alto volumen requiere acordar condiciones con el proveedor. Las alertas oficiales corresponden al SMN.
 
 ## Fuentes
 
@@ -32,3 +32,9 @@ La integración permite observación visual y comprobación de disponibilidad. T
 - RainViewer API: https://api.rainviewer.com/public/weather-maps.json
 - SMN radares: https://ws2.smn.gob.ar/radar
 - SINARAME: https://www.argentina.gob.ar/obras-publicas/recursos-hidricos/sistema-nacional-de-radares-meteorologicos-sinarame
+
+## Centro regional de vigilancia
+
+El módulo storm-operations.js muestra las estaciones AgroClima catalogadas en el NEA y consulta lecturas recientes de un subconjunto regional, limitado para evitar solicitudes masivas. La red INTA-SIGA del mapa principal conserva su función de catálogo y cobertura histórica; no se declara como telemetría en vivo. El modelo Open-Meteo se consulta por coordenadas de estaciones y presenta CAPE, probabilidad de tormenta, precipitación y ráfagas para las próximas seis horas como contexto modelado, nunca como observación. El radar RainViewer ofrece los cuadros pasados y los cuadros nowcast cuando el proveedor los publica.
+
+La ingesta CAP archiva documentos y revisiones mensuales. Los mensajes Update y Cancel se aplican para evitar mantener vigentes avisos que el emisor reemplazó o canceló. La ingesta se ejecuta mediante GitHub Actions cada 15 minutos una vez habilitada en la rama principal. Hasta que la primera ejecución tenga éxito, el snapshot se identifica explícitamente como pendiente.
