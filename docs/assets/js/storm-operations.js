@@ -139,7 +139,8 @@ async function loadAlerts(){
   if(data.status==='pending_first_ingestion'){host.textContent='La ingesta oficial todavía no completó su primera ejecución.';return;}
   const alerts=(data.alerts||[]).filter(alertTouchesRegion);
   if(alertLayer){alertLayer.clearLayers();alerts.forEach(drawAlertGeometry);}
-  host.innerHTML=alerts.length?alerts.map(a=>'<article class="lnm-storm-alert"><b>'+esc(a.headline||a.event||'Aviso SMN')+'</b>'+esc((a.area_descriptions||[]).join(' · '))+' · vence '+esc(when(a.expires))+'<br><a href="'+esc(a.cap_url)+'" target="_blank" rel="noopener noreferrer">Documento oficial ↗</a></article>').join(''):'No hay coincidencias regionales en el snapshot actual. Consultá el mapa oficial del SMN para confirmar el área y vigencia.';
+  if(data.status==='partial'&&!alerts.length){host.textContent='Ingesta parcial: no se pudo confirmar el estado regional completo. Consultá el visor oficial del SMN.';return;}
+  host.innerHTML=alerts.length?alerts.map(a=>'<article class="lnm-storm-alert"><b>'+esc(a.headline||a.event||'Aviso SMN')+'</b>'+esc((a.area_descriptions||[]).join(' · '))+' · vence '+esc(when(a.expires))+'<br><a href="'+esc(a.cap_url)+'" target="_blank" rel="noopener noreferrer">Documento oficial ↗</a></article>').join(''):(data.status==='partial'?'Ingesta parcial: no hay coincidencias regionales verificadas. Consultá el mapa oficial del SMN.':'No hay coincidencias regionales en el snapshot actual. Consultá el mapa oficial del SMN para confirmar el área y vigencia.');
  }catch(error){host.textContent='No se pudo consultar el archivo de alertas: '+error.message+'. Estado desconocido.';}
 }
 async function refresh(){
