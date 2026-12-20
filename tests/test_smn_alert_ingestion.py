@@ -32,7 +32,24 @@ class SmnCapIngestionTests(unittest.TestCase):
 
     def test_rss_parser_reads_cap_links(self):
         rss = b"""<rss version="2.0"><channel><item><title>Tormentas</title><link>https://example.test/cap.xml</link></item></channel></rss>"""
-        self.assertEqual(MODULE.rss_items(rss), [("Tormentas", "https://example.test/cap.xml")])
+        self.assertEqual(MODULE.rss_items(rss, "https://example.test/feed.xml"), [("Tormentas", "https://example.test/cap.xml")])
+
+
+    def test_rss_parser_resolves_relative_cap_links(self):
+        rss = b"""<rss version="2.0"><channel><item><title>Tormentas</title><link>/CAP/alerta.xml</link></item></channel></rss>"""
+        self.assertEqual(
+            MODULE.rss_items(rss, "https://ssl.smn.gob.ar/feeds/alertas.xml"),
+            [("Tormentas", "https://ssl.smn.gob.ar/CAP/alerta.xml")],
+        )
+
+    def test_update_and_cancel_references_supersede_previous_alerts(self):
+        alert = {"sender": "smn", "identifier": "alert-1", "sent": "2026-12-20T10:00:00Z", "message_type": "Alert"}
+        update = {"sender": "smn", "identifier": "update-1", "sent": "2026-12-20T11:00:00Z", "message_type": "Update", "references": "smn,alert-1,2026-12-20T10:00:00Z"}
+        cancel = {"sender": "smn", "identifier": "cancel-1", "sent": "2026-12-20T12:00:00Z", "message_type": "Cancel", "references": "smn,update-1,2026-12-20T11:00:00Z"}
+        self.assertEqual(
+            MODULE.referenced_messages([alert, update, cancel]),
+            {("smn", "alert-1", "2026-12-20T10:00:00Z"), ("smn", "update-1", "2026-12-20T11:00:00Z")},
+        )
 
     def test_time_parser_normalizes_offsets(self):
         parsed = MODULE.parse_time("2026-12-20T10:00:00-03:00")
