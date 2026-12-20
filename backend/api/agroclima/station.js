@@ -230,3 +230,6 @@ module.exports = async function handler(req, res) {
   }
   return send(res, 502, { ok: false, station_id: Number(rawId), error: lastError });
 };
+
+module.exports.parseDateTime = parseDateTime;
+module.exports.canonicalObservations = canonicalObservations;
