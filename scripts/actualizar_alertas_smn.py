@@ -10,6 +10,7 @@ import json
 import os
 import tempfile
 import urllib.request
+from urllib.parse import urljoin, urlparse
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
@@ -95,7 +96,7 @@ def parse_cap(xml_bytes: bytes, cap_url: str, feed_type: str, fetched_at: str) -
     return record
 
 
-def rss_items(xml_bytes: bytes) -> list[tuple[str, str]]:
+def rss_items(xml_bytes: bytes, base_url: str) -> list[tuple[str, str]]:
     root = ET.fromstring(xml_bytes)
     items = root.findall(".//item")
     if not items:
@@ -107,8 +108,10 @@ def rss_items(xml_bytes: bytes) -> list[tuple[str, str]]:
             atom_link = item.find("{http://www.w3.org/2005/Atom}link")
             link = atom_link.get("href") if atom_link is not None else None
         title = item.findtext("title") or item.findtext("{http://www.w3.org/2005/Atom}title") or ""
-        if link and link.startswith("https://"):
-            result.append((title.strip(), link.strip()))
+        if link:
+            resolved = urljoin(base_url, link.strip())
+            if urlparse(resolved).scheme == "https":
+                result.append((title.strip(), resolved))
     return result
 
 
@@ -169,7 +172,7 @@ def main() -> int:
     for feed_type, feed_url in FEEDS.items():
         try:
             feed = fetch(feed_url)
-            for title, cap_url in rss_items(feed):
+            for title, cap_url in rss_items(feed, feed_url):
                 try:
                     records.append(parse_cap(fetch(cap_url), cap_url, feed_type, fetched_at))
                 except Exception as exc:  # preserve feed-level visibility if one CAP document fails
