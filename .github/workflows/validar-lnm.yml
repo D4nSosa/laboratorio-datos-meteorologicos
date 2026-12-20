@@ -22,6 +22,13 @@ on:
       - "docs/assets/css/smn-alerts.css"
       - "docs/datos/alertas/**"
       - "docs/datos/catalogo-historico.json"
+      - "docs/datos/redes-estaciones.json"
+      - "docs/datos/agroclima/**"
+      - "docs/datos/siga/**"
+      - "docs/red-nacional-estaciones.md"
+      - "scripts/auditar_estaciones_agroclima.py"
+      - "scripts/actualizar_catalogo_siga.py"
+      - ".github/workflows/auditar-red-estaciones.yml"
       - "research/alerts/**"
       - "scripts/actualizar_alertas_smn.py"
       - "schemas/smn-alert-snapshot.schema.json"
@@ -90,7 +97,7 @@ jobs:
           node --check docs/assets/js/storm-operations.js
           node --check docs/assets/js/historical-datasets.js
           node --check backend/api/agroclima/station.js
-          python -m py_compile scripts/actualizar_alertas_smn.py
+          python -m py_compile scripts/actualizar_alertas_smn.py scripts/auditar_estaciones_agroclima.py scripts/actualizar_catalogo_siga.py
       - name: Validate JSON, dashboard and schemas
         run: |
           python - <<'PY'
@@ -99,6 +106,9 @@ jobs:
           files = [
               Path("docs/datos/catalogo-fuentes.json"),
               Path("docs/datos/catalogo-historico.json"),
+              Path("docs/datos/redes-estaciones.json"),
+              Path("docs/datos/agroclima/estado-operativo.json"),
+              Path("docs/datos/siga/estaciones.json"),
               Path("docs/datos/alertas/actuales.json"),
               Path("docs/datos/alertas/historico/2026-12.json"),
               Path("docs/datos/alertas/historico/indice.json"),
@@ -132,6 +142,11 @@ jobs:
           assert 'assets/js/storm-operations.js' in page
           assert Path("docs/assets/css/smn-alerts.css").is_file()
           assert Path("docs/datos/catalogo-historico.json").is_file()
+          assert Path("docs/datos/redes-estaciones.json").is_file()
+          assert Path("docs/red-nacional-estaciones.md").is_file()
+          assert Path("scripts/auditar_estaciones_agroclima.py").is_file()
+          assert Path("scripts/actualizar_catalogo_siga.py").is_file()
+          assert Path(".github/workflows/auditar-red-estaciones.yml").is_file()
           assert Path("docs/datos/alertas/actuales.json").is_file()
           assert Path("scripts/actualizar_alertas_smn.py").is_file()
           assert Path("research/alerts/README.md").is_file()
