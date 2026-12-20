@@ -30,5 +30,5 @@ La integración permite observación visual y comprobación de disponibilidad. T
 - NOAA GLM FED: https://www.star.nesdis.noaa.gov/GOES/sector_band.php?band=EXTENT3&length=24&sat=G19&sector=ssa
 - NASA GPM IMERG: https://gpm.nasa.gov/data/imerg
 - RainViewer API: https://api.rainviewer.com/public/weather-maps.json
-- SMN radares: https://www.smn.gob.ar/radares
+- SMN radares: https://ws2.smn.gob.ar/radar
 - SINARAME: https://www.argentina.gob.ar/obras-publicas/recursos-hidricos/sistema-nacional-de-radares-meteorologicos-sinarame
