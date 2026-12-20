@@ -36,7 +36,9 @@ function render(payload) {
   status.textContent = (partial ? 'Ingesta parcial' : 'Última ingesta') + ' · ' + generated + ' · ' + payload.active_count + ' alertas vigentes a escala nacional.';
   if (partial) status.textContent += ' Una o más fuentes no respondieron.';
   if (!payload.alerts.length) {
-    list.innerHTML = '<p class="lnm-alert-empty">La última ingesta completada no encontró mensajes CAP vigentes. Verificá también el sitio oficial del SMN.</p>';
+    list.innerHTML = partial
+      ? '<p class="lnm-alert-empty">La ingesta fue parcial y no se pudo confirmar el estado completo de las alertas. Consultá el sitio oficial del SMN; no se interpreta el error como ausencia de avisos.</p>'
+      : '<p class="lnm-alert-empty">La última ingesta completa no encontró mensajes CAP vigentes. Verificá también el sitio oficial del SMN.</p>';
     return;
   }
   list.innerHTML = (regionalMode ? regionalAlerts : shown).map(alert => {
