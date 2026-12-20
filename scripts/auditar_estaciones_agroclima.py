@@ -225,6 +225,13 @@ def run(inventory_path=DEFAULT_INVENTORY, status_path=DEFAULT_STATUS, workers=3,
     if not reachable:
         raise RuntimeError("Ninguna ficha AgroClima pudo verificarse; no se reemplazan los snapshots.")
     inventory["stations"] = enriched
+    inventory["station_count"] = len(enriched)
+    inventory["metadata_summary"] = {
+        "with_name": sum(1 for station in enriched if station.get("name") or station.get("page_name")),
+        "with_coordinates": sum(1 for station in enriched if station.get("latitude") is not None and station.get("longitude") is not None),
+        "with_last_observation": sum(1 for station in enriched if station.get("last_observation")),
+        "with_province": sum(1 for station in enriched if station.get("province")),
+    }
     inventory["audited_at_utc"] = checked_at.isoformat().replace("+00:00", "Z")
     inventory["audit_summary"] = {"attempted": len(results), "page_reachable": reachable, "freshness": counts}
     snapshot = {
