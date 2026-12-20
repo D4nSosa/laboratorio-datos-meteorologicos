@@ -1,0 +1,42 @@
+import importlib.util
+import unittest
+from pathlib import Path
+
+MODULE_PATH = Path(__file__).resolve().parents[1] / "scripts" / "actualizar_alertas_smn.py"
+SPEC = importlib.util.spec_from_file_location("actualizar_alertas_smn", MODULE_PATH)
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+
+CAP = b"""<?xml version="1.0" encoding="UTF-8"?>
+<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
+  <identifier>urn:test:001</identifier><sender>smn@example.test</sender>
+  <sent>2026-12-20T10:00:00-03:00</sent><status>Actual</status><msgType>Alert</msgType><scope>Public</scope>
+  <info><event>Tormentas</event><headline>Tormentas fuertes</headline><severity>Severe</severity>
+    <urgency>Immediate</urgency><certainty>Likely</certainty>
+    <onset>2026-12-20T11:00:00-03:00</onset><expires>2026-12-20T15:00:00-03:00</expires>
+    <description>Tormentas con ráfagas.</description><instruction>Seguir indicaciones oficiales.</instruction>
+    <area><areaDesc>Corrientes</areaDesc><polygon>-28.0,-56.0 -27.0,-56.0 -27.0,-55.0</polygon></area>
+  </info>
+</alert>"""
+
+class SmnCapIngestionTests(unittest.TestCase):
+    def test_parse_cap_preserves_official_fields_and_area(self):
+        record = MODULE.parse_cap(CAP, "https://example.test/cap.xml", "alertas", "2026-12-20T13:00:00Z")
+        flat = MODULE.flatten(record)
+        self.assertEqual(record["identifier"], "urn:test:001")
+        self.assertEqual(flat["headline"], "Tormentas fuertes")
+        self.assertEqual(flat["severity"], "Severe")
+        self.assertEqual(flat["area_descriptions"], ["Corrientes"])
+        self.assertEqual(len(flat["areas"][0]["polygon"]), 1)
+        self.assertEqual(len(record["content_hash"]), 64)
+
+    def test_rss_parser_reads_cap_links(self):
+        rss = b"""<rss version="2.0"><channel><item><title>Tormentas</title><link>https://example.test/cap.xml</link></item></channel></rss>"""
+        self.assertEqual(MODULE.rss_items(rss), [("Tormentas", "https://example.test/cap.xml")])
+
+    def test_time_parser_normalizes_offsets(self):
+        parsed = MODULE.parse_time("2026-12-20T10:00:00-03:00")
+        self.assertEqual(parsed.isoformat(), "2026-12-20T13:00:00+00:00")
+
+if __name__ == "__main__":
+    unittest.main()
