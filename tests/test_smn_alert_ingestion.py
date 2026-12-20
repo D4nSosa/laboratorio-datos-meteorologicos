@@ -14,7 +14,7 @@ CAP = b"""<?xml version="1.0" encoding="UTF-8"?>
   <info><event>Tormentas</event><headline>Tormentas fuertes</headline><severity>Severe</severity>
     <urgency>Immediate</urgency><certainty>Likely</certainty>
     <onset>2026-12-20T11:00:00-03:00</onset><expires>2026-12-20T15:00:00-03:00</expires>
-    <description>Tormentas con ráfagas.</description><instruction>Seguir indicaciones oficiales.</instruction>
+    <description>Tormentas con rafagas.</description><instruction>Seguir indicaciones oficiales.</instruction>
     <area><areaDesc>Corrientes</areaDesc><polygon>-28.0,-56.0 -27.0,-56.0 -27.0,-55.0</polygon></area>
   </info>
 </alert>"""
