@@ -93,7 +93,8 @@ def parse_cap(xml_bytes: bytes, cap_url: str, feed_type: str, fetched_at: str) -
         "fetched_at": fetched_at,
         "info": info_blocks,
     }
-    canonical = json.dumps(record, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    canonical_record = {key: value for key, value in record.items() if key != "fetched_at"}
+    canonical = json.dumps(canonical_record, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     record["content_hash"] = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
     return record
 
@@ -192,7 +193,6 @@ def flatten(record: dict[str, Any]) -> dict[str, Any]:
         "areas": areas,
         "area_descriptions": [a.get("description") for a in areas if a.get("description")],
         "cap_url": record.get("cap_url"),
-        "fetched_at": record.get("fetched_at"),
         "content_hash": record.get("content_hash"),
     }
 
@@ -311,12 +311,22 @@ def main() -> int:
             })
         except (OSError, json.JSONDecodeError):
             continue
-    atomic_json(ARCHIVE_DIR / "indice.json", {
-        "schema_version": "1.0.0",
-        "updated_at": fetched_at,
-        "months": archive_index,
-    })
-    atomic_json(PUBLIC_DIR / "actuales.json", snapshot)
+    index_path = ARCHIVE_DIR / "indice.json"
+    index_payload = {"schema_version": "1.0.0", "months": archive_index}
+    previous_index = json.loads(index_path.read_text(encoding="utf-8")) if index_path.exists() else None
+    if previous_index != index_payload:
+        index_payload["updated_at"] = fetched_at
+        atomic_json(index_path, index_payload)
+
+    snapshot_path = PUBLIC_DIR / "actuales.json"
+    previous_snapshot = json.loads(snapshot_path.read_text(encoding="utf-8")) if snapshot_path.exists() else None
+    if previous_snapshot:
+        comparable_new = {k: v for k, v in snapshot.items() if k != "generated_at"}
+        comparable_old = {k: v for k, v in previous_snapshot.items() if k != "generated_at"}
+        if comparable_new == comparable_old:
+            snapshot = previous_snapshot
+    if previous_snapshot != snapshot:
+        atomic_json(snapshot_path, snapshot)
     print(f"CAP recuperados: {len(records)} · revisiones nuevas archivadas: {added} · vigentes: {len(current)} · errores: {len(errors)}")
     return 0
 
