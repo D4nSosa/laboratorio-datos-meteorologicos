@@ -49,6 +49,7 @@ function renderTrack(){
   }
  }
  setTrackStatus(trackPoints.length+' puntos guardados · marcá el centro de un eco en un cuadro posterior para calcular desplazamiento.');
+ const exportButton=$('lnm-storm-track-export');if(exportButton)exportButton.disabled=!trackPoints.length;
 }
 function addTrackPoint(event){
  if(!tracking)return;
@@ -79,6 +80,18 @@ function undoTrackPoint(){
 }
 function clearTrack(){
  trackPoints=[];saveTrack();renderTrack();setTrackStatus('Seguimiento local borrado.');
+}
+function exportTrack(){
+ if(!trackPoints.length)return;
+ const rows=[['punto','hora_utc','tipo_cuadro','latitud','longitud','distancia_tramo_km','velocidad_kmh','rumbo_grados','rumbo_cardinal']];
+ trackPoints.forEach((p,i)=>{
+  let distance='',speed='',bearing='',direction='';
+  if(i>0){const prev=trackPoints[i-1],metric=distanceAndBearing(prev,p),hours=(p.time-prev.time)/3600000;distance=metric.distance.toFixed(2);speed=hours>0?(metric.distance/hours).toFixed(2):'';bearing=metric.bearing.toFixed(0);direction=bearingLabel(metric.bearing);}
+  rows.push([i+1,new Date(p.time).toISOString(),p.frame_kind,p.lat.toFixed(6),p.lon.toFixed(6),distance,speed,bearing,direction]);
+ });
+ const csv=rows.map(row=>row.join(',')).join('\\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='seguimiento-tormenta-'+new Date(trackPoints[trackPoints.length-1].time).toISOString().slice(0,10)+'.csv';a.click();URL.revokeObjectURL(url);
 }
 function setStatus(message){const el=$('lnm-storm-status');if(el)el.textContent=message;}
 function parseObservedAt(value){if(!value)return null;let text=String(value);if(!/(Z|[+-]\d\d:\d\d)$/.test(text))text+='-03:00';const d=new Date(text);return Number.isNaN(d.getTime())?null:d;}
@@ -255,6 +268,7 @@ function init(){
  $('lnm-storm-track-toggle')?.addEventListener('click',toggleTracking);
  $('lnm-storm-track-undo')?.addEventListener('click',undoTrackPoint);
  $('lnm-storm-track-clear')?.addEventListener('click',clearTrack);
+ $('lnm-storm-track-export')?.addEventListener('click',exportTrack);
  map.on('click',addTrackPoint);
  trackLayer=L.layerGroup().addTo(map);
  loadTrack();
