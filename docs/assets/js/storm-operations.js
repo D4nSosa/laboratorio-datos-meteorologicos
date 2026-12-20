@@ -101,7 +101,7 @@ function addStationMarker(station){
  const color=quality.state==='fresh'?'#35bf91':quality.state==='delayed'?'#d8ad55':quality.state==='stale'?'#d87970':'#9ba9aa';
  const rain=Number(obs?.rain_mm),gust=Number(obs?.wind_speed_kmh),trend=pressureTrend(payload);
  const radius=Number.isFinite(rain)&&rain>0?Math.min(13,7+rain/4):Number.isFinite(gust)&&gust>=50?10:7;
- const html='<b>'+esc(station.name||('Estación '+station.station_id))+'</b><br>AgroClima · ID '+station.station_id+'<br><b>Estado:</b> '+esc(quality.label)+'<br><b>Última observación:</b> '+esc(when(obs?.observed_at_local))+'<br><b>Temperatura:</b> '+fmt(obs?.temperature_c)+' °C · <b>HR:</b> '+fmt(obs?.humidity_pct,0)+'%<br><b>Presión:</b> '+fmt(obs?.pressure_hpa)+' hPa<br><b>Viento:</b> '+fmt(obs?.wind_speed_kmh)+' km/h · <b>Lluvia:</b> '+fmt(obs?.rain_mm)+' mm<br><b>Tendencia de presión (2–4 h):</b> '+(trend?((trend.delta>0?'+':'')+fmt(trend.delta)+' hPa en '+fmt(trend.hours,1)+' h'):'Sin intervalo comparable')+'<br><small>Lectura publicada por AgroClima; antigüedad calculada desde la hora de observación, no desde la consulta.</small>';
+ const html='<b>'+esc(station.name||('Estación '+station.station_id))+'</b><br>AgroClima · ID '+station.station_id+'<br><b>Estado:</b> '+esc(quality.label)+'<br><b>Última observación:</b> '+esc(when(obs?.observed_at_local))+'<br><b>Temperatura:</b> '+fmt(obs?.temperature_c)+' °C · <b>HR:</b> '+fmt(obs?.humidity_pct,0)+'%<br><b>Presión:</b> '+fmt(obs?.pressure_hpa)+' hPa<br><b>Viento:</b> '+fmt(obs?.wind_speed_kmh)+' km/h · <b>Lluvia:</b> '+fmt(obs?.rain_mm)+' mm<br><b>Tendencia de presión (2–4 h):</b> '+(trend?((trend.delta>0?'+':'')+fmt(trend.delta)+' hPa en '+fmt(trend.hours,1)+' h'):'Sin intervalo comparable')+'<br><small>Lectura publicada por AgroClima; antigüedad calculada desde la hora de observación, no desde la consulta.</small>'+(payload?.source_url?'<br><a href="'+esc(payload.source_url)+'" target="_blank" rel="noopener noreferrer">Abrir ficha original AgroClima ↗</a>':'');
  if(marker){marker.setStyle({color,fillColor:color,radius});marker.setPopupContent(html);return;}
  const m=L.circleMarker([Number(station.latitude),Number(station.longitude)],{radius,color,weight:1.5,fillColor:color,fillOpacity:.9}).bindPopup(html);
  m.addTo(stationLayer);markers.set(station.station_id,m);
@@ -239,7 +239,7 @@ async function refresh(){
 function init(){
  if(!$('lnm-storm-desk')||!window.L)return;
  map=L.map('lnm-storm-map',{zoomControl:true}).setView([-27.9,-56.7],7);
- L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap'}).addTo(map);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'}).addTo(map);
  stationLayer=L.layerGroup().addTo(map);
  coverageLayer=L.tileLayer(radarHost+'/v2/coverage/0/256/{z}/{x}/{y}/0/0_0.png',{opacity:.28,attribution:'Cobertura © <a href="https://www.rainviewer.com/" target="_blank" rel="noopener noreferrer">RainViewer</a>',crossOrigin:true,tileSize:256,maxNativeZoom:7,maxZoom:17});
  if($('lnm-storm-show-coverage')?.checked)coverageLayer.addTo(map);
