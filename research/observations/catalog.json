@@ -1,0 +1,5 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Catálogo de registros canónicos de observación. Los valores ausentes se representan como null con missing_reason; nunca como cero.",
+  "records": []
+}
