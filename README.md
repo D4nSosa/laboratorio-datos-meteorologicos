@@ -78,7 +78,8 @@ No convertimos datos faltantes en cero, no inventamos mediciones y no presentamo
 - [Conector AgroClima en Vercel](docs/agroclima-vercel.md)
 - [Observatorio meteorológico en tiempo casi real](docs/observatorio-tiempo-casi-real.md) · [Red nacional de estaciones](docs/red-nacional-estaciones.md)
 - [Catálogo nacional de fenómenos](docs/datos/catalogo-fenomenos.json) · [Marco de investigación meteorológica e hidrometeorológica](docs/investigacion-fenomenos-nacionales.md)
-- [Archivo y criterios de revisión de eventos](research/events/README.md)\n- [Contrato canónico de observaciones](schemas/observation-record.schema.json) · [Catálogo de observaciones](research/observations/catalog.json)
+- [Archivo y criterios de revisión de eventos](research/events/README.md)
+- [Contrato canónico de observaciones](schemas/observation-record.schema.json) · [Catálogo de observaciones](research/observations/catalog.json)
 - [Entorno experimental de investigación neuronal](research/neural/README.md)
 
 ## Desarrollo y validación
@@ -93,6 +94,7 @@ PYTHONPATH=src python -m unittest discover -s tests -v
 PYTHONPATH=src python -m lnm sources
 PYTHONPATH=src python -m lnm events
 PYTHONPATH=src python -m lnm phenomena
+PYTHONPATH=src python -m lnm observations
 node --check docs/assets/js/laboratorio-nacional.js
 node --check docs/assets/js/lnm-center.js
 ```
