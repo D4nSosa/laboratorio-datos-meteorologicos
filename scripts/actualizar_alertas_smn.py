@@ -285,6 +285,22 @@ def main() -> int:
         "active_count": len(current),
         "alerts": current,
     }
+    archive_index = []
+    for archive_file in sorted(ARCHIVE_DIR.glob("????-??.json")):
+        try:
+            archive_data = json.loads(archive_file.read_text(encoding="utf-8"))
+            archive_index.append({
+                "month": archive_file.stem,
+                "record_count": len(archive_data.get("records", [])),
+                "path": f"historico/{archive_file.name}",
+            })
+        except (OSError, json.JSONDecodeError):
+            continue
+    atomic_json(ARCHIVE_DIR / "indice.json", {
+        "schema_version": "1.0.0",
+        "updated_at": fetched_at,
+        "months": archive_index,
+    })
     atomic_json(PUBLIC_DIR / "actuales.json", snapshot)
     print(f"CAP recuperados: {len(records)} · revisiones nuevas archivadas: {added} · vigentes: {len(current)} · errores: {len(errors)}")
     return 0
