@@ -43,13 +43,10 @@ function render(payload) {
       : '<p class="lnm-alert-empty">La última ingesta completa no encontró mensajes CAP vigentes. Verificá también el sitio oficial del SMN.</p>';
     return;
   }
-  list.innerHTML = (regionalMode ? regionalAlerts : shown).map(alert => {
+  list.innerHTML = shown.map(alert => {
     const areas = (alert.area_descriptions || []).join(' · ') || 'Área geográfica no especificada';
     return '<article class="lnm-alert-item"><div class="lnm-alert-meta"><span>'+esc(alert.feed_type === 'avisos_corto_plazo' ? 'AVISO A MUY CORTO PLAZO' : 'ALERTA / ADVERTENCIA SMN')+'</span><span>'+esc(severity(alert.severity))+'</span></div><h4>'+esc(alert.headline || alert.event || 'Aviso meteorológico')+'</h4><p>'+esc(alert.description || 'El documento oficial no incluye una descripción textual en el primer bloque.')+'</p><small><b>Área:</b> '+esc(areas)+'</small><small><b>Vigencia:</b> '+esc(date(alert.onset))+' a '+esc(date(alert.expires))+'</small><small><b>Emitida:</b> '+esc(date(alert.sent))+'</small><a href="'+esc(alert.cap_url)+'" target="_blank" rel="noopener noreferrer">Abrir documento CAP oficial ↗</a></article>';
   }).join('');
-  if (!regionalMode && payload.alerts.length) {
-    list.insertAdjacentHTML('afterbegin','<p class="lnm-alert-scope">No se identificaron coincidencias textuales con Corrientes o Misiones. Se muestran las alertas nacionales disponibles; revisá el mapa oficial para confirmar el área afectada.</p>');
-  }
 }
 
 function archiveRecordMatches(record, query) {
