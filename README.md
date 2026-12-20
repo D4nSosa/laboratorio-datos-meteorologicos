@@ -76,7 +76,7 @@ No convertimos datos faltantes en cero, no inventamos mediciones y no presentamo
 - [Auditoría técnica y de datos](investigaciones/auditoria-tecnica-datos-2026-10-29.md)
 - [Cierre de estabilización y estado de respuestas — 7 de noviembre de 2026](investigaciones/cierre-estabilizacion-2026-11-07.md)
 - [Conector AgroClima en Vercel](docs/agroclima-vercel.md)
-- [Observatorio meteorológico en tiempo casi real](docs/observatorio-tiempo-casi-real.md)
+- [Observatorio meteorológico en tiempo casi real](docs/observatorio-tiempo-casi-real.md) · [Red nacional de estaciones](docs/red-nacional-estaciones.md)
 - [Archivo y criterios de revisión de eventos](research/events/README.md)
 - [Entorno experimental de investigación neuronal](research/neural/README.md)
 
