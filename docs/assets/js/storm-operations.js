@@ -38,7 +38,7 @@ function renderTrack(){
   L.polyline(trackPoints.map(p=>[p.lat,p.lon]),{color:'#f4d06f',weight:3,dashArray:'7 5'}).addTo(trackLayer);
  }
  trackPoints.forEach((p,i)=>{
-  L.circleMarker([p.lat,p.lon],{radius:6,color:'#17252a',weight:2,fillColor:'#f4d06f',fillOpacity:1})
+  L.circleMarker([p.lat,p.lon],{radius:6,color:'#17252a',weight:2,fillColor:'#f4d06f',fillOpacity:1,bubblingMouseEvents:false})
    .bindPopup('<b>Seguimiento manual · punto '+(i+1)+'</b><br>'+esc(when(new Date(p.time)))+'<br>'+fmt(p.lat,4)+', '+fmt(p.lon,4)+'<br>'+esc(p.frame_kind==='nowcast'?'Cuadro nowcast':'Cuadro observado')).addTo(trackLayer);
  });
  if(trackPoints.length>1){
@@ -116,7 +116,7 @@ function addStationMarker(station){
  const radius=Number.isFinite(rain)&&rain>0?Math.min(13,7+rain/4):Number.isFinite(gust)&&gust>=50?10:7;
  const html='<b>'+esc(station.name||('Estación '+station.station_id))+'</b><br>AgroClima · ID '+station.station_id+'<br><b>Estado:</b> '+esc(quality.label)+'<br><b>Última observación:</b> '+esc(when(obs?.observed_at_local))+'<br><b>Temperatura:</b> '+fmt(obs?.temperature_c)+' °C · <b>HR:</b> '+fmt(obs?.humidity_pct,0)+'%<br><b>Presión:</b> '+fmt(obs?.pressure_hpa)+' hPa<br><b>Viento:</b> '+fmt(obs?.wind_speed_kmh)+' km/h · <b>Lluvia:</b> '+fmt(obs?.rain_mm)+' mm<br><b>Tendencia de presión (2–4 h):</b> '+(trend?((trend.delta>0?'+':'')+fmt(trend.delta)+' hPa en '+fmt(trend.hours,1)+' h'):'Sin intervalo comparable')+'<br><small>Lectura publicada por AgroClima; antigüedad calculada desde la hora de observación, no desde la consulta.</small>'+(payload?.source_url?'<br><a href="'+esc(payload.source_url)+'" target="_blank" rel="noopener noreferrer">Abrir ficha original AgroClima ↗</a>':'');
  if(marker){marker.setStyle({color,fillColor:color,radius});marker.setPopupContent(html);return;}
- const m=L.circleMarker([Number(station.latitude),Number(station.longitude)],{radius,color,weight:1.5,fillColor:color,fillOpacity:.9}).bindPopup(html);
+ const m=L.circleMarker([Number(station.latitude),Number(station.longitude)],{radius,color,weight:1.5,fillColor:color,fillOpacity:.9,bubblingMouseEvents:false}).bindPopup(html);
  m.addTo(stationLayer);markers.set(station.station_id,m);
 }
 function renderStationTable(){
@@ -220,13 +220,13 @@ function drawAlertGeometry(alert){
   (area.polygon||[]).forEach(raw=>{
    const points=raw.trim().split(/\s+/).map(parseCapPoint).filter(Boolean);
    if(points.length>=3){
-    L.polygon(points,{color:'#e7ad52',weight:2,fillColor:'#e7ad52',fillOpacity:.13}).bindPopup('<b>'+esc(alert.headline||alert.event||'Alerta SMN')+'</b><br>'+esc(area.description||'Área definida en CAP')+'<br>Vigencia hasta: '+esc(when(alert.expires))+'<br><a href="'+esc(alert.cap_url)+'" target="_blank" rel="noopener noreferrer">Documento oficial ↗</a>').addTo(alertLayer);
+    L.polygon(points,{color:'#e7ad52',weight:2,fillColor:'#e7ad52',fillOpacity:.13,bubblingMouseEvents:false}).bindPopup('<b>'+esc(alert.headline||alert.event||'Alerta SMN')+'</b><br>'+esc(area.description||'Área definida en CAP')+'<br>Vigencia hasta: '+esc(when(alert.expires))+'<br><a href="'+esc(alert.cap_url)+'" target="_blank" rel="noopener noreferrer">Documento oficial ↗</a>').addTo(alertLayer);
    }
   });
   (area.circle||[]).forEach(raw=>{
    const parts=raw.trim().split(/\s+/),center=parseCapPoint(parts[0]),radius=Number(parts[1]);
    if(center&&Number.isFinite(radius)&&radius>0&&radius<=1000){
-    L.circle(center,{radius:radius*1000,color:'#e7ad52',weight:2,fillColor:'#e7ad52',fillOpacity:.1}).bindPopup('<b>'+esc(alert.headline||alert.event||'Alerta SMN')+'</b><br>'+esc(area.description||'Área definida en CAP')+'<br>Vigencia hasta: '+esc(when(alert.expires))+'<br><a href="'+esc(alert.cap_url)+'" target="_blank" rel="noopener noreferrer">Documento oficial ↗</a>').addTo(alertLayer);
+    L.circle(center,{radius:radius*1000,color:'#e7ad52',weight:2,fillColor:'#e7ad52',fillOpacity:.1,bubblingMouseEvents:false}).bindPopup('<b>'+esc(alert.headline||alert.event||'Alerta SMN')+'</b><br>'+esc(area.description||'Área definida en CAP')+'<br>Vigencia hasta: '+esc(when(alert.expires))+'<br><a href="'+esc(alert.cap_url)+'" target="_blank" rel="noopener noreferrer">Documento oficial ↗</a>').addTo(alertLayer);
    }
   });
  });
