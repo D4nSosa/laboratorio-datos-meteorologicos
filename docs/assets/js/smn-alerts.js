@@ -11,10 +11,7 @@ const date = value => {
   const parsed = new Date(value);
   return Number.isNaN(parsed.getTime()) ? value : new Intl.DateTimeFormat('es-AR',{dateStyle:'short',timeStyle:'short'}).format(parsed);
 };
-const regional = alert => {
-  const text = (alert.area_descriptions || []).join(' ').toLocaleLowerCase('es');
-  return /\bcorrientes\b|\bmisiones\b|\bnea\b|\bvirasoro\b|\bsanto tom[eé]\b|\bituzaing[oó]\b/.test(text);
-};
+const national = alert => Boolean(alert && Array.isArray(alert.areas));
 const severity = value => ({'Extreme':'Extrema','Severe':'Severa','Moderate':'Moderada','Minor':'Menor','Unknown':'No determinada'}[value] || value || 'No informada');
 function render(payload) {
   const list = $('lnm-smn-alert-list'), status = $('lnm-smn-alert-status');
@@ -24,9 +21,7 @@ function render(payload) {
     list.innerHTML = '<p class="lnm-alert-empty">No se puede verificar el estado de las alertas.</p>';
     return;
   }
-  const regionalAlerts = payload.alerts.filter(regional);
-  const shown = regionalAlerts.length ? regionalAlerts : payload.alerts;
-  const regionalMode = regionalAlerts.length > 0;
+  const shown = payload.alerts;
   const partial = payload.status === 'partial';
   const generated = payload.generated_at ? date(payload.generated_at) : 'sin fecha de snapshot';
   const checked = payload.last_checked_at ? date(payload.last_checked_at) : 'sin consulta confirmada';
