@@ -46,3 +46,10 @@ La consulta de alertas distingue `ok`, `partial`, `unavailable` y `pending_first
 ## Alcance territorial nacional
 
 La vigilancia se diseña para toda Argentina. El mapa presenta estaciones AgroClima georreferenciadas de distintas provincias y las alertas oficiales CAP se consultan sin un filtro fijo por Corrientes o Misiones. El radar compuesto RainViewer mantiene la cobertura real que publica el proveedor y puede dejar regiones fuera; GOES-19 ABI/GLM ofrece una vista satelital de Sudamérica, no una observación terrestre puntual. Los productos de precipitación y los modelos globales pueden cubrir áreas más amplias, pero conservan su resolución, latencia y naturaleza de estimación o pronóstico. Virasoro funciona como primer punto de validación local, no como centro geográfico ni límite de operación.
+
+
+## Red nacional de estaciones y calidad de observación
+
+El inventario de estaciones se administra por red y por identificador de origen. Se incorporó el registro federado de SMN, INTA-SIGA, AgroClima, redes provinciales/sectoriales y CRC-SAS, con distinción entre datos públicos, históricos, autenticados y conectores pendientes. Consultar [Red nacional de observaciones meteorológicas](red-nacional-estaciones.md) y el catálogo [redes-estaciones.json](datos/redes-estaciones.json).
+
+La auditoría AgroClima revisa cada ficha del inventario con concurrencia limitada y guarda HTTP, timestamp más reciente, frescura, provincia publicada y cadencia muestral. El catálogo INTA-SIGA se descubre dinámicamente desde el script público de SIGA y conserva metadatos y rangos de series. Ninguna de estas comprobaciones certifica calibración, mantenimiento o representatividad de la estación. Los snapshots iniciales permanecen marcados como pendientes hasta la primera ejecución exitosa de GitHub Actions.
