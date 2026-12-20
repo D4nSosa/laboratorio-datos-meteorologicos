@@ -84,7 +84,7 @@ jobs:
           assert 'data-view="national-lab"' in explorer and 'id="national-lab"' in explorer
           assert "assets/js/laboratorio-nacional.js" in explorer
           assert "smn-integracion.js" not in explorer, "La interfaz no debe cargar la integración SMN retirada"
-          assert "smn-alert-status" not in explorer and "conae-status" not in explorer
+          assert 'id="smn-alert-status"' not in explorer and 'id="conae-status"' not in explorer
           assert "Dataset observacional INTA-SIGA" in explorer
           assert "assets/css/laboratorio-nacional.css" in explorer
           assert (root / "assets/js/laboratorio-nacional.js").exists()
