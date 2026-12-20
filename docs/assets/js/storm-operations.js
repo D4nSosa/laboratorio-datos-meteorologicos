@@ -100,10 +100,13 @@ async function loadModelPotential(){
  if(!selected.length)return;
  const lat=selected.map(s=>Number(s.latitude)).join(','),lon=selected.map(s=>Number(s.longitude)).join(',');
  try{
-  const url='https://api.open-meteo.com/v1/forecast?latitude='+encodeURIComponent(lat)+'&longitude='+encodeURIComponent(lon)+'&hourly=cape,thunderstorm_probability,precipitation_probability,precipitation,wind_gusts_10m&forecast_hours=6&timezone=America%2FArgentina%2FCordoba';
+  const url='https://api.open-meteo.com/v1/forecast?latitude='+encodeURIComponent(lat)+'&longitude='+encodeURIComponent(lon)+'&hourly=cape,thunderstorm_probability,precipitation_probability,precipitation,wind_gusts_10m&forecast_hours=48&timezone=America%2FArgentina%2FCordoba';
   const data=await fetchJson(url,25000),items=Array.isArray(data)?data:[data];
   modelRows=items.map((d,i)=>{
-   const h=d.hourly||{},prob=(h.thunderstorm_probability||[]).filter(Number.isFinite),cape=(h.cape||[]).filter(Number.isFinite),rain=(h.precipitation_probability||[]).filter(Number.isFinite),gust=(h.wind_gusts_10m||[]).filter(Number.isFinite);
+   const h=d.hourly||{},now=Date.now(),end=now+6*3600000;
+   const future=(h.time||[]).map((value,index)=>({index,time:new Date(value).getTime()})).filter(x=>Number.isFinite(x.time)&&x.time>=now-30*60000&&x.time<=end);
+   const values=key=>future.map(x=>(h[key]||[])[x.index]).filter(Number.isFinite);
+   const prob=values('thunderstorm_probability'),cape=values('cape'),rain=values('precipitation_probability'),gust=values('wind_gusts_10m');
    const maxProb=prob.length?Math.max(...prob):null,maxCape=cape.length?Math.max(...cape):null,maxRain=rain.length?Math.max(...rain):null,maxGust=gust.length?Math.max(...gust):null;
    let label='Sin señal destacada del modelo';
    if(maxProb!==null&&maxProb>=50&&maxCape!==null&&maxCape>=1000)label='Potencial convectivo elevado';
