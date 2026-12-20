@@ -33,20 +33,21 @@
       "name": "INTA-SIGA",
       "organization": "Instituto Nacional de Tecnología Agropecuaria",
       "type": "surface_observations",
-      "status": "archived",
+      "status": "documented",
       "products": [
-        "National consolidated station observations",
-        "Station catalogue and exploratory coverage products"
+        "Catálogo dinámico nacional de estaciones con identificador, nombre, tipo, localidad, provincia, coordenadas, altura y rango temporal de serie",
+        "Series meteorológicas por estación descargables mediante el mecanismo documentado por el paquete público SIGA",
+        "Series históricas locales ya archivadas en el repositorio cuando corresponda"
       ],
       "variables": [
         "precipitation",
         "other variables subject to field-level metadata review"
       ],
-      "temporal_resolution": "mixed; verify per station and variable",
-      "spatial_resolution": "station point",
-      "coverage": "182 catalogued stations in archived consolidated dataset",
+      "temporal_resolution": "Según serie y estación; la cadencia se debe calcular a partir de timestamps descargados",
+      "spatial_resolution": "Estación puntual",
+      "coverage": "Red agrometeorológica integrada a escala nacional; cantidad y cobertura vigentes pendientes de actualizar desde el catálogo dinámico",
       "url": "https://siga.inta.gob.ar/",
-      "limitations": "Structural integrity does not imply instrumental validation. Confirm units, temporal meaning, duplicates and station history before aggregation."
+      "limitations": "El rango final de la serie no equivale a última transmisión actual. No afirmar tiempo real ni frecuencia uniforme. La automatización de metadatos está implementada y pendiente de primera ejecución exitosa."
     },
     {
       "id": "corrientes_production",
@@ -74,9 +75,10 @@
       "type": "surface_observations_and_official_products",
       "status": "documented",
       "products": [
-        "Observaciones de estaciones según disponibilidad",
-        "Alertas y avisos oficiales en formato CAP/RSS con archivo de revisiones en implementación",
-        "Productos públicos sujetos a disponibilidad"
+        "Red sinóptica de superficie y observación en altitud",
+        "Catálogo de estaciones y datasets horarios abiertos publicados en Datos Argentina",
+        "API de prueba con georreferenciación de estaciones y reportes meteorológicos, pendiente de acceso de producción",
+        "Alertas y avisos oficiales CAP/RSS"
       ],
       "variables": [
         "temperature",
@@ -89,7 +91,7 @@
       "spatial_resolution": "station / product grid",
       "coverage": "Argentina; station and product availability varies",
       "url": "https://www.smn.gob.ar/descarga-de-datos",
-      "limitations": "A source reference is not an operational connector. Verify endpoints, terms, latency, station metadata and historical continuity. La ingesta CAP se activa por GitHub Actions tras integrar la rama; hasta la primera ejecución exitosa, el snapshot se marca pendiente."
+      "limitations": "El SMN declara 125 estaciones sinópticas de superficie y observación en altitud en conjunto; no equivale a 125 EMAs. El catálogo público de estaciones disponible en Datos Argentina registra actualización 2019 y el dataset horario 2021. La API Swagger encontrada corresponde a api-test.smn.gob.ar y requiere autenticación; no se declara operativa en producción."
     },
     {
       "id": "noaa_climate_indices",
@@ -453,8 +455,9 @@
       "type": "surface_observations",
       "status": "operational",
       "products": [
-        "Inventario georreferenciado de estaciones",
-        "Consulta de observaciones subdiarias publicadas por estación mediante proxy del Laboratorio"
+        "Inventario de fichas públicas de estaciones",
+        "Consulta de observaciones subdiarias publicadas por estación mediante proxy del Laboratorio",
+        "Auditoría automática de disponibilidad de ficha, último timestamp, provincia publicada y cadencia muestral"
       ],
       "variables": [
         "temperatura",
@@ -466,9 +469,14 @@
       ],
       "temporal_resolution": "Según estación y frecuencia de publicación; la antigüedad se calcula por observación",
       "spatial_resolution": "Estación puntual",
-      "coverage": "Red de estaciones publicadas por AgroClima; disponibilidad y metadatos heterogéneos",
+      "coverage": "Directorio público nacional de fichas con metadatos heterogéneos; el corte local del 2026-11-02 contiene 192 fichas, 187 con coordenadas y 138 con last_observation informado. No son conteos de estaciones activas.",
       "url": "https://agroclima.com/3/public/mapa.php",
-      "limitations": "El catálogo incluye estaciones con distinta calidad de metadatos y continuidad. Una ficha disponible no garantiza observación reciente. Las lecturas pueden estar demoradas y no equivalen a una red oficial validada."
+      "limitations": "Una ficha disponible no garantiza observación reciente ni continuidad. El operador físico de cada estación no se atribuye salvo evidencia explícita. Los conteos del inventario son históricos hasta la primera auditoría automatizada."
     }
-  ]
+  ],
+  "network_registry": {
+    "path": "redes-estaciones.json",
+    "documentation": "../red-nacional-estaciones.md",
+    "note": "Inventario federado por red y estado de acceso; no sumar conteos de redes con universos distintos ni duplicar estaciones sin reconciliación."
+  }
 }
