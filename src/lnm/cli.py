@@ -10,14 +10,14 @@ from .catalog import (
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SOURCES = ROOT / "docs" / "datos" / "catalogo-fuentes.json"
 DEFAULT_EVENTS = ROOT / "research" / "events" / "catalog.json"
-DEFAULT_PHENOMENA = ROOT / "docs" / "datos" / "catalogo-fenomenos.json"
+DEFAULT_PHENOMENA = ROOT / "docs" / "datos" / "catalogo-fenomenos.json"\nDEFAULT_OBSERVATIONS = ROOT / "research" / "observations" / "catalog.json"
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Validaciones de metadatos del Laboratorio Meteorológico Nacional")
-    parser.add_argument("target", choices=("sources", "events", "phenomena"), help="Catálogo a validar")
+    parser.add_argument("target", choices=("sources", "events", "phenomena", "observations"), help="Catálogo a validar")
     parser.add_argument("--path", help="Ruta alternativa al catálogo JSON")
     args = parser.parse_args(argv)
-    defaults = {"sources": DEFAULT_SOURCES, "events": DEFAULT_EVENTS, "phenomena": DEFAULT_PHENOMENA}
+    defaults = {"sources": DEFAULT_SOURCES, "events": DEFAULT_EVENTS, "phenomena": DEFAULT_PHENOMENA, "observations": DEFAULT_OBSERVATIONS}
     path = Path(args.path) if args.path else defaults[args.target]
     try:
         catalog = load_json(path)
