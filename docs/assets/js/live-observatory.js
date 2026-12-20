@@ -23,6 +23,8 @@ function checkGoes(){
  image.src='https://cdn.star.nesdis.noaa.gov/GOES19/ABI/FD/GEOCOLOR/1808x1808.jpg?check='+Date.now();
 }
 const products={
+ SMN_RADAR:'Radar oficial del Servicio Meteorológico Nacional · mosaicos y radares individuales; el visor informa las limitaciones de cada producto.',
+ WEBMET25:'Visor meteorológico WebMet25 · OHMC; disponibilidad y capas dependen del proveedor.',
  EXTENT3:'GLM FED3 + GeoColor · actividad eléctrica en ventanas aproximadas de cinco minutos.',
  GEOCOLOR:'ABI GeoColor · color verdadero de día y composición infrarroja de noche.',
  '13':'ABI banda 13 · infrarrojo de ventana; temperatura de brillo de la escena.',
@@ -33,7 +35,7 @@ const products={
 function loadProduct(reload=false){
  const select=$('lnm-live-product'),frame=$('lnm-live-noaa-frame'),link=$('lnm-live-open-noaa');
  if(!select||!frame)return;
- const url='https://www.star.nesdis.noaa.gov/GOES/sector_band.php?band='+encodeURIComponent(select.value)+'&length=24&sat=G19&sector=ssa';
+ const url=select.value==='SMN_RADAR'?'https://ws2.smn.gob.ar/radar':select.value==='WEBMET25'?'https://webmet.ohmc.ar/':'https://www.star.nesdis.noaa.gov/GOES/sector_band.php?band='+encodeURIComponent(select.value)+'&length=24&sat=G19&sector=ssa';
  if(reload||!frame.src.startsWith(url))frame.src=url;
  if(link)link.href=url;
  const note=$('lnm-live-viewer-note');if(note)note.textContent=products[select.value]+' La hora de cada imagen se muestra dentro del producto NOAA.';
