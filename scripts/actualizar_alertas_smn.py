@@ -251,9 +251,6 @@ def main() -> int:
             except Exception as exc:  # preserve source-level visibility if one CAP document fails
                 errors.append({"feed": feed_type, "title": title, "url": cap_url, "error": str(exc)})
 
-    if not records and errors:
-        raise RuntimeError("No se pudo recuperar ningún documento CAP; no se reemplaza el snapshot anterior.")
-
     # Keep every distinct official revision; never deduplicate only by title.
     month_path = ARCHIVE_DIR / f"{now:%Y-%m}.json"
     previous = json.loads(month_path.read_text(encoding="utf-8")) if month_path.exists() else {
@@ -295,7 +292,8 @@ def main() -> int:
         "generated_at": fetched_at,
         "source": "Servicio Meteorológico Nacional · CAP/RSS oficial",
         "feeds": FEEDS,
-        "status": "ok" if not errors else "partial",
+        "status": "unavailable" if not records and errors else ("partial" if errors else "ok"),
+        "last_checked_at": fetched_at,
         "errors": errors,
         "active_count": len(current),
         "alerts": current,
@@ -321,10 +319,20 @@ def main() -> int:
     snapshot_path = PUBLIC_DIR / "actuales.json"
     previous_snapshot = json.loads(snapshot_path.read_text(encoding="utf-8")) if snapshot_path.exists() else None
     if previous_snapshot:
-        comparable_new = {k: v for k, v in snapshot.items() if k != "generated_at"}
-        comparable_old = {k: v for k, v in previous_snapshot.items() if k != "generated_at"}
+        comparable_new = {k: v for k, v in snapshot.items() if k not in {"generated_at", "last_checked_at"}}
+        comparable_old = {k: v for k, v in previous_snapshot.items() if k not in {"generated_at", "last_checked_at"}}
         if comparable_new == comparable_old:
-            snapshot = previous_snapshot
+            previous_checked = parse_time(previous_snapshot.get("last_checked_at") or previous_snapshot.get("generated_at"))
+            should_refresh_check_time = previous_checked is None or (now - previous_checked).total_seconds() >= 3600
+            if should_refresh_check_time:
+                snapshot["generated_at"] = previous_snapshot.get("generated_at")
+                snapshot["last_checked_at"] = fetched_at
+            else:
+                snapshot = previous_snapshot
+        else:
+            if snapshot["status"] == "unavailable":
+                snapshot["generated_at"] = previous_snapshot.get("generated_at")
+            snapshot["last_checked_at"] = fetched_at
     if previous_snapshot != snapshot:
         atomic_json(snapshot_path, snapshot)
     print(f"CAP recuperados: {len(records)} · revisiones nuevas archivadas: {added} · vigentes: {len(current)} · errores: {len(errors)}")
