@@ -402,7 +402,7 @@
       "temporal_resolution": "Consulta automática programada cada 15 minutos tras activación del workflow",
       "spatial_resolution": "Polígonos, círculos y descripciones de área definidos en cada CAP",
       "coverage": "Argentina; alcance regional según cada documento oficial",
-      "url": "https://www.smn.gob.ar/alertas",
+      "url": "https://ssl.smn.gob.ar/CAP/AR.php",
       "limitations": "El Laboratorio archiva mensajes oficiales y no los genera. La primera ejecución de ingesta debe completarse antes de tratar el snapshot como actualizado."
     },
     {
