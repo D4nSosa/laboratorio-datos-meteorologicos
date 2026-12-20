@@ -28,13 +28,19 @@ function render(payload) {
   const shown = regionalAlerts.length ? regionalAlerts : payload.alerts;
   const regionalMode = regionalAlerts.length > 0;
   const partial = payload.status === 'partial';
-  const generated = payload.generated_at ? date(payload.generated_at) : 'sin fecha de ingesta';
+  const generated = payload.generated_at ? date(payload.generated_at) : 'sin fecha de snapshot';
+  const checked = payload.last_checked_at ? date(payload.last_checked_at) : 'sin consulta confirmada';
   if (payload.status === 'pending_first_ingestion') {
     status.textContent = 'Pendiente de la primera ingesta automática. No equivale a “sin alertas”.';
     list.innerHTML = '<p class="lnm-alert-empty">Consultá el Sistema de Alerta Temprana del SMN mientras se ejecuta la primera actualización.</p>';
     return;
   }
-  status.textContent = (partial ? 'Ingesta parcial' : 'Última actualización del snapshot') + ' · ' + generated + ' · ' + payload.active_count + ' alertas vigentes a escala nacional.';
+  if (payload.status === 'unavailable') {
+    status.textContent = 'No se pudo consultar ninguna fuente CAP en la última ejecución · último intento: ' + checked + '. El estado actual es desconocido; no equivale a ausencia de alertas.';
+    list.innerHTML = '<p class="lnm-alert-empty">Consultá el Sistema de Alerta Temprana del SMN. El archivo histórico conserva los documentos recuperados anteriormente.</p>';
+    return;
+  }
+  status.textContent = (partial ? 'Ingesta parcial' : 'Última actualización del snapshot') + ' · snapshot: ' + generated + ' · última consulta: ' + checked + ' · ' + payload.active_count + ' alertas vigentes a escala nacional.';
   if (partial) status.textContent += ' Una o más fuentes no respondieron.';
   if (!payload.alerts.length) {
     list.innerHTML = partial
