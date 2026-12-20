@@ -32,6 +32,20 @@
             "precipitación"
           ],
           "limitations": "Cobertura desigual. No asignar registros departamentales a una localidad sin correspondencia explícita."
+        },
+        {
+          "id": "inta_siga_station_catalog",
+          "name": "INTA-SIGA · catálogo dinámico de estaciones",
+          "source_id": "inta_siga",
+          "status": "documented",
+          "temporal_coverage": "Rango desde/hasta informado por estación; el catálogo se refresca automáticamente cuando el workflow se active",
+          "spatial_support": "Estación puntual con provincia, localidad, latitud, longitud y altura cuando están disponibles",
+          "variables": [
+            "metadatos de estación",
+            "tipo de estación",
+            "rango de series"
+          ],
+          "limitations": "El rango de serie no prueba telemetría actual. Las observaciones y su cadencia requieren descarga y análisis de la serie individual. El snapshot inicial permanece pendiente de primera ejecución."
         }
       ]
     },
@@ -183,5 +197,6 @@
     "missing": "Nulos y códigos de faltantes permanecen ausentes; nunca convertirlos a cero.",
     "provenance": "Cada derivado debe incluir fuente, versión/producto, variable, unidad, resolución espacial/temporal, período, fecha de descarga y método.",
     "comparability": "No combinar observación, estimación satelital, reanálisis, pronóstico y alerta como si fueran la misma clase de dato."
-  }
+  },
+  "network_registry": "redes-estaciones.json"
 }
