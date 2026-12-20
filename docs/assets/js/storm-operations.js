@@ -2,6 +2,8 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const INVENTORY = 'datos/agroclima/estaciones.json';
+const AUDIT = 'datos/agroclima/estado-operativo.json';
+const SIGA_INVENTORY = 'datos/siga/estaciones.json';
 const ALERTS = 'datos/alertas/actuales.json';
 const ARGENTINA_BOUNDS = {south:-55.2,north:-21.7,west:-73.6,east:-53.5};
 let liveStations = [];
@@ -95,7 +97,16 @@ function exportTrack(){
 }
 function setStatus(message){const el=$('lnm-storm-status');if(el)el.textContent=message;}
 function parseObservedAt(value){if(!value)return null;let text=String(value);if(!/(Z|[+-]\d\d:\d\d)$/.test(text))text+='-03:00';const d=new Date(text);return Number.isNaN(d.getTime())?null:d;}
-function freshness(payload){const obs=payload?.latest_observation;if(!obs)return {state:'stale',label:'Sin lectura'};const d=parseObservedAt(obs.observed_at_local);if(!d)return {state:'stale',label:'Hora no verificable'};const age=(Date.now()-d.getTime())/3600000;if(age<=2)return {state:'fresh',label:'Reciente'};if(age<=12)return {state:'delayed',label:'Demorada'};return {state:'stale',label:'Antigua'};}
+function freshness(payload,station){
+ const obs=payload?.latest_observation;
+ if(obs){
+  const d=parseObservedAt(obs.observed_at_local);
+  if(d){const age=(Date.now()-d.getTime())/3600000;if(age>=-0.25&&age<=2)return {state:'fresh',label:'Reciente'};if(age>2&&age<=12)return {state:'delayed',label:'Demorada'};if(age>12)return {state:'stale',label:'Antigua'};return {state:'unknown',label:'Hora futura/anómala'};}
+ }
+ const status=station?.audit?.freshness_status||station?.availability_status;
+ const labels={fresh:'Reciente',delayed:'Demorada',stale:'Antigua',unreachable:'Ficha inaccesible',unknown:'Sin timestamp',clock_anomaly:'Hora anómala'};
+ return {state:status||'unknown',label:labels[status]||'Sin verificación'};
+}
 function pressureTrend(payload){
  const current=payload?.latest_observation;
  const currentTime=parseObservedAt(current?.observed_at_local);
@@ -109,22 +120,27 @@ function pressureTrend(payload){
  return {delta:currentPressure-prior.p,hours};
 }
 function addStationMarker(station){
- const payload=readings.get(station.station_id),obs=payload?.latest_observation,quality=freshness(payload);
- const marker=markers.get(station.station_id);
+ const key=(station.network_id||'agroclima')+':'+station.station_id;
+ const payload=readings.get(key),obs=payload?.latest_observation,quality=freshness(payload,station);
+ const marker=markers.get(key);
  const color=quality.state==='fresh'?'#35bf91':quality.state==='delayed'?'#d8ad55':quality.state==='stale'?'#d87970':'#9ba9aa';
  const rain=Number(obs?.rain_mm),gust=Number(obs?.wind_speed_kmh),trend=pressureTrend(payload);
  const radius=Number.isFinite(rain)&&rain>0?Math.min(13,7+rain/4):Number.isFinite(gust)&&gust>=50?10:7;
- const html='<b>'+esc(station.name||('Estación '+station.station_id))+'</b><br>AgroClima · ID '+station.station_id+'<br><b>Estado:</b> '+esc(quality.label)+'<br><b>Última observación:</b> '+esc(when(obs?.observed_at_local))+'<br><b>Temperatura:</b> '+fmt(obs?.temperature_c)+' °C · <b>HR:</b> '+fmt(obs?.humidity_pct,0)+'%<br><b>Presión:</b> '+fmt(obs?.pressure_hpa)+' hPa<br><b>Viento:</b> '+fmt(obs?.wind_speed_kmh)+' km/h · <b>Lluvia:</b> '+fmt(obs?.rain_mm)+' mm<br><b>Tendencia de presión (2–4 h):</b> '+(trend?((trend.delta>0?'+':'')+fmt(trend.delta)+' hPa en '+fmt(trend.hours,1)+' h'):'Sin intervalo comparable')+'<br><small>Lectura publicada por AgroClima; antigüedad calculada desde la hora de observación, no desde la consulta.</small>'+(payload?.source_url?'<br><a href="'+esc(payload.source_url)+'" target="_blank" rel="noopener noreferrer">Abrir ficha original AgroClima ↗</a>':'');
- if(marker){marker.setStyle({color,fillColor:color,radius});marker.setPopupContent(html);return;}
- const m=L.circleMarker([Number(station.latitude),Number(station.longitude)],{radius,color,weight:1.5,fillColor:color,fillOpacity:.9,bubblingMouseEvents:false}).bindPopup(html);
- m.addTo(stationLayer);markers.set(station.station_id,m);
+ const provider=station.network_id==='inta_siga'?'INTA-SIGA':'AgroClima';
+ const observedAt=obs?.observed_at_local||station.audit?.last_observation_local||station.last_observation||null;
+ const location=station.province||station.locality||station.location||'No informada';
+ const sourceUrl=payload?.source_url||station.page_url||station.series_download_url||'';
+ const popup='<b>'+esc(station.name||('Estación '+station.station_id))+'</b><br>'+esc(provider)+' · ID '+esc(station.station_id)+'<br><b>Provincia / ubicación:</b> '+esc(location)+'<br><b>Estado:</b> '+esc(quality.label)+'<br><b>Última observación comprobada:</b> '+esc(when(observedAt))+'<br><b>Temperatura:</b> '+fmt(obs?.temperature_c)+' °C · <b>HR:</b> '+fmt(obs?.humidity_pct,0)+'%<br><b>Presión:</b> '+fmt(obs?.pressure_hpa)+' hPa<br><b>Viento:</b> '+fmt(obs?.wind_speed_kmh)+' km/h · <b>Lluvia:</b> '+fmt(obs?.rain_mm)+' mm<br><b>Tendencia de presión (2–4 h):</b> '+(trend?((trend.delta>0?'+':'')+fmt(trend.delta)+' hPa en '+fmt(trend.hours,1)+' h'):'Sin intervalo comparable')+'<br><small>La ficha o catálogo no certifica calibración ni operador físico. La antigüedad se calcula desde el timestamp de observación.</small>'+(sourceUrl?'<br><a href="'+esc(sourceUrl)+'" target="_blank" rel="noopener noreferrer">Abrir fuente original ↗</a>':'');
+ if(marker){marker.setStyle({color,fillColor:color,radius});marker.setPopupContent(popup);return;}
+ const markerLayer=L.circleMarker([Number(station.latitude),Number(station.longitude)],{radius,color,weight:1.5,fillColor:color,fillOpacity:.9,bubblingMouseEvents:false}).bindPopup(popup);
+ markerLayer.addTo(stationLayer);markers.set(key,markerLayer);
 }
 function renderStationTable(){
- const rows=liveStations.map(s=>({s,p:readings.get(s.station_id),o:readings.get(s.station_id)?.latest_observation,q:freshness(readings.get(s.station_id))}));
+ const rows=stations.map(s=>{const key=(s.network_id||'agroclima')+':'+s.station_id,p=readings.get(key),o=p?.latest_observation,q=freshness(p,s);return {s,p,o,q};});
  const host=$('lnm-storm-stations');if(!host)return;
- host.innerHTML='<div class="lnm-storm-table-wrap"><table class="lnm-storm-table"><thead><tr><th>Estación</th><th>Estado</th><th>Última obs.</th><th>Lluvia</th><th>Viento</th><th>Presión</th><th>Δ presión 2–4 h</th></tr></thead><tbody>'+rows.map(({s,p,o,q})=>'<tr><td>'+esc((s.name||'').replace(/^Estación:\s*/i,''))+'</td><td><span class="lnm-storm-pill '+q.state+'">'+esc(q.label)+'</span></td><td>'+esc(when(o?.observed_at_local))+'</td><td>'+fmt(o?.rain_mm)+' mm</td><td>'+fmt(o?.wind_speed_kmh)+' km/h</td><td>'+fmt(o?.pressure_hpa)+' hPa</td><td>'+((pressureTrend(p))?((pressureTrend(p).delta>0?'+':'')+fmt(pressureTrend(p).delta)+' hPa'):'—')+'</td></tr>').join('')+'</tbody></table></div>';
- const fresh=rows.filter(x=>x.q.state==='fresh').length,delayed=rows.filter(x=>x.q.state==='delayed').length;
- $('lnm-storm-station-summary').textContent=rows.length+' estaciones consultadas · '+fresh+' recientes · '+delayed+' demoradas · '+(rows.length-fresh-delayed)+' antiguas o sin lectura.';
+ host.innerHTML='<div class="lnm-storm-table-wrap"><table class="lnm-storm-table"><thead><tr><th>Estación</th><th>Red</th><th>Provincia</th><th>Estado</th><th>Última obs.</th><th>Lluvia</th><th>Viento</th><th>Presión</th></tr></thead><tbody>'+rows.map(({s,p,o,q})=>{const at=o?.observed_at_local||s.audit?.last_observation_local||s.last_observation||null;const provider=s.network_id==='inta_siga'?'INTA-SIGA':'AgroClima';return '<tr><td>'+esc((s.name||'').replace(/^Estación:\\s*/i,''))+'</td><td>'+provider+'</td><td>'+esc(s.province||s.locality||'—')+'</td><td><span class="lnm-storm-pill '+q.state+'">'+esc(q.label)+'</span></td><td>'+esc(when(at))+'</td><td>'+fmt(o?.rain_mm)+' mm</td><td>'+fmt(o?.wind_speed_kmh)+' km/h</td><td>'+fmt(o?.pressure_hpa)+' hPa</td></tr>';}).join('')+'</tbody></table></div>';
+ const count=state=>rows.filter(x=>x.q.state===state).length;
+ $('lnm-storm-station-summary').textContent=rows.length+' estaciones catalogadas en '+new Set(rows.map(x=>x.s.network_id||'agroclima')).size+' fuentes · '+count('fresh')+' recientes · '+count('delayed')+' demoradas · '+count('stale')+' antiguas · '+count('unreachable')+' inaccesibles · '+count('unknown')+' sin verificación.';
 }
 async function fetchJson(url,timeout=18000){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);try{const r=await fetch(url,{cache:'no-store',signal:controller.signal,headers:{Accept:'application/json'}});if(!r.ok)throw Error('HTTP '+r.status);return await r.json();}finally{clearTimeout(timer);}}
 async function loadRadar(){
@@ -154,14 +170,19 @@ function play(){if(playTimer){stopPlay();return;}if(frames.length<2)return;const
 async function loadStations(){
  const status=$('lnm-storm-station-summary');
  try{
-  const inventory=await fetchJson(INVENTORY);
-  stations=(inventory.stations||[]).filter(s=>Number.isFinite(Number(s.station_id))&&Number.isFinite(Number(s.latitude))&&Number.isFinite(Number(s.longitude))&&Number(s.latitude)>=-90&&Number(s.latitude)<=90&&Number(s.longitude)>=-180&&Number(s.longitude)<=180);
-  if(!stations.length)throw Error('El inventario no contiene estaciones con coordenadas válidas.');
-  stations.forEach(s=>addStationMarker(s));
-  liveStations=selectNationalSample(stations,12);
+  const [inventory,audit,siga]=await Promise.all([
+   fetchJson(INVENTORY),fetchJson(AUDIT).catch(()=>null),fetchJson(SIGA_INVENTORY).catch(()=>null)
+  ]);
+  const auditById=new Map((audit?.stations||[]).map(item=>[Number(item.station_id),item]));
+  const agro=(inventory.stations||[]).map(station=>({...station,network_id:'agroclima',audit:auditById.get(Number(station.station_id))||null}));
+  const inta=(siga?.stations||[]).map(station=>({...station,network_id:'inta_siga'}));
+  stations=[...agro,...inta].filter(station=>Number.isFinite(Number(station.latitude))&&Number.isFinite(Number(station.longitude))&&Number(station.latitude)>=-90&&Number(station.latitude)<=90&&Number(station.longitude)>=-180&&Number(station.longitude)<=180);
+  if(!stations.length)throw Error('Los catálogos no contienen estaciones con coordenadas válidas.');
+  stations.forEach(station=>addStationMarker(station));
+  liveStations=selectNationalSample(agro.filter(station=>Number.isFinite(Number(station.latitude))&&Number.isFinite(Number(station.longitude))),12);
   if($('lnm-storm-station-count'))$('lnm-storm-station-count').textContent=String(stations.length);
-  if(status)status.textContent=stations.length+' estaciones AgroClima georreferenciadas en Argentina; '+liveStations.length+' puntos distribuidos se consultan como muestra operativa nacional.';
- }catch(error){if(status)status.textContent='No se pudo cargar el inventario regional: '+error.message;}
+  if(status)status.textContent=stations.length+' estaciones georreferenciadas en Argentina ('+agro.length+' fichas AgroClima y '+inta.length+' estaciones INTA-SIGA catalogadas); '+liveStations.length+' fichas AgroClima se consultan como muestra en vivo.';
+ }catch(error){if(status)status.textContent='No se pudo cargar el inventario nacional: '+error.message;}
 }
 function selectNationalSample(items,limit){
  const targets=[];
@@ -178,19 +199,21 @@ function selectNationalSample(items,limit){
 async function loadLiveStations(){
  const selected=liveStations;
  const base=window.LNM_AGROCLIMA_API_BASE_URL;
- if(!base){setStatus('API AgroClima no configurada; se muestran las ubicaciones nacionales del inventario, sin lecturas en vivo.');renderStationTable();return;}
+ if(!base){setStatus('API AgroClima no configurada; se muestran los catálogos y auditorías disponibles, sin lecturas nuevas.');renderStationTable();return;}
  let completed=0,failed=0,index=0;
  async function worker(){
   while(index<selected.length){
-   const s=selected[index++];
-   try{const data=await fetchJson(base+'/station?id='+encodeURIComponent(s.station_id)+'&format=compact',16000);if(data.ok&&data.latest_observation){readings.set(s.station_id,data);addStationMarker(s);}else failed++;}
-   catch(e){failed++;}
+   const station=selected[index++];
+   try{
+    const data=await fetchJson(base+'/station?id='+encodeURIComponent(station.station_id)+'&format=compact',16000);
+    if(data.ok&&data.latest_observation){readings.set('agroclima:'+station.station_id,data);addStationMarker(station);}else failed++;
+   }catch(error){failed++;}
    completed++;
   }
  }
  await Promise.all(Array.from({length:4},worker));
  renderStationTable();
- setStatus('Muestra nacional AgroClima: '+completed+' estaciones consultadas · '+failed+' sin respuesta válida. No representa cobertura homogénea ni un censo de telemetría.');
+ setStatus('Muestra de observaciones AgroClima: '+completed+' fichas consultadas · '+failed+' sin respuesta válida. INTA-SIGA se muestra como catálogo de series, sin atribuirle telemetría en vivo.');
 }
 async function loadModelPotential(){
  const selected=liveStations;
