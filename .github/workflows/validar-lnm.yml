@@ -10,6 +10,9 @@ on:
       - "docs/datos/catalogo-fuentes.json"
       - "docs/explorador-interactivo.html"
       - "docs/assets/js/lnm-center.js"
+      - "docs/assets/js/live-observatory.js"
+      - "docs/assets/css/live-observatory.css"
+      - "docs/observatorio-tiempo-casi-real.md"
       - "docs/assets/css/lnm-center.css"
       - "docs/arquitectura-lnm.md"
       - "tests/**"
@@ -54,6 +57,7 @@ jobs:
         run: |
           node --check docs/assets/js/laboratorio-nacional.js
           node --check docs/assets/js/lnm-center.js
+          node --check docs/assets/js/live-observatory.js
       - name: Validate JSON, dashboard and schemas
         run: |
           python - <<'PY'
@@ -75,6 +79,12 @@ jobs:
           assert 'id="lnm-source-grid"' in page
           assert 'assets/js/lnm-center.js' in page
           assert 'assets/css/lnm-center.css' in page
+          assert 'id="lnm-live-observatory"' in page
+          assert 'assets/js/live-observatory.js' in page
+          assert 'assets/css/live-observatory.css' in page
+          assert Path("docs/assets/js/live-observatory.js").is_file()
+          assert Path("docs/assets/css/live-observatory.css").is_file()
+          assert Path("docs/observatorio-tiempo-casi-real.md").is_file()
           assert Path("docs/assets/js/lnm-center.js").is_file()
           assert Path("docs/assets/css/lnm-center.css").is_file()
           print("OK centro de operaciones y activos locales")
