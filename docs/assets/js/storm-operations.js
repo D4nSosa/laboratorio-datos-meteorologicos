@@ -86,7 +86,7 @@ async function loadLiveStations(){
  async function worker(){
   while(index<selected.length){
    const s=selected[index++];
-   try{const data=await fetchJson(base+'/station?id='+encodeURIComponent(s.station_id),16000);if(data.ok&&data.latest_observation){readings.set(s.station_id,data);addStationMarker(s);}else failed++;}
+   try{const data=await fetchJson(base+'/station?id='+encodeURIComponent(s.station_id)+'&format=compact',16000);if(data.ok&&data.latest_observation){readings.set(s.station_id,data);addStationMarker(s);}else failed++;}
    catch(e){failed++;}
    completed++;
   }
