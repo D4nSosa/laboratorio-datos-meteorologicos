@@ -36,22 +36,22 @@ async function loadRadar(){
  try{
   const data=await fetchJson('https://api.rainviewer.com/public/weather-maps.json');
   radarHost=data.host||'https://tilecache.rainviewer.com';
-  frames=(data.radar?.past||[]).filter(f=>f.path&&Number.isFinite(Number(f.time))).slice(-12);
+  frames=[...(data.radar?.past||[]).filter(f=>f.path&&Number.isFinite(Number(f.time))).slice(-9).map(f=>({...f,frame_kind:'observed'})),...(data.radar?.nowcast||[]).filter(f=>f.path&&Number.isFinite(Number(f.time))).slice(0,3).map(f=>({...f,frame_kind:'nowcast'}))];
   if(!frames.length)throw Error('RainViewer no publicó cuadros de radar recientes.');
   currentFrame=frames.length-1;
   const input=$('lnm-storm-frame');input.max=String(frames.length-1);input.value=String(currentFrame);
   updateRadarFrame();
   if($('lnm-storm-frame-count'))$('lnm-storm-frame-count').textContent=String(frames.length);
-  if(status)status.textContent='Radar compuesto · '+frames.length+' cuadros · último: '+when(new Date(Number(frames[currentFrame].time)*1000))+' UTC.';
- }catch(error){if(status)status.textContent='Radar no disponible: '+error.message+'. La capa no se presenta como actual.';}
+  if(status)status.textContent='Radar compuesto · '+frames.filter(f=>f.frame_kind==='observed').length+' cuadros recientes + '+frames.filter(f=>f.frame_kind==='nowcast').length+' cuadros de extrapolación (nowcast).';
+ }catch(error){frames=[];if(radarLayer&&map)map.removeLayer(radarLayer);radarLayer=null;const slider=$('lnm-storm-frame');if(slider){slider.max='0';slider.value='0';}if(status)status.textContent='Radar no disponible: '+error.message+'. La capa anterior se retiró para no mostrarla como actual.';}
 }
 function updateRadarFrame(){
  const frame=frames[currentFrame];if(!frame||!map)return;
  const url=radarHost+frame.path+'/256/{z}/{x}/{y}/2/1_1.png';
  if(radarLayer)map.removeLayer(radarLayer);
- radarLayer=L.tileLayer(url,{opacity:.72,attribution:'Radar © RainViewer',crossOrigin:true,tileSize:256,maxZoom:12});
+ radarLayer=L.tileLayer(url,{opacity:.72,attribution:'Radar © RainViewer',crossOrigin:true,tileSize:256,maxNativeZoom:7,maxZoom:17});
  if($('lnm-storm-show-radar')?.checked)radarLayer.addTo(map);
- const stamp=$('lnm-storm-frame-time');if(stamp)stamp.textContent=when(new Date(Number(frame.time)*1000))+' UTC';
+ const stamp=$('lnm-storm-frame-time');if(stamp)stamp.textContent=(frame.frame_kind==='nowcast'?'NOWCAST · ':'OBSERVADO · ')+when(new Date(Number(frame.time)*1000))+' UTC';
 }
 function stopPlay(){if(playTimer)clearInterval(playTimer);playTimer=null;const b=$('lnm-storm-play');if(b)b.textContent='▶ Reproducir';}
 function play(){if(playTimer){stopPlay();return;}if(frames.length<2)return;const b=$('lnm-storm-play');if(b)b.textContent='Ⅱ Pausar';playTimer=setInterval(()=>{currentFrame=(currentFrame+1)%frames.length;$('lnm-storm-frame').value=String(currentFrame);updateRadarFrame();},850);}
