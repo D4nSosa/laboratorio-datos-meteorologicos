@@ -95,6 +95,91 @@ def classify_freshness(observed_at, now):
     return "stale", round(age, 1)
 
 
+
+def _parse_numeric_cell(value: str):
+    cleaned = re.sub(r"[^0-9, .+\\-]", "", value or "").strip().replace(" ", "")
+    if not cleaned:
+        return None
+    if "," in cleaned and "." in cleaned:
+        cleaned = cleaned.replace(".", "").replace(",", ".") if cleaned.rfind(",") > cleaned.rfind(".") else cleaned.replace(",", "")
+    elif "," in cleaned:
+        cleaned = cleaned.replace(",", ".")
+    try:
+        number = float(cleaned)
+    except ValueError:
+        return None
+    return number if number == number and abs(number) != float("inf") else None
+
+
+def extract_table_observations(page: str, station: dict, observed_at, checked_at: datetime):
+    """Extract numeric values with explicit units from the provider's recent table."""
+    for table_match in re.finditer(r"<table\\b[^>]*>([\\s\\S]*?)</table>", page, re.I):
+        rows = []
+        for row in re.finditer(r"<tr\\b[^>]*>([\\s\\S]*?)</tr>", table_match.group(1), re.I):
+            cells = [clean_text(cell) for cell in re.findall(r"<t[dh]\\b[^>]*>([\\s\\S]*?)</t[dh]>", row.group(1), re.I)]
+            if cells:
+                rows.append(cells)
+        header_index = next((i for i, row in enumerate(rows)
+            if row and re.search(r"hora", row[0], re.I)
+            and any(re.search(r"temperatura", cell, re.I) for cell in row)
+            and any(re.search(r"humedad", cell, re.I) for cell in row)), None)
+        if header_index is None:
+            continue
+        headers = [value.lower() for value in rows[header_index]]
+        index = {
+            "temperature": next((i for i, v in enumerate(headers) if re.search(r"temperatura", v)), -1),
+            "humidity": next((i for i, v in enumerate(headers) if re.search(r"humedad", v)), -1),
+            "wind": next((i for i, v in enumerate(headers) if re.search(r"viento", v)), -1),
+            "rain": next((i for i, v in enumerate(headers) if re.search(r"lluvia|precipitaci[oó]n", v)), -1),
+            "pressure": next((i for i, v in enumerate(headers) if re.search(r"presi[oó]n", v)), -1),
+            "dew_point": next((i for i, v in enumerate(headers) if re.search(r"roc[ií]o", v)), -1),
+            "apparent": next((i for i, v in enumerate(headers) if re.search(r"sensaci[oó]n", v)), -1),
+        }
+        mapping = {
+            "temperature": ("air_temperature", "Cel"),
+            "humidity": ("relative_humidity", "%"),
+            "wind": ("wind_speed", "km/h"),
+            "rain": ("precipitation_amount", "mm"),
+            "pressure": ("air_pressure", "hPa"),
+            "dew_point": ("dew_point_temperature", "Cel"),
+            "apparent": ("apparent_temperature", "Cel"),
+        }
+        records = []
+        for row in rows[header_index + 1:]:
+            if not row or not re.fullmatch(r"\\d{1,2}:\\d{2}", row[0].strip()):
+                continue
+            timestamp = parse_local_datetime(observed_at.strftime("%d-%m-%Y") + " " + row[0].zfill(5))
+            if timestamp is None:
+                continue
+            timestamp_utc = timestamp.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+            for field, (variable, unit) in mapping.items():
+                column = index[field]
+                if column < 0 or column >= len(row):
+                    continue
+                value = _parse_numeric_cell(row[column])
+                if value is None:
+                    continue
+                records.append({
+                    "record_id": f"agroclima:{station['station_id']}:{variable}:{timestamp_utc}",
+                    "source_id": "agroclima",
+                    "product_id": "public-station-subdaily",
+                    "variable": variable,
+                    "value": value,
+                    "unit": unit,
+                    "observation_kind": "station_observation",
+                    "time_start": timestamp_utc,
+                    "time_end": timestamp_utc,
+                    "retrieved_at": checked_at.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
+                    "spatial_support": "station",
+                    "location": {"station_id": str(station["station_id"])},
+                    "quality": {"flag": "unchecked", "notes": "Valores parseados de tabla pública; sin control independiente de sensor ni rango meteorológico."},
+                    "provenance": {"source_url": station.get("page_url") or f"https://agroclima.com/public/estacion.php?id={station['station_id']}", "retrieval_method": "AgroClima public station HTML table"},
+                })
+        if records:
+            return records
+    return []
+
+
 def parse_station_page(page: str, station: dict, checked_at: datetime):
     plain = clean_text(page)
     heading = clean_text((re.search(r"<h1\b[^>]*>([\s\S]*?)</h1>", page, re.I) or [None, ""])[1])
@@ -106,6 +191,7 @@ def parse_station_page(page: str, station: dict, checked_at: datetime):
     observed_at = parse_local_datetime(last_match.group(1)) if last_match else None
     freshness, age_minutes = classify_freshness(observed_at, checked_at)
     sample_count, interval = extract_table_sample(page)
+    canonical_records = extract_table_observations(page, station, observed_at, checked_at) if observed_at else []
     province = None
     if location and " - " in location:
         province = location.rsplit(" - ", 1)[-1].strip() or None
@@ -125,6 +211,7 @@ def parse_station_page(page: str, station: dict, checked_at: datetime):
         "freshness_status": freshness,
         "sample_observation_count": sample_count,
         "estimated_sample_interval_minutes": interval,
+        "canonical_observations": canonical_records,
         "normalization_status": "timestamp_and_table_detected" if observed_at and sample_count else "page_only_or_partial",
         "operator_attribution": "unverified",
         "checked_at_utc": checked_at.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
@@ -247,6 +334,19 @@ def run(inventory_path=DEFAULT_INVENTORY, status_path=DEFAULT_STATUS, workers=3,
         "summary": {"attempted": len(results), "page_reachable": reachable, "freshness": counts},
         "stations": results
     }
+    observation_records = [
+        record for station_result in results
+        for record in station_result.get("canonical_observations", [])
+    ]
+    observation_snapshot = {
+        "schema_version": "1.0.0",
+        "generated_at_utc": checked_at.isoformat().replace("+00:00", "Z"),
+        "source_id": "agroclima",
+        "record_count": len(observation_records),
+        "records": observation_records,
+        "quality_notice": "Los registros quedan unchecked: el parseo estructural no equivale a control de calidad instrumental.",
+    }
+    write_json(ROOT / "research/observations/latest-agroclima.json", observation_snapshot)
     write_json(inventory_path, inventory)
     write_json(status_path, snapshot)
     return snapshot
