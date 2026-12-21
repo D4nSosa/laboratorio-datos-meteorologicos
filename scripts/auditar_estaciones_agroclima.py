@@ -332,7 +332,10 @@ def run(inventory_path=DEFAULT_INVENTORY, status_path=DEFAULT_STATUS, workers=3,
         "method": "HTTP page check, timestamp extraction and recent table sample inspection; no independent sensor telemetry validation",
         "freshness_thresholds_minutes": {"fresh_max": 120, "delayed_max": 720},
         "summary": {"attempted": len(results), "page_reachable": reachable, "freshness": counts},
-        "stations": results
+        "stations": [
+            {key: value for key, value in item.items() if key != "canonical_observations"}
+            for item in results
+        ]
     }
     observation_records = [
         record for station_result in results
