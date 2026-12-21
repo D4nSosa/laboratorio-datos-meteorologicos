@@ -135,6 +135,7 @@ def build_archived_historical_catalog(root: Path) -> dict:
         "record_count": len(unique),
         "records": list(unique.values()),
         "source_adapters": [
+            {"source_id": "agroclima", "status": "loaded_if_snapshot_exists", "record_semantics": "published station table values; quality remains unchecked"},
             {"source_id": "corrientes_production", "status": "loaded", "record_semantics": "regional reported daily rainfall; not a point station"},
             {"source_id": "era5", "status": "loaded", "record_semantics": "annual reanalysis at ERA5 grid cell; not a station observation"},
             {"source_id": "inta_siga", "status": "not_adapted", "reason": "The archived consolidated file has no verified unit dictionary in the repository; it is not silently normalized."},
