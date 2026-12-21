@@ -26,6 +26,41 @@ class SMNIngestionTests(unittest.TestCase):
         self.assertEqual(result["records"][0]["quality"]["flag"], "unchecked")
         self.assertEqual(result["records"][0]["unit"], "Cel")
 
+    def test_snapshot_does_not_change_when_only_retrieval_time_changes(self):
+        previous = {
+            "generated_at_utc": "2026-12-21T15:00:00Z",
+            "records": [{
+                "record_id": "smn:a:air_temperature:2026-12-21T14:00:00Z",
+                "value": 25.0, "unit": "Cel", "retrieved_at": "2026-12-21T15:00:00Z",
+                "location": {"station_id": "SMN:a"}
+            }]
+        }
+        incoming = {
+            "generated_at_utc": "2026-12-21T15:15:00Z",
+            "records": [{
+                "record_id": "smn:a:air_temperature:2026-12-21T14:00:00Z",
+                "value": 25.0, "unit": "Cel", "retrieved_at": "2026-12-21T15:15:00Z",
+                "location": {"station_id": "SMN:a"}
+            }]
+        }
+        merged, changed = module.merge_snapshot(previous, incoming)
+        self.assertFalse(changed)
+        self.assertEqual(merged["generated_at_utc"], previous["generated_at_utc"])
+
+    def test_snapshot_keeps_latest_station_variable_record(self):
+        previous = {"records": [{
+            "record_id": "old", "value": 20.0, "unit": "Cel", "variable": "air_temperature",
+            "time_start": "2026-12-21T14:00:00Z", "location": {"station_id": "SMN:a"}
+        }]}
+        incoming = {"records": [{
+            "record_id": "new", "value": 21.0, "unit": "Cel", "variable": "air_temperature",
+            "time_start": "2026-12-21T15:00:00Z", "location": {"station_id": "SMN:a"}
+        }]}
+        merged, changed = module.merge_snapshot(previous, incoming)
+        self.assertTrue(changed)
+        self.assertEqual(len(merged["records"]), 1)
+        self.assertEqual(merged["records"][0]["record_id"], "new")
+
     def test_unknown_updated_timestamp_is_skipped_not_fabricated(self):
         result = module.normalize([{
             "_id": "x", "lat": -28, "lon": -56, "updated": 0,
