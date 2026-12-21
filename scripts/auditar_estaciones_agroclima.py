@@ -113,10 +113,10 @@ def _parse_numeric_cell(value: str):
 
 def extract_table_observations(page: str, station: dict, observed_at, checked_at: datetime):
     """Extract numeric values with explicit units from the provider's recent table."""
-    for table_match in re.finditer(r"<table\b[^>]*>([\s\\S]*?)</table>", page, re.I):
+    for table_match in re.finditer(r"<table\b[^>]*>([\s\S]*?)</table>", page, re.I):
         rows = []
-        for row in re.finditer(r"<tr\b[^>]*>([\s\\S]*?)</tr>", table_match.group(1), re.I):
-            cells = [clean_text(cell) for cell in re.findall(r"<t[dh]\b[^>]*>([\s\\S]*?)</t[dh]>", row.group(1), re.I)]
+        for row in re.finditer(r"<tr\b[^>]*>([\s\S]*?)</tr>", table_match.group(1), re.I):
+            cells = [clean_text(cell) for cell in re.findall(r"<t[dh]\b[^>]*>([\s\S]*?)</t[dh]>", row.group(1), re.I)]
             if cells:
                 rows.append(cells)
         header_index = next((i for i, row in enumerate(rows)
