@@ -10,6 +10,7 @@ on:
       - "docs/datos/catalogo-fuentes.json"
       - "docs/explorador-interactivo.html"
       - "docs/assets/js/lnm-center.js"
+      - "docs/assets/js/analog-forecast.js"
       - "docs/assets/js/live-observatory.js"
       - "docs/assets/css/live-observatory.css"
       - "docs/observatorio-tiempo-casi-real.md"
@@ -54,6 +55,7 @@ on:
       - "docs/datos/catalogo-fuentes.json"
       - "docs/explorador-interactivo.html"
       - "docs/assets/js/lnm-center.js"
+      - "docs/assets/js/analog-forecast.js"
       - "docs/assets/js/live-observatory.js"
       - "docs/assets/css/live-observatory.css"
       - "docs/observatorio-tiempo-casi-real.md"
@@ -115,6 +117,7 @@ jobs:
         run: |
           node --check docs/assets/js/laboratorio-nacional.js
           node --check docs/assets/js/lnm-center.js
+          node --check docs/assets/js/analog-forecast.js
           node --check docs/assets/js/live-observatory.js
           node --check docs/assets/js/smn-alerts.js
           node --check docs/assets/js/storm-operations.js
@@ -156,6 +159,11 @@ jobs:
           assert 'assets/js/lnm-center.js' in page
           assert 'assets/css/lnm-center.css' in page
           assert 'id="lnm-live-observatory"' in page
+          assert 'id="historical-analog-forecast"' in page
+          assert 'assets/js/analog-forecast.js' in page
+          assert Path("docs/assets/js/analog-forecast.js").is_file()
+          assert 'id="lnm-network-state"' in page
+          assert 'id="lnm-alert-state"' in page
           assert 'assets/js/live-observatory.js' in page
           assert 'assets/css/live-observatory.css' in page
           assert Path("docs/assets/js/live-observatory.js").is_file()
