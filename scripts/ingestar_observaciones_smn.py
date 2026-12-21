@@ -125,6 +125,48 @@ def normalize(payload, retrieved_at=None):
     }
 
 
+def merge_snapshot(previous, incoming):
+    """Keep the latest value per station/variable and avoid commits for retrieval-only changes."""
+    old_records = previous.get("records", []) if isinstance(previous, dict) else []
+    new_records = incoming.get("records", []) if isinstance(incoming, dict) else []
+    by_id = {
+        row["record_id"]: row
+        for row in old_records
+        if isinstance(row, dict) and row.get("record_id")
+    }
+    for row in new_records:
+        if isinstance(row, dict) and row.get("record_id"):
+            by_id[row["record_id"]] = row
+    latest = {}
+    for row in by_id.values():
+        key = (row.get("location", {}).get("station_id"), row.get("variable"))
+        current = latest.get(key)
+        if current is None or str(row.get("time_start", "")) >= str(current.get("time_start", "")):
+            latest[key] = row
+    records = sorted(latest.values(), key=lambda row: (
+        str(row.get("location", {}).get("station_id", "")),
+        str(row.get("variable", "")),
+    ))
+    merged = dict(incoming)
+    merged["records"] = records
+    merged["record_count"] = len(records)
+    merged["station_count"] = len({
+        row.get("location", {}).get("station_id")
+        for row in records
+        if row.get("location", {}).get("station_id")
+    })
+
+    def signature(rows):
+        return [
+            (row.get("record_id"), row.get("value"), row.get("unit"), row.get("location"))
+            for row in rows
+        ]
+
+    if signature(old_records) == signature(records):
+        return previous, False
+    return merged, True
+
+
 def fetch_payload(timeout=25):
     request = Request(URL, headers={"User-Agent": "LaboratorioDatosMeteorologicos/1.0", "Accept": "application/json"})
     with urlopen(request, timeout=timeout) as response:
@@ -137,9 +179,14 @@ def main():
     sys.path.insert(0, str(ROOT / "src"))
     try:
         payload = normalize(fetch_payload())
+        previous = json.loads(OUTPUT.read_text(encoding="utf-8")) if OUTPUT.exists() else {}
+        payload, changed = merge_snapshot(previous, payload)
     except Exception as exc:
         print(f"ERROR: no se pudo actualizar SMN: {exc}", file=sys.stderr)
         return 2
+    if not changed:
+        print(json.dumps({"status": "unchanged", "station_count": payload.get("station_count", 0), "record_count": payload.get("record_count", 0)}, ensure_ascii=False))
+        return 0
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
     print(json.dumps({key: payload[key] for key in ("status", "station_count", "record_count", "skipped")}, ensure_ascii=False))
