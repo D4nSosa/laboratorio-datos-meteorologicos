@@ -119,6 +119,11 @@ def build_archived_historical_catalog(root: Path) -> dict:
     canonical_path = root / "research/observations/catalog.json"
     existing = json.loads(canonical_path.read_text(encoding="utf-8")) if canonical_path.exists() else {"records": []}
     records = list(existing.get("records", [])) if isinstance(existing, dict) else []
+    recent_path = root / "docs/datos/agroclima/observaciones-recientes.json"
+    if recent_path.exists():
+        recent = json.loads(recent_path.read_text(encoding="utf-8"))
+        if isinstance(recent, dict) and isinstance(recent.get("records"), list):
+            records.extend(recent["records"])
     records.extend(load_corrientes_daily(root / "datos/fuentes-externas/corrientes/rainfall-daily.csv"))
     records.extend(load_era5_annual(root / "docs/datos/precipitacion_anual_era5.csv", root / "docs/datos/metadatos_era5.json"))
     unique: dict[str, dict] = {}
