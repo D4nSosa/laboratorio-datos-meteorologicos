@@ -213,7 +213,7 @@ async function loadLiveStations(){
     if(Number.isFinite(numeric)&&((numeric>=1e9&&numeric<=4.1024448e9)||(numeric>=1e12&&numeric<=4.1024448e12))) observed=new Date(numeric>1e12?numeric:numeric*1000);
    }
    if(!observed||!Number.isFinite(observed.getTime()))observed=null;
-   const id=item._id??item.lid??item.fid;
+   const id=item._id;
    if(id===undefined||id===null||!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -90||lat>90||lon < -180||lon>180)return null;
    const station={
     station_id:String(id),name:item.name||('Estación SMN '+id),province:item.province||null,
