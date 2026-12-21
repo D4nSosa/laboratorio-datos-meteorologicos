@@ -2,7 +2,7 @@ name: Auditar redes nacionales de estaciones meteorológicas
 
 on:
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "17 4 * * *"
   workflow_dispatch:
 
 permissions:
