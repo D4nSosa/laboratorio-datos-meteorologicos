@@ -82,9 +82,9 @@
       ],
       "variables": [
         "temperature",
-        "precipitation",
         "humidity",
         "pressure",
+        "visibility",
         "wind"
       ],
       "temporal_resolution": "Current station reports; provider timestamp and station schedule dependent",
