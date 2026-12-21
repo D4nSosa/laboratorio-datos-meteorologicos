@@ -2,9 +2,9 @@
 
 El módulo `src/lnm/verification.py` compara pronósticos archivados con observaciones canónicas independientes. No descarga ni fabrica observaciones. La evaluación solo acepta referencias `station_observation` con identidad de estación, hora válida, variable y unidad idénticas; excluye calidad `suspect` y `rejected`. Reanálisis, satélite, radar y pronósticos no son verdad de referencia.
 
-## Formato de entrada
+## Archivo de pronósticos\n\n` scripts/descargar_pronosticos_historicos.py` descarga del producto Previous Runs de Open-Meteo las anticipaciones fijas de 1 a 7 días para una estación de referencia y un modelo. Los pronósticos son valores de grilla consultados en las coordenadas de la estación, no mediciones de esa estación.\n\n```bash\npython scripts/descargar_pronosticos_historicos.py --station-id ID_ESTACION --latitude -28.05 --longitude -56.02 --model ecmwf_ifs025 --output data/forecast_runs.json\n```\n\nDebe proporcionarse un ID estable de una estación real; el repositorio no inventa ese identificador. El offset fijo no es el timestamp exacto de inicialización de una corrida.\n\n## Formato de entrada
 
-Ambos archivos pueden ser listas JSON o documentos con una clave `records`. Los pronósticos requieren `observation_kind: forecast`, `model`, `variable`, `value`, `unit`, `valid_time`, `issued_at` o `lead_hours`, y `location.station_id`. Las observaciones siguen el contrato canónico y deben incluir `observation_kind: station_observation`, `time_start`, `quality.flag` y `location.station_id`.
+Ambos archivos pueden ser listas JSON o documentos con una clave `records`. Los pronósticos requieren `observation_kind: forecast`, `model`, `variable`, `value`, `unit`, `valid_time`, `issued_at` o `lead_hours`, y ``location.station_id` o `location.verification_station_id`. Las observaciones siguen el contrato canónico y deben incluir `observation_kind: station_observation`, `time_start`, `quality.flag` y `location.station_id`.
 
 La pareja se forma por estación, variable, instante válido normalizado a UTC y unidad exacta. Si no existe exactamente una observación elegible, el pronóstico se excluye del score. No se interpolan estaciones ni grillas.
 

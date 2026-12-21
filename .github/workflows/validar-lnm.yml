@@ -106,7 +106,7 @@ jobs:
           node --check docs/assets/js/historical-datasets.js
           node --check backend/api/agroclima/station.js
           node --test tests/test_agroclima_parser.test.js
-          python -m py_compile scripts/actualizar_alertas_smn.py scripts/auditar_estaciones_agroclima.py scripts/actualizar_catalogo_siga.py scripts/verificar_pronosticos.py
+          python -m py_compile scripts/actualizar_alertas_smn.py scripts/auditar_estaciones_agroclima.py scripts/actualizar_catalogo_siga.py scripts/verificar_pronosticos.py scripts/descargar_pronosticos_historicos.py
       - name: Validate JSON, dashboard and schemas
         run: |
           python - <<'PY'

@@ -37,7 +37,7 @@ def _station_id(record: dict[str, Any]) -> str | None:
     location = record.get("location")
     if not isinstance(location, dict):
         return None
-    value = location.get("station_id")
+    value = location.get("station_id") or location.get("verification_station_id")
     return str(value).strip() if value is not None and str(value).strip() else None
 
 
