@@ -5,6 +5,12 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from typing import Any
 
+from .observations import validate_observation
+
+ACCEPTED_REFERENCE_QUALITY = {
+    "provider_quality_controlled", "structural_check_passed", "scientifically_reviewed"
+}
+
 
 def _items(payload: Any, key: str) -> list[dict]:
     if not isinstance(payload, dict):
@@ -20,14 +26,96 @@ def _province(value: Any) -> str | None:
     return cleaned or None
 
 
+def _time(value: Any) -> datetime | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        return None
+    return parsed.astimezone(timezone.utc)
+
+
+def _summarize_variable_coverage(catalog: Any) -> dict | str:
+    """Summarize only structurally valid, non-missing records; never infer from inventories."""
+    records = _items(catalog, "records")
+    if not records:
+        return "not_assessed"
+
+    grouped: dict[str, list[dict]] = defaultdict(list)
+    rejected = 0
+    for record in records:
+        if validate_observation(record):
+            rejected += 1
+            continue
+        if record.get("value") is None:
+            continue
+        grouped[str(record["variable"])].append(record)
+
+    if not grouped:
+        return {
+            "status": "not_assessed",
+            "reason": "No hay registros canónicos válidos con valores presentes.",
+            "catalog_record_count": len(records),
+            "excluded_invalid_records": rejected,
+            "variables": [],
+        }
+
+    variables = []
+    for variable, rows in sorted(grouped.items()):
+        times = [_time(row.get("time_start")) for row in rows]
+        times = [value for value in times if value is not None]
+        kinds = Counter(str(row.get("observation_kind", "unknown")) for row in rows)
+        quality = Counter(
+            str((row.get("quality") or {}).get("flag", "unknown"))
+            for row in rows if isinstance(row.get("quality"), dict)
+        )
+        station_rows = [
+            row for row in rows
+            if row.get("observation_kind") == "station_observation"
+            and (row.get("quality") or {}).get("flag") in ACCEPTED_REFERENCE_QUALITY
+            and isinstance(row.get("location"), dict)
+            and row["location"].get("station_id") is not None
+        ]
+        stations = {str(row["location"]["station_id"]) for row in station_rows}
+        variables.append({
+            "variable": variable,
+            "record_count": len(rows),
+            "observation_kinds": dict(sorted(kinds.items())),
+            "quality_flags": dict(sorted(quality.items())),
+            "station_reference_eligible_record_count": len(station_rows),
+            "station_reference_eligible_station_count": len(stations),
+            "first_observation_utc": min(times).isoformat().replace("+00:00", "Z") if times else None,
+            "last_observation_utc": max(times).isoformat().replace("+00:00", "Z") if times else None,
+            "source_ids": sorted({str(row["source_id"]) for row in rows}),
+        })
+
+    return {
+        "status": "assessed",
+        "catalog_record_count": len(records),
+        "valid_non_missing_record_count": sum(len(rows) for rows in grouped.values()),
+        "excluded_invalid_records": rejected,
+        "variables": variables,
+        "interpretation": [
+            "La cobertura se calcula únicamente desde registros canónicos presentes y estructuralmente válidos.",
+            "Los registros de satélite, radar, reanálisis y pronóstico se mantienen separados de las observaciones de estación.",
+            "La elegibilidad para verificación exige observaciones de estación con una bandera de calidad aceptada.",
+            "Estos conteos no demuestran cobertura espacial homogénea ni continuidad temporal.",
+        ],
+    }
+
+
 def build_coverage_snapshot(
     networks: Any,
     agroclima_inventory: Any,
     agroclima_audit: Any,
     siga_catalog: Any,
     generated_at: datetime | None = None,
+    observation_catalog: Any = None,
 ) -> dict:
-    """Summarize inventory and freshness without inferring variable coverage."""
+    """Summarize inventories and observed variable coverage without conflating them."""
     network_records = _items(networks, "network_records")
     agro_stations = _items(agroclima_inventory, "stations")
     agro_audits = _items(agroclima_audit, "stations")
@@ -93,7 +181,7 @@ def build_coverage_snapshot(
     ]
     stamp = (generated_at or datetime.now(timezone.utc)).astimezone(timezone.utc)
     return {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
         "generated_at_utc": stamp.isoformat().replace("+00:00", "Z"),
         "geographic_scope": "Argentina",
         "interpretation": [
@@ -102,11 +190,11 @@ def build_coverage_snapshot(
             "Una provincia ausente puede indicar metadatos incompletos y no ausencia de estaciones.",
             "Los estados de frescura corresponden solo a la auditoría identificada y su instante de consulta.",
         ],
-        "variable_coverage": "not_assessed",
+        "variable_coverage": _summarize_variable_coverage(observation_catalog),
         "networks": network_summaries,
         "province_inventory_counts": provinces,
         "limitations": [
-            "No hay una matriz nacional validada de disponibilidad por variable, estación y período.",
+            "La cobertura efectiva depende de la distribución espacial y temporal de los registros disponibles.",
             "SMN y otras redes sin inventario operativo verificable no se cuentan como estaciones en línea.",
             "El catálogo INTA-SIGA vacío o pendiente no se interpreta como ausencia de red.",
         ],

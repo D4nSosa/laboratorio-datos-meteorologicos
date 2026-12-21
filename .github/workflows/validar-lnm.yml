@@ -29,6 +29,7 @@ on:
       - "scripts/auditar_estaciones_agroclima.py"
       - "scripts/actualizar_catalogo_siga.py"
       - "scripts/verificar_pronosticos.py"
+      - "scripts/descargar_pronosticos_historicos.py"
       - "docs/verificacion-pronosticos.md"
       - ".github/workflows/auditar-red-estaciones.yml"
       - "research/alerts/**"
@@ -49,6 +50,8 @@ on:
       - "docs/explorador-interactivo.html"
       - "docs/assets/js/lnm-center.js"
       - "docs/assets/js/live-observatory.js"
+      - "docs/assets/css/live-observatory.css"
+      - "docs/observatorio-tiempo-casi-real.md"
       - "docs/assets/js/smn-alerts.js"
       - "docs/assets/js/storm-operations.js"
       - "docs/assets/js/historical-datasets.js"
@@ -62,12 +65,17 @@ on:
       - "docs/datos/agroclima/**"
       - "docs/datos/siga/**"
       - "docs/red-nacional-estaciones.md"
+      - "scripts/auditar_estaciones_agroclima.py"
+      - "scripts/actualizar_catalogo_siga.py"
+      - "scripts/verificar_pronosticos.py"
+      - "scripts/descargar_pronosticos_historicos.py"
+      - "docs/verificacion-pronosticos.md"
+      - ".github/workflows/auditar-red-estaciones.yml"
       - "research/alerts/**"
       - "scripts/actualizar_alertas_smn.py"
       - "schemas/smn-alert-snapshot.schema.json"
       - ".github/workflows/actualizar-alertas-smn.yml"
       - "docs/assets/css/lnm-center.css"
-      - "docs/assets/css/live-observatory.css"
       - "docs/arquitectura-lnm.md"
       - "tests/**"
       - ".github/workflows/validar-lnm.yml"
@@ -96,6 +104,8 @@ jobs:
           PYTHONPATH=src python -m lnm events
           PYTHONPATH=src python -m lnm phenomena
           PYTHONPATH=src python -m lnm observations
+          PYTHONPATH=src python -m lnm coverage > /tmp/coverage-report.json
+          python -m json.tool /tmp/coverage-report.json > /dev/null
       - name: Validate browser scripts
         run: |
           node --check docs/assets/js/laboratorio-nacional.js

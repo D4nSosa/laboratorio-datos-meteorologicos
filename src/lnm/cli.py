@@ -1,4 +1,4 @@
-"""Command-line checks and conservative reports for laboratory metadata."""
+"""Command-line checks and reports for laboratory metadata."""
 from __future__ import annotations
 
 import argparse
@@ -47,6 +47,7 @@ def main(argv: list[str] | None = None) -> int:
                 load_json(ROOT / "docs/datos/agroclima/estaciones.json"),
                 load_json(ROOT / "docs/datos/agroclima/estado-operativo.json"),
                 load_json(ROOT / "docs/datos/siga/estaciones.json"),
+                observation_catalog=load_json(DEFAULT_OBSERVATIONS),
             )
             print(json.dumps(report, ensure_ascii=False, indent=2))
             return 0
