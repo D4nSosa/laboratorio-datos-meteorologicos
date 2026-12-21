@@ -25,6 +25,9 @@ on:
       - "docs/datos/catalogo-historico.json"
       - "docs/datos/redes-estaciones.json"
       - "docs/datos/agroclima/**"
+      - "docs/datos/smn/**"
+      - "scripts/ingestar_observaciones_smn.py"
+      - ".github/workflows/ingesta-observaciones-smn.yml"
       - "docs/datos/siga/**"
       - "docs/red-nacional-estaciones.md"
       - "scripts/auditar_estaciones_agroclima.py"
@@ -37,6 +40,7 @@ on:
       - ".github/workflows/archivar-pronosticos-multimodelo.yml"
       - "scripts/archivar_pronosticos_referencia.py"
       - "scripts/evaluar_pronosticos_archivados.py"
+      - "scripts/ingestar_observaciones_smn.py"
       - "research/forecast/**"
       - "research/alerts/**"
       - "scripts/actualizar_alertas_smn.py"
@@ -70,6 +74,9 @@ on:
       - "docs/datos/catalogo-historico.json"
       - "docs/datos/redes-estaciones.json"
       - "docs/datos/agroclima/**"
+      - "docs/datos/smn/**"
+      - "scripts/ingestar_observaciones_smn.py"
+      - ".github/workflows/ingesta-observaciones-smn.yml"
       - "docs/datos/siga/**"
       - "docs/red-nacional-estaciones.md"
       - "scripts/auditar_estaciones_agroclima.py"
@@ -124,7 +131,7 @@ jobs:
           node --check docs/assets/js/historical-datasets.js
           node --check backend/api/agroclima/station.js
           node --test tests/test_agroclima_parser.test.js
-          python -m py_compile scripts/actualizar_alertas_smn.py scripts/auditar_estaciones_agroclima.py scripts/actualizar_catalogo_siga.py scripts/verificar_pronosticos.py scripts/descargar_pronosticos_historicos.py scripts/archivar_pronosticos_referencia.py scripts/evaluar_pronosticos_archivados.py
+          python -m py_compile scripts/actualizar_alertas_smn.py scripts/auditar_estaciones_agroclima.py scripts/actualizar_catalogo_siga.py scripts/verificar_pronosticos.py scripts/descargar_pronosticos_historicos.py scripts/archivar_pronosticos_referencia.py scripts/evaluar_pronosticos_archivados.py scripts/ingestar_observaciones_smn.py
       - name: Validate JSON, dashboard and schemas
         run: |
           python - <<'PY'
@@ -137,6 +144,7 @@ jobs:
               Path("docs/datos/redes-estaciones.json"),
               Path("docs/datos/agroclima/estado-operativo.json"),
               Path("docs/datos/agroclima/observaciones-recientes.json"),
+              Path("docs/datos/smn/observaciones-recientes.json"),
               Path("docs/datos/siga/estaciones.json"),
               Path("docs/datos/alertas/actuales.json"),
               Path("docs/datos/alertas/historico/2026-12.json"),
