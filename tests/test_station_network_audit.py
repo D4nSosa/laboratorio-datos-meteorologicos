@@ -30,6 +30,12 @@ class AgroClimaAuditTests(unittest.TestCase):
         self.assertEqual(result["freshness_status"], "fresh")
         self.assertEqual(result["sample_observation_count"], 3)
         self.assertEqual(result["estimated_sample_interval_minutes"], 5)
+        self.assertEqual(len(result["canonical_observations"]), 6)
+        temperature = result["canonical_observations"][0]
+        self.assertEqual(temperature["observation_kind"], "station_observation")
+        self.assertEqual(temperature["quality"]["flag"], "unchecked")
+        self.assertEqual(temperature["time_start"], "2026-12-18T20:29:00Z")
+        self.assertEqual(temperature["location"]["station_id"], "1490")
 
     def test_page_without_timestamp_is_not_classified_as_live(self):
         page = "<h1>Estación sin datos</h1><p>Ubicación: San Pedro - Buenos Aires</p>"
