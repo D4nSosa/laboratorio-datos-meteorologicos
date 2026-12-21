@@ -45,7 +45,10 @@ async function forecast(){
  const forecastParams={latitude:lat,longitude:lon,forecast_days:16,timezone:'auto',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,cloud_cover_mean,relative_humidity_2m_mean,pressure_msl_mean',hourly:'temperature_2m,relative_humidity_2m,dew_point_2m,precipitation,precipitation_probability,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cape'};
  const requestModel=model=>json(qs(api+'/forecast',{...forecastParams,models:model}));
  try{
-  const modelResults=await Promise.all(models.map(async model=>({model,data:await requestModel(model)})));
+  const settled=await Promise.allSettled(models.map(async model=>({model,data:await requestModel(model)})));
+  const modelResults=settled.filter(x=>x.status==='fulfilled').map(x=>x.value);
+  const failedModels=settled.map((x,i)=>x.status==='rejected'?models[i]:null).filter(Boolean);
+  if(!modelResults.length)throw Error('Ninguno de los tres modelos respondió.');
   const selectedResult=selectedModel==='best_match'?await requestModel('best_match'):modelResults.find(x=>x.model===selectedModel)?.data||modelResults[0].data;
   const primary=selectedResult;
   const rows=(primary.daily.time||[]).map((date,i)=>({date,tmax:primary.daily.temperature_2m_max?.[i],tmin:primary.daily.temperature_2m_min?.[i],rain:primary.daily.precipitation_sum?.[i],prob:primary.daily.precipitation_probability_max?.[i],cloud:primary.daily.cloud_cover_mean?.[i],humidity:primary.daily.relative_humidity_2m_mean?.[i],pressure:primary.daily.pressure_msl_mean?.[i],wind:primary.daily.wind_speed_10m_max?.[i],gust:primary.daily.wind_gusts_10m_max?.[i]}));
@@ -66,13 +69,13 @@ async function forecast(){
     buckets.get(key).push(row);
    });
    for(const [key,values] of buckets){
-    const mean=field=>{const nums=values.map(x=>Number(x[field])).filter(Number.isFinite);return nums.length?nums.reduce((a,b)=>a+b,0)/nums.length:null;};
+    const mean=field=>{const nums=values.map(x=>x[field]).filter(v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))).map(Number);return nums.length?nums.reduce((a,b)=>a+b,0)/nums.length:null;};
     normals.set(key,{rain:mean('rain'),tmax:mean('tmax'),tmin:mean('tmin'),years:values.length});
    }
   }
   const ensembleRows=rows.map(row=>{
    const samples=models.map(model=>({model,...(modelDaily.get(model)?.get(row.date)||{})}));
-   const stats=field=>{const vals=samples.map(x=>Number(x[field])).filter(Number.isFinite);return vals.length?{mean:vals.reduce((a,b)=>a+b,0)/vals.length,min:Math.min(...vals),max:Math.max(...vals),count:vals.length}:null;};
+   const stats=field=>{const vals=samples.map(x=>x[field]).filter(v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))).map(Number);return vals.length?{mean:vals.reduce((a,b)=>a+b,0)/vals.length,min:Math.min(...vals),max:Math.max(...vals),count:vals.length}:null;};
    const rain=stats('rain'),tmax=stats('tmax'),tmin=stats('tmin'),normal=normals.get(row.date.slice(5));
    return {
     date:row.date,
@@ -101,7 +104,7 @@ async function forecast(){
     ? 'Ensemble multimodelo disponible. No se pudo recuperar la normal histórica ERA5 1991–2020 ('+historyError.message+'); las anomalías quedan sin calcular.'
     : 'Referencia histórica ERA5 1991–2020: promedio del mismo día calendario en hasta 30 años por fecha. Se compara con la media de ECMWF, GFS e ICON. La amplitud entre modelos es dispersión, no un intervalo probabilístico calibrado ni una garantía de acierto. '+available+' días con normal histórica disponible.';
   }
-  status('forecast-status','Pronóstico integrado · '+(primary.timezone||'zona horaria del proveedor')+' · tabla principal: '+(modelNames[selectedModel]||selectedModel)+' · ensemble: ECMWF IFS + NOAA GFS + DWD ICON · 16 días. Las anomalías comparan con ERA5 1991–2020; no es un modelo entrenado ni una alerta oficial del SMN.');
+  status('forecast-status','Pronóstico integrado · '+(primary.timezone||'zona horaria del proveedor')+' · tabla principal: '+(modelNames[selectedModel]||selectedModel)+' · ensemble con '+modelResults.length+'/3 modelos ('+models.filter(m=>modelResults.some(x=>x.model===m)).map(m=>modelNames[m]).join(', ')+') · 16 días. Las anomalías comparan con ERA5 1991–2020; no es un modelo entrenado ni una alerta oficial del SMN.'+(failedModels.length?' Modelos sin respuesta: '+failedModels.map(m=>modelNames[m]).join(', ')+'.':''));
  }catch(e){status('forecast-status','Pronóstico no disponible: '+e.message);}
  finally{if(button)button.disabled=false;}
 }
