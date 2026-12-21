@@ -124,3 +124,14 @@ PYTHONPATH=src python -m lnm.cli historical \
 Para consultar un identificador de estación que ya figure en los registros, agregar `--station-id IDENTIFICADOR_EXISTENTE`. Se puede seleccionar otro catálogo mediante `--path`. La consulta excluye registros inválidos, conserva unidades y banderas de calidad, no interpola huecos y no interpreta una consulta vacía como precipitación cero. Ver [documentación de consulta histórica](docs/consulta-historica-canonica.md).
 
 Esta capacidad consulta los registros presentes en el catálogo; no descarga automáticamente nuevas fuentes ni implica que la cobertura histórica nacional esté completa.
+
+
+## Los tres motores del laboratorio
+
+El Laboratorio integra tres circuitos distintos y conserva el tipo de evidencia de cada uno:
+
+- **Histórico:** consulta canónica de registros regionales diarios de Corrientes, totales anuales ERA5 para la celda de Virasoro y, cuando se publica el snapshot, observaciones recientes de estaciones AgroClima. No asigna a Virasoro registros departamentales de otras localidades ni convierte reanálisis en mediciones. La adaptación del consolidado SIGA queda bloqueada hasta verificar el diccionario de unidades.
+- **Tiempo real:** el observatorio consulta radar RainViewer, imagen GOES-19, pronóstico puntual Open-Meteo y un snapshot de observaciones de estaciones AgroClima. Se agrega una ingesta automatizada de tablas públicas cada 15 minutos. Los valores parseados permanecen `unchecked`; la frescura de una página no certifica el sensor.
+- **Predictivo:** se archivan pronósticos Previous Runs de ECMWF IFS, NOAA GFS e ICON para un punto territorial de Virasoro y una estación SIGA-INTA identificada en el catálogo (A872971, Ituzaingó). Se ejecuta verificación determinista contra observaciones de estación que superen los controles de calidad. Si no hay pares elegibles, el informe lo declara y no calcula métricas.
+
+Los workflows de ingesta y archivo quedan programados en GitHub Actions. Su primera ejecución efectiva requiere que la PR sea incorporada a `main`; la programación definida en una rama de PR no se ejecuta como tarea recurrente. La CI de la PR valida código y contratos, pero no sustituye esas ejecuciones externas ni acredita telemetría o habilidad predictiva.
