@@ -22,7 +22,11 @@ def station_record(value, when="2026-12-20T12:00:00Z", flag="provider_quality_co
     }
 
 
-def forecast_record(value, lead=24):
+def forecast_record(value, lead=24, when="2026-12-20T12:00:00Z"):
+    from datetime import datetime, timedelta
+    valid = datetime.fromisoformat(when.replace("Z", "+00:00"))
+    issued = valid - timedelta(hours=lead)
+    issued_text = issued.isoformat().replace("+00:00", "Z")
     return {
         "record_id": f"fc-{value}",
         "source_id": "open_meteo",
@@ -32,8 +36,8 @@ def forecast_record(value, lead=24):
         "value": value,
         "unit": "mm",
         "observation_kind": "forecast",
-        "issued_at": "2026-12-19T12:00:00Z",
-        "valid_time": "2026-12-20T12:00:00Z",
+        "issued_at": issued_text,
+        "valid_time": when,
         "lead_hours": lead,
         "spatial_support": "station",
         "location": {"station_id": "station-1"},
@@ -43,8 +47,8 @@ def forecast_record(value, lead=24):
 class ForecastVerificationTests(unittest.TestCase):
     def test_continuous_and_precipitation_scores(self):
         report = verify_forecasts(
-            [forecast_record(2), forecast_record(0)],
-            [station_record(3), station_record(0, flag="structural_check_passed")],
+            [forecast_record(2), forecast_record(0, when="2026-12-20T13:00:00Z")],
+            [station_record(3), station_record(0, when="2026-12-20T13:00:00Z", flag="structural_check_passed")],
         )
         self.assertEqual(report["paired_samples"], 2)
         score = report["scores"][0]
