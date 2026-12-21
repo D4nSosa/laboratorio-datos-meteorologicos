@@ -210,7 +210,7 @@ async function loadLiveStations(){
    if(typeof rawUpdated==='string'&&!/^\\d+(?:\\.\\d+)?$/.test(rawUpdated)) observed=new Date(rawUpdated);
    else {
     const numeric=Number(rawUpdated);
-    if(Number.isFinite(numeric)&&numeric>0) observed=new Date(numeric>1e12?numeric:numeric*1000);
+    if(Number.isFinite(numeric)&&((numeric>=1e9&&numeric<=4.1024448e9)||(numeric>=1e12&&numeric<=4.1024448e12))) observed=new Date(numeric>1e12?numeric:numeric*1000);
    }
    if(!observed||!Number.isFinite(observed.getTime()))observed=null;
    const id=item._id??item.lid??item.fid;
