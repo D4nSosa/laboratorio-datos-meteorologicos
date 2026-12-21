@@ -45,8 +45,9 @@ def query_historical_series(
             continue
         if record["variable"] != variable:
             continue
-        instant = parse_timestamp(record["time_start"], "time_start").astimezone(timezone.utc)
-        if instant < start_at or instant > end_at:
+        record_start = parse_timestamp(record["time_start"], "time_start").astimezone(timezone.utc)
+        record_end = parse_timestamp(record["time_end"], "time_end").astimezone(timezone.utc)
+        if record_end < start_at or record_start > end_at:
             excluded_out_of_range += 1
             continue
         if observation_kinds and record["observation_kind"] not in observation_kinds:
