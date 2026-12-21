@@ -28,6 +28,8 @@ on:
       - "docs/red-nacional-estaciones.md"
       - "scripts/auditar_estaciones_agroclima.py"
       - "scripts/actualizar_catalogo_siga.py"
+      - "scripts/verificar_pronosticos.py"
+      - "docs/verificacion-pronosticos.md"
       - ".github/workflows/auditar-red-estaciones.yml"
       - "research/alerts/**"
       - "scripts/actualizar_alertas_smn.py"

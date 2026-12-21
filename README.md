@@ -82,7 +82,7 @@ No convertimos datos faltantes en cero, no inventamos mediciones y no presentamo
 - [Contrato canónico de observaciones](schemas/observation-record.schema.json) · [Catálogo de observaciones](research/observations/catalog.json)
 - [Entorno experimental de investigación neuronal](research/neural/README.md)
 
-## Desarrollo y validación
+### Verificación de pronósticos\n\nEl motor experimental de scoring compara pronósticos archivados con observaciones de estación que tengan control de calidad aceptable, misma estación, variable, instante válido y unidad. Informa sesgo, MAE, RMSE y, para precipitación, POD/FAR/CSI con umbral explícito. No utiliza ERA5 ni satélite como observaciones de verdad. Ver [metodología y ejecución](docs/verificacion-pronosticos.md).\n\n## Desarrollo y validación
 
 El frontend público estático vive en `docs/` y se publica mediante GitHub Pages. Vercel aloja endpoints API; no es una segunda copia del frontend.
 
