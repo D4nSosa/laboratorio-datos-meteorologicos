@@ -18,6 +18,10 @@ async function checkStationFeed(){
    timedFetch('datos/agroclima/estado-operativo.json')
   ]);
   const [obs,audit]=await Promise.all([obsResponse.json(),auditResponse.json()]);
+  if(!obs.generated_at_utc||obs.status==='pending_first_ingestion'){
+   paint('lnm-station-state','error','Ingesta pendiente','Todavía no se ejecutó la primera lectura automatizada de estaciones. No se interpreta como ausencia de observaciones.');
+   return;
+  }
   const generated=new Date(obs.generated_at_utc),age=(Date.now()-generated.getTime())/60000;
   if(!Number.isFinite(generated.getTime()))throw Error('El snapshot no informa una fecha de generación válida');
   if(age < -5)throw Error('La fecha del snapshot está en el futuro');
@@ -27,7 +31,7 @@ async function checkStationFeed(){
   const fresh=Number(freshness.fresh||0),delayed=Number(freshness.delayed||0),reachable=Number(audit.summary?.page_reachable||0);
   const latestAt=latest?.time_start?new Date(latest.time_start):null;
   const latestLabel=latestAt&&Number.isFinite(latestAt.getTime())?latestAt.toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Argentina/Cordoba'}):'sin marca temporal';
-  const current=age<=30&&fresh>0;
+  const current=age<=30&&fresh>0&&records.length>0;
   const label=records.length+' registros · '+fresh+' estaciones frescas';
   paint('lnm-station-state',current?'ok':age<=120?'error':'error',current?'Datos recientes':age<=120?'Snapshot demorado':'Snapshot vencido',
    label+' · '+reachable+' fichas accesibles · última observación '+latestLabel+' · snapshot '+Math.max(0,Math.round(age))+' min · calidad unchecked (sin QC independiente).');
