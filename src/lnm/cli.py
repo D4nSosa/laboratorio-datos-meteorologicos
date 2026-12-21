@@ -38,6 +38,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--start", help="Inicio ISO-8601 con zona horaria")
     parser.add_argument("--end", help="Fin ISO-8601 con zona horaria")
     parser.add_argument("--station-id", help="Identificador exacto de estación, sin modificar el inventario")
+    parser.add_argument("--observation-kind", action="append", help="Tipo de registro; se puede repetir")
+    parser.add_argument("--source-id", action="append", help="Fuente canónica; se puede repetir")
     args = parser.parse_args(argv)
 
     defaults = {
@@ -58,6 +60,8 @@ def main(argv: list[str] | None = None) -> int:
             report = query_historical_series(
                 catalog, variable=args.variable, start=args.start, end=args.end,
                 station_id=args.station_id,
+                observation_kinds=set(args.observation_kind) if args.observation_kind else None,
+                source_ids=set(args.source_id) if args.source_id else None,
             )
             print(json.dumps(report, ensure_ascii=False, indent=2))
             return 0
