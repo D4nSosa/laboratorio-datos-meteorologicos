@@ -138,7 +138,7 @@ function addStationMarker(station){
 function renderStationTable(){
  const rows=stations.map(s=>{const key=(s.network_id||'agroclima')+':'+s.station_id,p=readings.get(key),o=p?.latest_observation,q=freshness(p,s);return {s,p,o,q};});
  const host=$('lnm-storm-stations');if(!host)return;
- host.innerHTML='<div class="lnm-storm-table-wrap"><table class="lnm-storm-table"><thead><tr><th>Estación</th><th>Red</th><th>Provincia</th><th>Estado</th><th>Última obs.</th><th>Lluvia</th><th>Viento</th><th>Presión</th></tr></thead><tbody>'+rows.map(({s,p,o,q})=>{const at=o?.observed_at_local||s.audit?.last_observation_local||s.last_observation||null;const provider=s.network_id==='inta_siga'?'INTA-SIGA':s.network_id==='smn'?'SMN':'AgroClima';return '<tr><td>'+esc((s.name||'').replace(/^Estación:\\s*/i,''))+'</td><td>'+provider+'</td><td>'+esc(s.province||s.locality||'—')+'</td><td><span class="lnm-storm-pill '+q.state+'">'+esc(q.label)+'</span></td><td>'+esc(when(at))+'</td><td>'+fmt(o?.rain_mm)+' mm</td><td>'+fmt(o?.wind_speed_kmh)+' km/h</td><td>'+fmt(o?.pressure_hpa)+' hPa</td></tr>';}).join('')+'</tbody></table></div>';
+ host.innerHTML='<div class="lnm-storm-table-wrap"><table class="lnm-storm-table"><thead><tr><th>Estación</th><th>Red</th><th>Provincia</th><th>Estado</th><th>Última obs.</th><th>Lluvia</th><th>Viento</th><th>Presión</th></tr></thead><tbody>'+rows.map(({s,p,o,q})=>{const at=o?.observed_at_local||s.audit?.last_observation_local||s.last_observation||null;const provider=s.network_id==='inta_siga'?'INTA-SIGA':s.network_id==='smn'?'SMN':'AgroClima';return '<tr><td>'+esc((s.name||'').replace(/^Estación:\s*/i,''))+'</td><td>'+provider+'</td><td>'+esc(s.province||s.locality||'—')+'</td><td><span class="lnm-storm-pill '+q.state+'">'+esc(q.label)+'</span></td><td>'+esc(when(at))+'</td><td>'+fmt(o?.rain_mm)+' mm</td><td>'+fmt(o?.wind_speed_kmh)+' km/h</td><td>'+fmt(o?.pressure_hpa)+' hPa</td></tr>';}).join('')+'</tbody></table></div>';
  const count=state=>rows.filter(x=>x.q.state===state).length;
  $('lnm-storm-station-summary').textContent=rows.length+' estaciones catalogadas en '+new Set(rows.map(x=>x.s.network_id||'agroclima')).size+' fuentes · '+count('fresh')+' recientes · '+count('delayed')+' demoradas · '+count('stale')+' antiguas · '+count('unreachable')+' inaccesibles · '+count('unknown')+' sin verificación.';
 }
@@ -207,7 +207,7 @@ async function loadLiveStations(){
    const lat=Number(item.lat),lon=Number(item.lon),weather=item.weather||{};
    const rawUpdated=item.updated;
    let observed=null;
-   if(typeof rawUpdated==='string'&&!/^\\d+(?:\\.\\d+)?$/.test(rawUpdated)) observed=new Date(rawUpdated);
+   if(typeof rawUpdated==='string'&&!/^\d+(?:\.\d+)?$/.test(rawUpdated)) observed=new Date(rawUpdated);
    else {
     const numeric=Number(rawUpdated);
     if(Number.isFinite(numeric)&&((numeric>=1e9&&numeric<=4.1024448e9)||(numeric>=1e12&&numeric<=4.1024448e12))) observed=new Date(numeric>1e12?numeric:numeric*1000);
@@ -220,13 +220,14 @@ async function loadLiveStations(){
     latitude:lat,longitude:lon,network_id:'smn',availability_status:'unknown',
     page_url:'https://ws.smn.gob.ar/map_items/weather'
    };
+   const numericValue=value=>value===null||value===undefined||value===''?null:(Number.isFinite(Number(value))?Number(value):null);
    const latest={
     observed_at_local:observed?observed.toISOString():null,
-    temperature_c:Number.isFinite(Number(weather.temp))?Number(weather.temp):null,
-    humidity_pct:Number.isFinite(Number(weather.humidity))?Number(weather.humidity):null,
-    pressure_hpa:Number.isFinite(Number(weather.pressure))?Number(weather.pressure):null,
-    visibility_km:Number.isFinite(Number(weather.visibility))?Number(weather.visibility):null,
-    wind_speed_kmh:Number.isFinite(Number(weather.wind_speed))?Number(weather.wind_speed):null,
+    temperature_c:numericValue(weather.temp),
+    humidity_pct:numericValue(weather.humidity),
+    pressure_hpa:numericValue(weather.pressure),
+    visibility_km:numericValue(weather.visibility),
+    wind_speed_kmh:numericValue(weather.wind_speed),
     wind_direction:weather.wing_deg||null,
     rain_mm:null,
     description:weather.description||null
@@ -314,7 +315,7 @@ async function loadModelPotential(){
    return {station:selected[i],rain:sum('precipitation'),snow:sum('snowfall'),precipProb:max('precipitation_probability'),tempMax:max('temperature_2m'),tempMin:min('temperature_2m'),humidity:avg('relative_humidity_2m'),dew:max('dew_point_2m'),wind:max('wind_speed_10m'),gust:max('wind_gusts_10m'),pressure:min('pressure_msl'),cloud:avg('cloud_cover'),visibility:min('visibility'),cape:max('cape'),thunder:max('thunderstorm_probability'),uv:max('uv_index')};
   });
   const host=$('lnm-storm-models');
-  if(host)host.innerHTML='<div class="lnm-storm-table-wrap"><table class="lnm-storm-table"><thead><tr><th>Punto</th><th>Red de referencia</th><th>Lluvia prevista</th><th>Prob. precip.</th><th>Temperatura</th><th>Viento máx.</th><th>Ráfaga máx.</th><th>CAPE máx.</th></tr></thead><tbody>'+modelRows.map(r=>'<tr><td>'+esc((r.station.name||'').replace(/^Estación:\\s*/i,''))+'</td><td>'+esc(r.station.network_id==='smn'?'SMN':'AgroClima')+'</td><td>'+fmt(r.rain)+' mm</td><td>'+fmt(r.precipProb,0)+'%</td><td>'+fmt(r.tempMin)+' / '+fmt(r.tempMax)+' °C</td><td>'+fmt(r.wind,0)+' km/h</td><td>'+fmt(r.gust,0)+' km/h</td><td>'+fmt(r.cape,0)+' J/kg</td></tr>').join('')+'</tbody></table></div>';
+  if(host)host.innerHTML='<div class="lnm-storm-table-wrap"><table class="lnm-storm-table"><thead><tr><th>Punto</th><th>Red de referencia</th><th>Lluvia prevista</th><th>Prob. precip.</th><th>Temperatura</th><th>Viento máx.</th><th>Ráfaga máx.</th><th>CAPE máx.</th></tr></thead><tbody>'+modelRows.map(r=>'<tr><td>'+esc((r.station.name||'').replace(/^Estación:\s*/i,''))+'</td><td>'+esc(r.station.network_id==='smn'?'SMN':'AgroClima')+'</td><td>'+fmt(r.rain)+' mm</td><td>'+fmt(r.precipProb,0)+'%</td><td>'+fmt(r.tempMin)+' / '+fmt(r.tempMax)+' °C</td><td>'+fmt(r.wind,0)+' km/h</td><td>'+fmt(r.gust,0)+' km/h</td><td>'+fmt(r.cape,0)+' J/kg</td></tr>').join('')+'</tbody></table></div>';
   $('lnm-storm-model-status').textContent='Open-Meteo · próximas 6 h · '+modelRows.length+' puntos distribuidos entre estaciones SMN y AgroClima. Variables modeladas, no observaciones ni detecciones.';
  }catch(error){$('lnm-storm-model-status').textContent='No se pudieron consultar los indicadores modelados: '+error.message;$('lnm-storm-models').textContent='No se muestran valores anteriores como si fueran actuales.';}
 }
