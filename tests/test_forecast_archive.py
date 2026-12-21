@@ -24,6 +24,14 @@ class PreviousRunsArchiveTests(unittest.TestCase):
         self.assertEqual(temp["unit"], "°C")
         self.assertTrue(temp["valid_time"].endswith("Z"))
 
+    def test_reference_grid_point_is_not_marked_as_a_station(self):
+        payload = {"hourly": {"time": ["2026-12-20T12:00"], "precipitation_previous_day1": [2.0]}}
+        rows = MODULE.build_records(payload, "virasoro-reference", -28.536, -57.1732,
+                                    "ecmwf_ifs025", "2026-12-21T10:00:00Z",
+                                    location_kind="point", location_id="virasoro-reference")
+        self.assertEqual(rows[0]["location"]["reference_point_id"], "virasoro-reference")
+        self.assertNotIn("verification_station_id", rows[0]["location"])
+
     def test_invalid_timestamp_is_skipped_and_utc_wall_time_is_parsed_as_utc(self):
         payload = {"hourly": {"time": ["not-a-time", "2026-12-20T12:00"], "precipitation_previous_day1": [1, 2]}}
         rows = MODULE.build_records(payload, "ST-01", -28, -56, "ecmwf_ifs025", "2026-12-21T10:00:00Z")
