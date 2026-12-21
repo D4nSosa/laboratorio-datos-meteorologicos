@@ -35,7 +35,87 @@ async function historical(){
  }catch(e){status('lab-query-status','Consulta '+label+' fallida: '+e.message+'. Probá un período menor o la otra fuente.');}
 }
 function latestPowerDate(){const d=new Date();d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-3);return d.toISOString().slice(0,10);}
-async function forecast(){const lat=Number($('lab-lat').value),lon=Number($('lab-lon').value),model=$('forecast-model')?.value||'best_match';if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -56||lat > -21||lon < -74||lon > -53){status('forecast-status','Primero buscá y seleccioná una localidad argentina o ingresá coordenadas válidas. No se consulta una ubicación por defecto.');return;}status('forecast-status','Consultando pronóstico para las coordenadas seleccionadas…');try{const d=await json(qs(api+'/forecast',{latitude:lat,longitude:lon,forecast_days:16,timezone:'auto',models:model,daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,cloud_cover_mean,relative_humidity_2m_mean,pressure_msl_mean',hourly:'temperature_2m,relative_humidity_2m,dew_point_2m,precipitation,precipitation_probability,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cape'}));const rows=(d.daily.time||[]).map((date,i)=>({date:date,tmax:d.daily.temperature_2m_max?.[i],tmin:d.daily.temperature_2m_min?.[i],rain:d.daily.precipitation_sum?.[i],prob:d.daily.precipitation_probability_max?.[i],cloud:d.daily.cloud_cover_mean?.[i],humidity:d.daily.relative_humidity_2m_mean?.[i],pressure:d.daily.pressure_msl_mean?.[i],wind:d.daily.wind_speed_10m_max?.[i],gust:d.daily.wind_gusts_10m_max?.[i]}));table('forecast-table',rows,[['date','Fecha'],['tmax','Máx. °C'],['tmin','Mín. °C'],['rain','Lluvia mm'],['prob','Prob. lluvia %'],['cloud','Nubosidad media %'],['humidity','Humedad media %'],['pressure','Presión hPa'],['wind','Viento máx. km/h'],['gust','Ráfagas km/h']]);const h=(d.hourly.time||[]).slice(0,48).map((time,i)=>({time:time.replace('T',' '),temp:d.hourly.temperature_2m?.[i],humidity:d.hourly.relative_humidity_2m?.[i],dew:d.hourly.dew_point_2m?.[i],rain:d.hourly.precipitation?.[i],prob:d.hourly.precipitation_probability?.[i],cloud:d.hourly.cloud_cover?.[i],pressure:d.hourly.pressure_msl?.[i],wind:d.hourly.wind_speed_10m?.[i],direction:d.hourly.wind_direction_10m?.[i],gust:d.hourly.wind_gusts_10m?.[i],cape:d.hourly.cape?.[i]}));table('forecast-hourly-table',h,[['time','Hora local'],['temp','Temp. °C'],['humidity','Humedad %'],['dew','P. rocío °C'],['rain','Precip. mm'],['prob','Prob. lluvia %'],['cloud','Nubosidad %'],['pressure','Presión hPa'],['wind','Viento km/h'],['direction','Dirección °'],['gust','Ráfagas km/h'],['cape','CAPE J/kg']]);status('forecast-status','Pronóstico de Open-Meteo · '+(d.timezone||'zona horaria del proveedor')+' · modelo '+({best_match:'Best Match (selección automática)',ecmwf_ifs025:'ECMWF IFS 0.25°',ncep_gfs_seamless:'NOAA GFS Seamless',icon_seamless:'DWD ICON Seamless'}[model]||model)+' · hasta 16 días. Salida de modelo, no observación ni pronóstico oficial del SMN.');}catch(e){status('forecast-status','Pronóstico no disponible: '+e.message);}}
+async function forecast(){
+ const lat=Number($('lab-lat').value),lon=Number($('lab-lon').value),selectedModel=$('forecast-model')?.value||'best_match';
+ if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -56||lat > -21||lon < -74||lon > -53){status('forecast-status','Primero buscá y seleccioná una localidad argentina o ingresá coordenadas válidas. No se consulta una ubicación por defecto.');return;}
+ const button=$('forecast-run');if(button)button.disabled=true;
+ status('forecast-status','Consultando tres modelos numéricos y reconstruyendo la referencia histórica ERA5 1991–2020…');
+ const models=['ecmwf_ifs025','ncep_gfs_seamless','icon_seamless'];
+ const modelNames={ecmwf_ifs025:'ECMWF IFS',ncep_gfs_seamless:'NOAA GFS',icon_seamless:'DWD ICON',best_match:'Best Match'};
+ const forecastParams={latitude:lat,longitude:lon,forecast_days:16,timezone:'auto',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,cloud_cover_mean,relative_humidity_2m_mean,pressure_msl_mean',hourly:'temperature_2m,relative_humidity_2m,dew_point_2m,precipitation,precipitation_probability,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cape'};
+ const requestModel=model=>json(qs(api+'/forecast',{...forecastParams,models:model}));
+ try{
+  const settled=await Promise.allSettled(models.map(async model=>({model,data:await requestModel(model)})));
+  const modelResults=settled.filter(x=>x.status==='fulfilled').map(x=>x.value);
+  const failedModels=settled.map((x,i)=>x.status==='rejected'?models[i]:null).filter(Boolean);
+  if(!modelResults.length)throw Error('Ninguno de los tres modelos respondió.');
+  let primaryModel=selectedModel;
+  let primary;
+  if(selectedModel==='best_match'){
+   try{primary=await requestModel('best_match');}
+   catch(error){primary=modelResults[0].data;primaryModel=modelResults[0].model;}
+  }else{
+   const match=modelResults.find(x=>x.model===selectedModel);
+   primary=match?.data||modelResults[0].data;
+   if(!match)primaryModel=modelResults[0].model;
+  }
+  const rows=(primary.daily.time||[]).map((date,i)=>({date,tmax:primary.daily.temperature_2m_max?.[i],tmin:primary.daily.temperature_2m_min?.[i],rain:primary.daily.precipitation_sum?.[i],prob:primary.daily.precipitation_probability_max?.[i],cloud:primary.daily.cloud_cover_mean?.[i],humidity:primary.daily.relative_humidity_2m_mean?.[i],pressure:primary.daily.pressure_msl_mean?.[i],wind:primary.daily.wind_speed_10m_max?.[i],gust:primary.daily.wind_gusts_10m_max?.[i]}));
+  table('forecast-table',rows,[['date','Fecha'],['tmax','Máx. °C'],['tmin','Mín. °C'],['rain','Lluvia mm'],['prob','Prob. lluvia %'],['cloud','Nubosidad media %'],['humidity','Humedad media %'],['pressure','Presión hPa'],['wind','Viento máx. km/h'],['gust','Ráfagas km/h']]);
+  const h=(primary.hourly.time||[]).slice(0,48).map((time,i)=>({time:time.replace('T',' '),temp:primary.hourly.temperature_2m?.[i],humidity:primary.hourly.relative_humidity_2m?.[i],dew:primary.hourly.dew_point_2m?.[i],rain:primary.hourly.precipitation?.[i],prob:primary.hourly.precipitation_probability?.[i],cloud:primary.hourly.cloud_cover?.[i],pressure:primary.hourly.pressure_msl?.[i],wind:primary.hourly.wind_speed_10m?.[i],direction:primary.hourly.wind_direction_10m?.[i],gust:primary.hourly.wind_gusts_10m?.[i],cape:primary.hourly.cape?.[i]}));
+  table('forecast-hourly-table',h,[['time','Hora local'],['temp','Temp. °C'],['humidity','Humedad %'],['dew','P. rocío °C'],['rain','Precip. mm'],['prob','Prob. lluvia %'],['cloud','Nubosidad %'],['pressure','Presión hPa'],['wind','Viento km/h'],['direction','Dirección °'],['gust','Ráfagas km/h'],['cape','CAPE J/kg']]);
+  const modelDaily=new Map(modelResults.map(({model,data})=>[model,new Map((data.daily?.time||[]).map((date,i)=>[date,{rain:data.daily.precipitation_sum?.[i],tmax:data.daily.temperature_2m_max?.[i],tmin:data.daily.temperature_2m_min?.[i],wind:data.daily.wind_speed_10m_max?.[i]}]))]));
+  let history=null,historyError=null;
+  try{
+   history=await json(qs('https://archive-api.open-meteo.com/v1/archive',{latitude:lat,longitude:lon,start_date:'1991-01-01',end_date:'2020-12-31',daily:'precipitation_sum,temperature_2m_max,temperature_2m_min',timezone:'auto',models:'era5'}));
+  }catch(error){historyError=error;}
+  const normals=new Map();
+  if(history?.daily?.time){
+   const buckets=new Map();
+   history.daily.time.forEach((date,i)=>{
+    const key=date.slice(5),row={rain:history.daily.precipitation_sum?.[i],tmax:history.daily.temperature_2m_max?.[i],tmin:history.daily.temperature_2m_min?.[i]};
+    if(!buckets.has(key))buckets.set(key,[]);
+    buckets.get(key).push(row);
+   });
+   for(const [key,values] of buckets){
+    const mean=field=>{const nums=values.map(x=>x[field]).filter(v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))).map(Number);return nums.length?nums.reduce((a,b)=>a+b,0)/nums.length:null;};
+    normals.set(key,{rain:mean('rain'),tmax:mean('tmax'),tmin:mean('tmin'),years:values.length});
+   }
+  }
+  const ensembleRows=rows.map(row=>{
+   const samples=models.map(model=>({model,...(modelDaily.get(model)?.get(row.date)||{})}));
+   const stats=field=>{const vals=samples.map(x=>x[field]).filter(v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))).map(Number);return vals.length?{mean:vals.reduce((a,b)=>a+b,0)/vals.length,min:Math.min(...vals),max:Math.max(...vals),count:vals.length}:null;};
+   const rain=stats('rain'),tmax=stats('tmax'),tmin=stats('tmin'),normal=normals.get(row.date.slice(5));
+   return {
+    date:row.date,
+    rain_mean:rain?Number(rain.mean.toFixed(1)):null,
+    rain_range:rain?rain.min.toFixed(1)+'–'+rain.max.toFixed(1):'—',
+    rain_normal:normal?.rain==null?null:Number(normal.rain.toFixed(1)),
+    rain_anomaly:rain&&normal?.rain!=null?Number((rain.mean-normal.rain).toFixed(1)):null,
+    tmax_mean:tmax?Number(tmax.mean.toFixed(1)):null,
+    tmax_normal:normal?.tmax==null?null:Number(normal.tmax.toFixed(1)),
+    tmax_anomaly:tmax&&normal?.tmax!=null?Number((tmax.mean-normal.tmax).toFixed(1)):null,
+    tmin_mean:tmin?Number(tmin.mean.toFixed(1)):null,
+    model_count:rain?.count||0,
+    historical_years:normal?.years||0
+   };
+  });
+  table('forecast-ensemble-table',ensembleRows,[['date','Fecha'],['rain_mean','Lluvia media ensemble mm'],['rain_range','Rango entre modelos mm'],['rain_normal','Normal diaria 1991–2020 mm'],['rain_anomaly','Anomalía lluvia mm'],['tmax_mean','T. máx. ensemble °C'],['tmax_normal','Normal T. máx. °C'],['tmax_anomaly','Anomalía T. máx. °C'],['model_count','Modelos'],['historical_years','Años históricos']]);
+  const totals=models.map(model=>{
+   const daily=[...(modelDaily.get(model)?.values()||[])],sum=daily.map(x=>x.rain).filter(v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))).map(Number),max=daily.map(x=>x.tmax).filter(v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))).map(Number);
+   return {model:modelNames[model],rain:sum.length?sum.reduce((a,b)=>a+b,0).toFixed(1):'—',tmax:max.length?(max.reduce((a,b)=>a+b,0)/max.length).toFixed(1):'—'};
+  });
+  table('forecast-model-comparison',totals,[['model','Modelo'],['rain','Lluvia acumulada 16 días mm'],['tmax','T. máx. media °C']]);
+  const climateNote=$('forecast-climate-status');
+  if(climateNote){
+   const available=normals.size;
+   climateNote.textContent=historyError
+    ? 'Ensemble multimodelo disponible. No se pudo recuperar la normal histórica ERA5 1991–2020 ('+historyError.message+'); las anomalías quedan sin calcular.'
+    : 'Referencia histórica ERA5 1991–2020: promedio del mismo día calendario en hasta 30 años por fecha. Se compara con la media de ECMWF, GFS e ICON. La amplitud entre modelos es dispersión, no un intervalo probabilístico calibrado ni una garantía de acierto. '+available+' días con normal histórica disponible.';
+  }
+  status('forecast-status','Pronóstico integrado · '+(primary.timezone||'zona horaria del proveedor')+' · tabla principal: '+(modelNames[selectedModel]||selectedModel)+' · ensemble con '+modelResults.length+'/3 modelos ('+models.filter(m=>modelResults.some(x=>x.model===m)).map(m=>modelNames[m]).join(', ')+') · 16 días. Las anomalías comparan con ERA5 1991–2020; no es un modelo entrenado ni una alerta oficial del SMN.'+(failedModels.length?' Modelos sin respuesta: '+failedModels.map(m=>modelNames[m]).join(', ')+'.':''));
+ }catch(e){status('forecast-status','Pronóstico no disponible: '+e.message);}
+ finally{if(button)button.disabled=false;}
+}
 async function searchPlace(){const name=$('lab-place-search').value.trim();if(name.length<2){status('lab-query-status','Escribí al menos dos caracteres para buscar una localidad.');return;}status('lab-query-status','Buscando localidades en Argentina…');try{const d=await json(qs('https://geocoding-api.open-meteo.com/v1/search',{name:name,count:10,language:'es',format:'json',countryCode:'AR'}));const items=d.results||[];const select=$('lab-geocode-results');if(!items.length){select.hidden=true;status('lab-query-status','No se encontraron localidades argentinas con ese nombre.');return;}select.innerHTML=items.map((x,i)=>'<option value="'+i+'">'+esc([x.name,x.admin1,x.admin2].filter(Boolean).join(' · '))+'</option>').join('');select.hidden=false;select._items=items;select.onchange=()=>{const x=items[Number(select.value)];if(!x)return;$('lab-lat').value=Number(x.latitude).toFixed(4);$('lab-lon').value=Number(x.longitude).toFixed(4);status('lab-query-status','Ubicación seleccionada: '+[x.name,x.admin1,x.country].filter(Boolean).join(', ')+' · '+Number(x.latitude).toFixed(4)+', '+Number(x.longitude).toFixed(4)+'.');};select.value='0';select.onchange();}catch(e){status('lab-query-status','No se pudo buscar la localidad: '+e.message);}}
 
 function initForecastSearch(){
