@@ -2,7 +2,7 @@ name: Ingesta frecuente de observaciones públicas AgroClima
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "17 5 * * *"
   workflow_dispatch:
 
 permissions:
@@ -27,6 +27,8 @@ jobs:
           python-version: "3.12"
       - name: Read public station pages and normalize latest rows
         run: python scripts/auditar_estaciones_agroclima.py --workers 3 --timeout 15
+      - name: Archive current SMN station reports
+        run: python scripts/ingestar_observaciones_smn.py
       - name: Validate canonical observations
         run: |
           PYTHONPATH=src python - <<'PY'
@@ -40,16 +42,29 @@ jobs:
               raise SystemExit("\\n".join(errors[:50]))
           print(f"OK: {len(payload.get('records', []))} canonical observations")
           PY
+      - name: Validate SMN canonical observations
+        run: |
+          PYTHONPATH=src python - <<'PY'
+          import json
+          from pathlib import Path
+          from lnm.observations import validate_observation_catalog
+          path = Path("docs/datos/smn/observaciones-recientes.json")
+          payload = json.loads(path.read_text(encoding="utf-8"))
+          errors = validate_observation_catalog({"records": payload.get("records", [])})
+          if errors:
+              raise SystemExit("\\n".join(errors[:50]))
+          print(f"OK: {payload.get('station_count', 0)} SMN stations, {len(payload.get('records', []))} records")
+          PY
       - name: Keep verified station inventory unchanged
         run: git checkout -- docs/datos/agroclima/estaciones.json
       - name: Commit live observation snapshot
         if: github.ref == 'refs/heads/main'
         run: |
-          if [[ -n "$(git status --porcelain docs/datos/agroclima/estado-operativo.json docs/datos/agroclima/observaciones-recientes.json)" ]]; then
+          if [[ -n "$(git status --porcelain docs/datos/agroclima/estado-operativo.json docs/datos/agroclima/observaciones-recientes.json docs/datos/smn/observaciones-recientes.json)" ]]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add docs/datos/agroclima/estado-operativo.json docs/datos/agroclima/observaciones-recientes.json
-            git commit -m "data: ingest latest public AgroClima station observations"
+            git add docs/datos/agroclima/estado-operativo.json docs/datos/agroclima/observaciones-recientes.json docs/datos/smn/observaciones-recientes.json
+            git commit -m "data: archive latest SMN and AgroClima station observations"
             git push
           else
             echo "No hay cambios nuevos en las observaciones públicas."
