@@ -48,7 +48,7 @@ def load_corrientes_daily(path: Path) -> list[dict]:
     """Load daily rainfall as regional source records, never as station gauges."""
     rows: list[dict] = []
     with path.open("r", encoding="utf-8-sig", newline="") as handle:
-        for row in csv.DictReader(handle):
+        for row_number, row in enumerate(csv.DictReader(handle), start=1):
             department = (row.get("department") or "").strip()
             day_text = (row.get("date") or "").strip()
             value = _num(row.get("rainfall_mm"))
@@ -62,7 +62,7 @@ def load_corrientes_daily(path: Path) -> list[dict]:
             start = datetime(day.year, day.month, day.day, 3, tzinfo=timezone.utc)
             end = start + timedelta(days=1) - timedelta(seconds=1)
             rows.append(_record(
-                record_id=f"corrientes-daily:{_slug(department)}:{day.isoformat()}",
+                record_id=f"corrientes-daily:{_slug(department)}:{day.isoformat()}:{row_number}",
                 source_id="corrientes_production",
                 product_id="department-daily-rainfall",
                 variable="precipitation",
