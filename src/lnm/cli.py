@@ -1,7 +1,8 @@
-"""Command-line checks for laboratory metadata."""
+"""Command-line checks and conservative reports for laboratory metadata."""
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -11,6 +12,7 @@ from .catalog import (
     validate_phenomenon_catalog,
     validate_source_catalog,
 )
+from .coverage import build_coverage_snapshot
 from .observations import validate_observation_catalog
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,23 +24,34 @@ DEFAULT_OBSERVATIONS = ROOT / "research" / "observations" / "catalog.json"
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Validaciones de metadatos del Laboratorio Meteorológico Nacional"
+        description="Validaciones y reportes del Laboratorio Meteorológico Nacional"
     )
     parser.add_argument(
         "target",
-        choices=("sources", "events", "phenomena", "observations"),
-        help="Catálogo a validar",
+        choices=("sources", "events", "phenomena", "observations", "coverage"),
+        help="Catálogo o reporte a procesar",
     )
     parser.add_argument("--path", help="Ruta alternativa al catálogo JSON")
     args = parser.parse_args(argv)
+
     defaults = {
         "sources": DEFAULT_SOURCES,
         "events": DEFAULT_EVENTS,
         "phenomena": DEFAULT_PHENOMENA,
         "observations": DEFAULT_OBSERVATIONS,
     }
-    path = Path(args.path) if args.path else defaults[args.target]
     try:
+        if args.target == "coverage":
+            report = build_coverage_snapshot(
+                load_json(ROOT / "docs/datos/redes-estaciones.json"),
+                load_json(ROOT / "docs/datos/agroclima/estaciones.json"),
+                load_json(ROOT / "docs/datos/agroclima/estado-operativo.json"),
+                load_json(ROOT / "docs/datos/siga/estaciones.json"),
+            )
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+            return 0
+
+        path = Path(args.path) if args.path else defaults[args.target]
         catalog = load_json(path)
         if args.target == "sources":
             errors = validate_source_catalog(catalog)
