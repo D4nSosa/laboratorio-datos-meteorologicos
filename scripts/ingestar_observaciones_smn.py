@@ -56,7 +56,7 @@ def normalize(payload, retrieved_at=None):
         if not isinstance(station, dict):
             skipped["invalid_station"] += 1
             continue
-        identifier = station.get("_id", station.get("lid", station.get("fid")))
+        identifier = station.get("_id")
         lat, lon = finite(station.get("lat")), finite(station.get("lon"))
         observed = parse_updated(station.get("updated"))
         if identifier is None or lat is None or lon is None or not -90 <= lat <= 90 or not -180 <= lon <= 180:
