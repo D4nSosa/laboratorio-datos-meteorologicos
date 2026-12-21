@@ -5,6 +5,7 @@ El comando `historical` construye por defecto un catálogo de consulta a partir 
 Fuentes adaptadas actualmente:
 - **Corrientes:** registros diarios departamentales, 2023–2026. Se conservan como registros regionales reportados, no como pluviómetros puntuales ni como datos específicos de Virasoro.
 - **ERA5 Virasoro:** totales anuales 1991–2025 en la celda de grilla -28.0 / -56.0. Se conservan como reanálisis, no como mediciones locales.
+- **SMN:** cuando existe el snapshot, incorpora reportes actuales de la red oficial con timestamp interpretable. La ingesta programada conserva temperatura, humedad, presión, viento y visibilidad disponibles; los registros quedan `unchecked`.
 - **AgroClima:** cuando existe el snapshot de ingesta, incorpora observaciones recientes de las tablas públicas por estación. Se etiquetan `unchecked` hasta contar con control independiente de calidad.
 - **INTA-SIGA consolidado:** permanece sin normalizar automáticamente porque el repositorio no contiene un diccionario de unidades verificado para las 38 columnas. No se inventan unidades.
 
