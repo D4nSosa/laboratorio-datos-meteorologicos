@@ -49,17 +49,70 @@ function extractCellValues(row) {
     .map(match => decodeHtml(match[1]));
 }
 
-function parseDateTime(value) {
-  const match = String(value || "").match(/(\d{2})-(\d{2})-(\d{4})\s+(\d{2}):(\d{2})/);
+function parseArgentinaLocalTimestamp(value) {
+  const match = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/);
   if (!match) return null;
-  const [, day, month, year, hour, minute] = match;
-  return {
-    date: `${year}-${month}-${day}`,
-    local: `${year}-${month}-${day}T${hour}:${minute}:00`
-  };
+  const [, year, month, day, hour, minute, second = "00"] = match;
+  const [y, mo, d, h, mi, s] = [year, month, day, hour, minute, second].map(Number);
+  if (mo < 1 || mo > 12 || h > 23 || mi > 59 || s > 59) return null;
+  // AgroClima station pages publish Argentina local time (UTC-03:00).
+  const wallClock = new Date(Date.UTC(y, mo - 1, d, h, mi, s));
+  if (wallClock.getUTCFullYear() !== y || wallClock.getUTCMonth() !== mo - 1 ||
+      wallClock.getUTCDate() !== d || wallClock.getUTCHours() !== h ||
+      wallClock.getUTCMinutes() !== mi || wallClock.getUTCSeconds() !== s) return null;
+  const local = year + "-" + month + "-" + day + "T" + hour + ":" + minute + ":" + second;
+  const utc = new Date(wallClock.getTime() + 3 * 60 * 60 * 1000);
+  return { date: year + "-" + month + "-" + day, local, utc: utc.toISOString() };
 }
 
-function parseStationPage(html, stationId, sourceUrl, fetchedAt) {
+function parseDateTime(value) {
+  const match = String(value || "").match(/^(\d{2})-(\d{2})-(\d{4})\s+(\d{2}):(\d{2})$/);
+  if (!match) return null;
+  const [, day, month, year, hour, minute] = match;
+  return parseArgentinaLocalTimestamp(year + "-" + month + "-" + day + "T" + hour + ":" + minute + ":00");
+}
+
+function canonicalObservations(rows, stationId, sourceUrl, fetchedAt) {
+  const variables = [
+    ["temperature_c", "air_temperature", "Cel"],
+    ["humidity_pct", "relative_humidity", "%"],
+    ["wind_speed_kmh", "wind_speed", "km/h"],
+    ["rain_mm", "precipitation_amount", "mm"],
+    ["pressure_hpa", "air_pressure", "hPa"],
+    ["dew_point_c", "dew_point_temperature", "Cel"],
+    ["feels_like_c", "apparent_temperature", "Cel"]
+  ];
+  const records = [];
+  for (const row of rows) {
+    if (!row.observed_at_local) continue;
+    const parsedTime = parseArgentinaLocalTimestamp(row.observed_at_local);
+    if (!parsedTime) continue;
+    const observedAt = parsedTime.utc;
+    for (const [field, variable, unit] of variables) {
+      const value = row[field];
+      const valid = typeof value === "number" && Number.isFinite(value);
+      records.push({
+        record_id: "agroclima:" + stationId + ":" + variable + ":" + observedAt,
+        source_id: "agroclima",
+        product_id: "station-subdaily",
+        variable,
+        value: valid ? value : null,
+        ...(valid ? {} : { missing_reason: "not_reported" }),
+        unit,
+        observation_kind: "station_observation",
+        time_start: observedAt,
+        time_end: observedAt,
+        retrieved_at: fetchedAt,
+        spatial_support: "station",
+        location: { station_id: String(stationId) },
+        quality: { flag: "unchecked", notes: "Parser estructural; pendiente de validación meteorológica." },
+        provenance: { source_url: sourceUrl, retrieval_method: "AgroClima public station HTML" }
+      });
+    }
+  }
+  return records;
+}
+function parseStationPage(html, stationId, sourceUrl, fetchedAt, includeHtml = true) {
   const title = decodeHtml((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "");
   const heading = decodeHtml((html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || "");
   const location = decodeHtml((html.match(/Ubicaci[oó]n:\s*([\s\S]*?)<\/p>/i) || [])[1] || "");
@@ -126,8 +179,9 @@ function parseStationPage(html, stationId, sourceUrl, fetchedAt) {
     latest_observation: current,
     observation_count: observations.length,
     observations,
+    canonical_observations: canonicalObservations(observations, stationId, sourceUrl, fetchedAt),
     // Kept temporarily for the current Pages frontend until the JSON UI is migrated.
-    html
+    ...(includeHtml ? { html } : {})
   };
 }
 
@@ -140,6 +194,7 @@ module.exports = async function handler(req, res) {
   if (req.method !== "GET") return send(res, 405, { ok: false, error: "method_not_allowed" });
 
   const rawId = String(req.query?.id || "");
+  const includeHtml = String(req.query?.format || "").toLowerCase() !== "compact";
   if (!/^\d{1,4}$/.test(rawId) || Number(rawId) < 1 || Number(rawId) > 9999) {
     return send(res, 400, { ok: false, error: "invalid_station_id" });
   }
@@ -173,7 +228,7 @@ module.exports = async function handler(req, res) {
         continue;
       }
       const fetchedAt = new Date().toISOString();
-      const payload = parseStationPage(html, Number(rawId), response.url || upstream.toString(), fetchedAt);
+      const payload = parseStationPage(html, Number(rawId), response.url || upstream.toString(), fetchedAt, includeHtml);
       // A valid provider page remains useful to the current frontend even if
       // AgroClima changes its table headers and the structured parser needs updating.
       payload.normalization_status = payload.observation_count > 0 ? "parsed" : "html_available_parser_review_required";
@@ -186,3 +241,7 @@ module.exports = async function handler(req, res) {
   }
   return send(res, 502, { ok: false, station_id: Number(rawId), error: lastError });
 };
+
+module.exports.parseDateTime = parseDateTime;
+module.exports.parseArgentinaLocalTimestamp = parseArgentinaLocalTimestamp;
+module.exports.canonicalObservations = canonicalObservations;

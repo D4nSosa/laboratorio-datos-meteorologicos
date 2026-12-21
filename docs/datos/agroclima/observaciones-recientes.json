@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0.0",
+  "status": "pending_first_ingestion",
+  "generated_at_utc": null,
+  "source_id": "agroclima",
+  "record_count": 0,
+  "records": [],
+  "quality_notice": "La primera ingesta automatizada aún no se ejecutó. Los registros futuros se publicarán como unchecked hasta completar controles independientes."
+}

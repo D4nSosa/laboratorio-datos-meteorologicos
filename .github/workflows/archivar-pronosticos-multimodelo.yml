@@ -1,0 +1,49 @@
+name: Archivar pronósticos multimodelo nacionales
+
+on:
+  schedule:
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: archivar-pronosticos-multimodelo
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Compile forecast pipeline
+        run: python -m py_compile scripts/descargar_pronosticos_historicos.py scripts/archivar_pronosticos_referencia.py scripts/evaluar_pronosticos_archivados.py
+      - name: Download and archive model runs
+        run: python scripts/archivar_pronosticos_referencia.py
+      - name: Score archived forecasts against eligible station observations
+        run: python scripts/evaluar_pronosticos_archivados.py
+      - name: Validate archive and verification reports
+        run: |
+          python -m json.tool research/forecast/archive.json > /dev/null
+          python -m json.tool research/forecast/verification.json > /dev/null
+      - name: Commit forecast archive
+        if: github.ref == 'refs/heads/main'
+        run: |
+          if [[ -n "$(git status --porcelain research/forecast/archive.json research/forecast/verification.json)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add research/forecast/archive.json research/forecast/verification.json
+            git commit -m "data: archive multimodel forecast reference runs"
+            git push
+          else
+            echo "No hay cambios en el archivo de pronósticos."
+          fi

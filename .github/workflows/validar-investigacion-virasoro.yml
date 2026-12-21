@@ -38,6 +38,8 @@ jobs:
       - name: Comprobar sintaxis
         run: python -m compileall -q investigaciones/01-precipitacion-virasoro/scripts tests
       - name: Pruebas unitarias de validación
+        env:
+          PYTHONPATH: src
         run: python -m unittest discover -s tests -v
       - name: Reproducir análisis departamental
         run: python investigaciones/01-precipitacion-virasoro/scripts/analizar_santo_tome.py

@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Canonical weather and hydrometeorological observation record",
+  "type": "object",
+  "required": [
+    "record_id",
+    "source_id",
+    "product_id",
+    "variable",
+    "value",
+    "unit",
+    "observation_kind",
+    "time_start",
+    "time_end",
+    "retrieved_at",
+    "spatial_support",
+    "location",
+    "quality",
+    "provenance"
+  ],
+  "properties": {
+    "record_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "product_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "variable": {
+      "type": "string",
+      "minLength": 1
+    },
+    "value": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "unit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "observation_kind": {
+      "enum": [
+        "station_observation",
+        "hydrometric_observation",
+        "satellite_estimate",
+        "radar_product",
+        "lightning_product",
+        "reanalysis",
+        "forecast",
+        "derived"
+      ]
+    },
+    "time_start": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "time_end": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "retrieved_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "spatial_support": {
+      "enum": [
+        "station",
+        "point",
+        "grid_cell",
+        "polygon",
+        "basin",
+        "region"
+      ]
+    },
+    "location": {
+      "type": "object"
+    },
+    "quality": {
+      "type": "object",
+      "required": [
+        "flag"
+      ],
+      "properties": {
+        "flag": {
+          "enum": [
+            "unchecked",
+            "provider_quality_controlled",
+            "structural_check_passed",
+            "scientifically_reviewed",
+            "suspect",
+            "rejected"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "missing_reason": {
+      "enum": [
+        "not_reported",
+        "sensor_unavailable",
+        "quality_rejected",
+        "outside_coverage",
+        "not_applicable",
+        "unknown"
+      ]
+    },
+    "uncertainty": {
+      "type": "object",
+      "required": [
+        "method"
+      ],
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "source_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "retrieval_method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "processing_version": {
+          "type": "string"
+        },
+        "checksum_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "source_url",
+        "retrieval_method"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

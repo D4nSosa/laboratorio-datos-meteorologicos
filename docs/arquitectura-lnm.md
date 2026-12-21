@@ -108,6 +108,10 @@ El archivo de eventos comienza vacío deliberadamente. Cada candidato requiere i
 
 El entorno neuronal es experimental. No hay un modelo entrenado ni una predicción propia operativa. Los experimentos futuros requieren datos etiquetados, separación por evento y tiempo, líneas base, evaluación independiente y revisión manual antes de publicar resultados.
 
+## Observatorio meteorológico en tiempo casi real
+
+El Centro de operaciones incorpora una secuencia de radar RainViewer con cuadros pasados y nowcast cuando el proveedor los publica; un mapa nacional con el inventario georreferenciado AgroClima, consulta limitada de una muestra distribuida de observaciones subdiarias, potencial convectivo Open-Meteo a seis horas y consulta de alertas oficiales SMN CAP sin filtro regional fijo. La interfaz clasifica la frescura de cada observación y mantiene separados los registros INTA-SIGA históricos, las lecturas actuales de AgroClima, las estimaciones satelitales, el radar compuesto y los campos de pronóstico. La secuencia permite seguimiento visual y marcado manual de centros de eco con cálculo de distancia, velocidad y rumbo; el trazo se conserva localmente. Los polígonos y círculos CAP oficiales se representan como capa independiente. Todavía no calcula detección automática ni trayectorias algorítmicas de células. GPM IMERG Early se documenta como estimación casi en tiempo real con latencia nominal mínima de unas cuatro horas; su ingesta PPS/GES DISC no se declara operativa. El RMA19 de Ituzaingó se mantiene como estado no verificado porque el Laboratorio no dispone de telemetría oficial. Virasoro es el primer punto de validación, no el límite geográfico del sistema. El alcance y las limitaciones están documentados en [Observatorio en tiempo casi real](observatorio-tiempo-casi-real.md).
+
 ## Límites operativos actuales
 
 - El dashboard histórico de Virasoro se basa en ERA5 para una celda de grilla, no en un pluviómetro local.
@@ -115,7 +119,7 @@ El entorno neuronal es experimental. No hay un modelo entrenado ni una predicci�
 - Los datos diarios provinciales de Corrientes tienen cobertura desigual y el snapshot archivado no contiene filas diarias explícitamente etiquetadas como Virasoro.
 - El conector AgroClima consulta fichas/observaciones recientes; no reemplaza una serie histórica diaria de lluvia.
 - RainViewer está integrado como radar compuesto de cobertura parcial; no reemplaza al visor oficial SMN/SINARAME ni a la red completa. GOES-19 ABI y GLM FED tienen visores sectoriales NOAA embebidos. GPM IMERG, CHIRPS, radiosondeos e ingesta directa SINARAME siguen pendientes. Open-Meteo aporta pronóstico e histórico por coordenadas y agregados provinciales muestreados, no una observación continua nacional.
-- El Laboratorio no es un sistema oficial de pronóstico ni de alerta hidrometeorológica.
+- La vigilancia experimental no es un sistema oficial de pronóstico ni de alerta hidrometeorológica. Los mensajes CAP del SMN se muestran como alertas oficiales; cualquier futura detección propia debe identificarse como experimental, con evidencia, vigencia y evaluación.
 
 ## Validación
 
@@ -127,3 +131,28 @@ PYTHONPATH=src python -m lnm events
 node --check docs/assets/js/lnm-center.js
 node --check docs/assets/js/laboratorio-nacional.js
 ```
+
+
+## Inventario federado de estaciones
+
+Las estaciones se identifican por red + station_id. El mapa combina los puntos georreferenciados del directorio AgroClima con el catálogo dinámico INTA-SIGA cuando el snapshot de SIGA está disponible. Las observaciones recientes solo se consultan por el conector AgroClima actualmente implementado y mediante una muestra espacial acotada; los puntos INTA-SIGA se muestran como catálogo de series hasta que se integre y valide su descarga histórica. El registro SMN se mantiene documentado, pero no se conecta a la API de prueba como si fuera producción. Ver [red nacional de estaciones](red-nacional-estaciones.md).
+
+
+## Alcance integral de observación meteorológica
+
+El Centro de operaciones no es exclusivamente un rastreador de tormentas. Su dominio incluye precipitación y fases (lluvia, nieve, granizo), convección y actividad eléctrica, viento y ráfagas, temperatura y extremos térmicos, humedad y visibilidad, sequía y déficit hídrico, crecidas e inundaciones, tiempo propicio para incendios, humo y dinámica sinóptica/climática. El vocabulario, las variables y los tipos de evidencia están definidos en [catálogo nacional de fenómenos](datos/catalogo-fenomenos.json), y el marco metodológico en [investigación nacional de fenómenos](investigacion-fenomenos-nacionales.md).
+
+La arquitectura debe admitir detectores especializados por fenómeno. Los datos de radar pueden aportar estructura e intensidad de precipitación; satélites, nubosidad, temperatura de brillo y estimaciones de precipitación; estaciones, condiciones puntuales de superficie; redes de rayos, actividad eléctrica; modelos, evolución prevista; y redes hidrométricas, respuesta de ríos y cuencas. Ninguna fuente cubre por sí sola todos los fenómenos. Un producto de potencial convectivo no confirma tormenta, una señal radar no confirma granizo en superficie y la lluvia intensa no confirma inundación.
+
+Virasoro es el primer punto de validación local, Corrientes permite ampliar la evaluación regional y la arquitectura, los catálogos y los contratos de datos mantienen alcance nacional desde el inicio. La expansión de cobertura se reportará por fuente, variable, provincia, período y frescura real; nunca se inferirá cobertura nacional homogénea por el simple hecho de tener un mapa nacional.
+
+
+## Contrato canónico de observaciones
+
+El laboratorio incorpora un contrato común para representar registros de estación, hidrometría, satélite, radar, actividad eléctrica, reanálisis, pronóstico y variables derivadas sin borrar las diferencias entre sus fuentes. La implementación está en `src/lnm/observations.py`, el contrato formal en `schemas/observation-record.schema.json` y el catálogo inicial en `research/observations/catalog.json`.
+
+Cada registro conserva identificadores de fuente y producto, variable, valor y unidad, tipo de información, intervalo temporal, hora de recuperación, soporte espacial, calidad y procedencia. Las observaciones puntuales se identifican por estación; los puntos y celdas requieren coordenadas; los polígonos, cuencas y regiones requieren una referencia geométrica. La incertidumbre puede acompañarse con su método y unidad.
+
+Los valores ausentes se representan como `null` y requieren un motivo explícito. Cero es un valor medido o estimado, nunca un sustituto de ausencia. Las fechas deben incluir zona horaria y los intervalos se comparan como instantes, no como cadenas. Los registros conservan su clase original: un pronóstico no se convierte en observación por pasar por el mismo contrato.
+
+El validador comprueba estructura, vocabularios, rangos espaciales, tiempos, valores numéricos finitos, ausencia explícita y duplicación de identificadores. Superar esa validación significa consistencia estructural; no certifica la calidad meteorológica del proveedor. La integración de cada conector debe mapear sus campos al contrato sin inventar unidades, coordenadas, timestamps ni valores de calidad.

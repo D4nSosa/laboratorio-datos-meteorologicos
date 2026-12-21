@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0.0",
+  "dataset": "INTA-SIGA station metadata catalogue",
+  "provider": "Instituto Nacional de Tecnología Agropecuaria",
+  "generated_at_utc": null,
+  "status": "pending_first_catalogue_refresh",
+  "catalog_source_url": null,
+  "discovery_source_url": "https://siga.inta.gob.ar/js/urlserver.js",
+  "station_count": 0,
+  "limitations": [
+    "Este catálogo describe metadatos y rangos de series, no disponibilidad en tiempo real.",
+    "La fecha final de una serie no se interpreta como última transmisión actual sin una verificación independiente.",
+    "La cadencia debe calcularse a partir de los timestamps de cada serie descargada."
+  ],
+  "stations": []
+}

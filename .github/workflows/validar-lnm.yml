@@ -10,6 +10,37 @@ on:
       - "docs/datos/catalogo-fuentes.json"
       - "docs/explorador-interactivo.html"
       - "docs/assets/js/lnm-center.js"
+      - "docs/assets/js/live-observatory.js"
+      - "docs/assets/css/live-observatory.css"
+      - "docs/observatorio-tiempo-casi-real.md"
+      - "docs/assets/js/smn-alerts.js"
+      - "docs/assets/js/storm-operations.js"
+      - "docs/assets/js/historical-datasets.js"
+      - "backend/api/agroclima/station.js"
+      - "docs/assets/css/historical-datasets.css"
+      - "docs/assets/css/storm-operations.css"
+      - "docs/assets/css/smn-alerts.css"
+      - "docs/datos/alertas/**"
+      - "docs/datos/catalogo-historico.json"
+      - "docs/datos/redes-estaciones.json"
+      - "docs/datos/agroclima/**"
+      - "docs/datos/siga/**"
+      - "docs/red-nacional-estaciones.md"
+      - "scripts/auditar_estaciones_agroclima.py"
+      - "scripts/actualizar_catalogo_siga.py"
+      - "scripts/verificar_pronosticos.py"
+      - "scripts/descargar_pronosticos_historicos.py"
+      - "docs/verificacion-pronosticos.md"
+      - ".github/workflows/auditar-red-estaciones.yml"
+      - ".github/workflows/ingesta-observaciones-agroclima.yml"
+      - ".github/workflows/archivar-pronosticos-multimodelo.yml"
+      - "scripts/archivar_pronosticos_referencia.py"
+      - "scripts/evaluar_pronosticos_archivados.py"
+      - "research/forecast/**"
+      - "research/alerts/**"
+      - "scripts/actualizar_alertas_smn.py"
+      - "schemas/smn-alert-snapshot.schema.json"
+      - ".github/workflows/actualizar-alertas-smn.yml"
       - "docs/assets/css/lnm-center.css"
       - "docs/arquitectura-lnm.md"
       - "tests/**"
@@ -23,6 +54,32 @@ on:
       - "docs/datos/catalogo-fuentes.json"
       - "docs/explorador-interactivo.html"
       - "docs/assets/js/lnm-center.js"
+      - "docs/assets/js/live-observatory.js"
+      - "docs/assets/css/live-observatory.css"
+      - "docs/observatorio-tiempo-casi-real.md"
+      - "docs/assets/js/smn-alerts.js"
+      - "docs/assets/js/storm-operations.js"
+      - "docs/assets/js/historical-datasets.js"
+      - "backend/api/agroclima/station.js"
+      - "docs/assets/css/historical-datasets.css"
+      - "docs/assets/css/storm-operations.css"
+      - "docs/assets/css/smn-alerts.css"
+      - "docs/datos/alertas/**"
+      - "docs/datos/catalogo-historico.json"
+      - "docs/datos/redes-estaciones.json"
+      - "docs/datos/agroclima/**"
+      - "docs/datos/siga/**"
+      - "docs/red-nacional-estaciones.md"
+      - "scripts/auditar_estaciones_agroclima.py"
+      - "scripts/actualizar_catalogo_siga.py"
+      - "scripts/verificar_pronosticos.py"
+      - "scripts/descargar_pronosticos_historicos.py"
+      - "docs/verificacion-pronosticos.md"
+      - ".github/workflows/auditar-red-estaciones.yml"
+      - "research/alerts/**"
+      - "scripts/actualizar_alertas_smn.py"
+      - "schemas/smn-alert-snapshot.schema.json"
+      - ".github/workflows/actualizar-alertas-smn.yml"
       - "docs/assets/css/lnm-center.css"
       - "docs/arquitectura-lnm.md"
       - "tests/**"
@@ -50,10 +107,21 @@ jobs:
         run: |
           PYTHONPATH=src python -m lnm sources
           PYTHONPATH=src python -m lnm events
+          PYTHONPATH=src python -m lnm phenomena
+          PYTHONPATH=src python -m lnm observations
+          PYTHONPATH=src python -m lnm coverage > /tmp/coverage-report.json
+          python -m json.tool /tmp/coverage-report.json > /dev/null
       - name: Validate browser scripts
         run: |
           node --check docs/assets/js/laboratorio-nacional.js
           node --check docs/assets/js/lnm-center.js
+          node --check docs/assets/js/live-observatory.js
+          node --check docs/assets/js/smn-alerts.js
+          node --check docs/assets/js/storm-operations.js
+          node --check docs/assets/js/historical-datasets.js
+          node --check backend/api/agroclima/station.js
+          node --test tests/test_agroclima_parser.test.js
+          python -m py_compile scripts/actualizar_alertas_smn.py scripts/auditar_estaciones_agroclima.py scripts/actualizar_catalogo_siga.py scripts/verificar_pronosticos.py scripts/descargar_pronosticos_historicos.py scripts/archivar_pronosticos_referencia.py scripts/evaluar_pronosticos_archivados.py
       - name: Validate JSON, dashboard and schemas
         run: |
           python - <<'PY'
@@ -61,7 +129,19 @@ jobs:
           from pathlib import Path
           files = [
               Path("docs/datos/catalogo-fuentes.json"),
+              Path("docs/datos/catalogo-historico.json"),
+              Path("docs/datos/catalogo-fenomenos.json"),
+              Path("docs/datos/redes-estaciones.json"),
+              Path("docs/datos/agroclima/estado-operativo.json"),
+              Path("docs/datos/agroclima/observaciones-recientes.json"),
+              Path("docs/datos/siga/estaciones.json"),
+              Path("docs/datos/alertas/actuales.json"),
+              Path("docs/datos/alertas/historico/2026-12.json"),
+              Path("docs/datos/alertas/historico/indice.json"),
               Path("research/events/catalog.json"),
+              Path("research/observations/catalog.json"),
+              Path("schemas/observation-record.schema.json"),
+              Path("schemas/weather-event.schema.json"),
               Path("research/neural/experiment-registry.json"),
               *Path("schemas").glob("*.json"),
           ]
@@ -75,6 +155,32 @@ jobs:
           assert 'id="lnm-source-grid"' in page
           assert 'assets/js/lnm-center.js' in page
           assert 'assets/css/lnm-center.css' in page
+          assert 'id="lnm-live-observatory"' in page
+          assert 'assets/js/live-observatory.js' in page
+          assert 'assets/css/live-observatory.css' in page
+          assert Path("docs/assets/js/live-observatory.js").is_file()
+          assert Path("docs/assets/css/live-observatory.css").is_file()
+          assert Path("docs/observatorio-tiempo-casi-real.md").is_file()
+          assert Path("docs/assets/js/smn-alerts.js").is_file()
+          assert Path("docs/assets/js/storm-operations.js").is_file()
+          assert Path("docs/assets/css/storm-operations.css").is_file()
+          assert 'id="historical-catalog"' in page
+          assert Path("docs/assets/js/historical-datasets.js").is_file()
+          assert Path("docs/assets/css/historical-datasets.css").is_file()
+          assert 'id="lnm-storm-desk"' in page
+          assert 'assets/js/storm-operations.js' in page
+          assert Path("docs/assets/css/smn-alerts.css").is_file()
+          assert Path("docs/datos/catalogo-historico.json").is_file()
+          assert Path("docs/datos/redes-estaciones.json").is_file()
+          assert Path("docs/red-nacional-estaciones.md").is_file()
+          assert Path("scripts/auditar_estaciones_agroclima.py").is_file()
+          assert Path("scripts/actualizar_catalogo_siga.py").is_file()
+          assert Path(".github/workflows/auditar-red-estaciones.yml").is_file()
+          assert Path("docs/datos/alertas/actuales.json").is_file()
+          assert Path("scripts/actualizar_alertas_smn.py").is_file()
+          assert Path("research/alerts/README.md").is_file()
+          assert 'id="lnm-smn-alerts"' in page
+          assert 'assets/js/smn-alerts.js' in page
           assert Path("docs/assets/js/lnm-center.js").is_file()
           assert Path("docs/assets/css/lnm-center.css").is_file()
           print("OK centro de operaciones y activos locales")

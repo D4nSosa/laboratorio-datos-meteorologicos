@@ -109,7 +109,36 @@ async function runQuery(){
   }catch(error){status('No se pudo completar la consulta: '+error.message+'. Podés descargar los archivos originales desde los enlaces de fuentes.');}
   finally{button.disabled=false;}
 }
+const CATALOG = 'datos/catalogo-historico.json';
+const statusLabels = {
+  archived:'Archivo disponible',
+  operational:'Consulta disponible',
+  ingestion_scheduled:'Ingesta programada',
+  manual_review:'Revisión manual',
+  not_integrated:'No integrado'
+};
+function renderHistoricalCatalog(catalog) {
+  const host=$('historical-catalog'), label=$('historical-catalog-status');
+  if(!host)return;
+  const groups=Array.isArray(catalog.groups)?catalog.groups:[];
+  const count=groups.reduce((sum,g)=>sum+(g.datasets||[]).length,0);
+  if(label)label.textContent=groups.length+' grupos · '+count+' conjuntos · actualizado '+(catalog.updated||'sin fecha');
+  host.innerHTML=groups.map(group=>'<section class="historical-catalog-group"><div class="historical-catalog-group-head"><b>'+esc(group.label)+'</b><small>'+esc(group.description||'')+'</small></div><div class="historical-catalog-items">'+(group.datasets||[]).map(dataset=>'<details class="historical-catalog-item"><summary><span>'+esc(dataset.name)+'</span><em>'+esc(statusLabels[dataset.status]||dataset.status||'Estado no informado')+'</em></summary><div class="historical-catalog-detail"><small><b>Período:</b> '+esc(dataset.temporal_coverage||'No documentado')+'</small><small><b>Soporte espacial:</b> '+esc(dataset.spatial_support||'No documentado')+'</small><small><b>Variables:</b> '+esc((dataset.variables||[]).join(' · ')||'No documentadas')+'</small><p>'+esc(dataset.limitations||'Sin limitaciones documentadas.')+'</p></div></details>').join('')+'</div></section>').join('');
+}
+async function loadHistoricalCatalog() {
+  const host=$('historical-catalog'), label=$('historical-catalog-status');
+  if(!host)return;
+  try {
+    const response=await fetch(CATALOG,{cache:'force-cache'});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    renderHistoricalCatalog(await response.json());
+  } catch(error) {
+    if(label)label.textContent='No se pudo cargar el catálogo: '+error.message;
+    host.innerHTML='<p class="historical-catalog-empty">El inventario histórico no está disponible en esta consulta.</p>';
+  }
+}
 async function init(){
+  loadHistoricalCatalog();
   const station=$('historical-data-station');if(!station)return;
   try{
     const list=parseCsv(await (await fetch(STATIONS,{cache:'force-cache'})).text());

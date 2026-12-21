@@ -28,3 +28,6 @@ Cada observación incluye hora local, temperatura, humedad, velocidad y direcci�
 - Si cambia el HTML de AgroClima y no se reconoce la tabla, la API devuelve un error explícito; no inventa ni estima mediciones.
 
 La cantidad de fichas del inventario no equivale al número de estaciones con observaciones recientes.
+
+
+El endpoint `GET /api/agroclima/station?id=ID` conserva por defecto el HTML original para compatibilidad con la interfaz existente. Los consumidores estructurados pueden solicitar `GET /api/agroclima/station?id=ID&format=compact`, que devuelve observaciones normalizadas sin incluir el HTML completo de la ficha. Ambos formatos conservan `fetched_at`, `observed_at_local`, estado de normalización y metadatos de procedencia.

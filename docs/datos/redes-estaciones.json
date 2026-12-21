@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at_utc": "2026-12-20T00:00:00Z",
+  "scope": "Argentina continental y Antártida cuando la fuente incluya estaciones antárticas. La presencia de una red no implica que todos sus puntos tengan observaciones recientes ni acceso público en tiempo real.",
+  "network_records": [
+    {
+      "network_id": "smn_surface",
+      "name": "Red de Estaciones de Observación del SMN",
+      "operator": "Servicio Meteorológico Nacional",
+      "network_class": ["surface_synoptic", "upper_air"],
+      "national_extent": true,
+      "published_network_size": 125,
+      "published_size_scope": "Total declarado por el SMN para estaciones sinópticas de superficie y de observación en altitud; no equivale a 125 estaciones automáticas de superficie ni a 125 flujos en tiempo real.",
+      "observation_frequency": {"value": "typically_hourly", "details": "La documentación de la API de prueba del SMN indica observación generalmente horaria, con estaciones trihorarias u horarios particulares. No generalizar la frecuencia a toda la red."},
+      "data_access": [
+        {"kind": "open_historical_dataset", "status": "documented", "url": "https://www.datos.gob.ar/dataset/smn_2", "details": "Datos meteorológicos horarios de temperatura, presión, viento y humedad; el catálogo de Datos Argentina indica última actualización publicada en 2021."},
+        {"kind": "station_metadata", "status": "documented_but_stale", "url": "https://www.datos.gob.ar/dataset/smn-listado-estaciones-meteorologicas-smn", "details": "Listado con nombre, provincia, latitud, longitud, altura, número y código OACI; el catálogo registra última actualización 2019."},
+        {"kind": "public_api", "status": "test_environment_only", "url": "https://api-test.smn.gob.ar/v1/api-docs", "details": "Swagger documenta georreferenciación de estaciones y último reporte meteorológico, pero el host publicado es api-test y exige autenticación. No se configuró como fuente de producción."}
+      ],
+      "integration_status": "documented_pending_production_access",
+      "live_station_health": "not_yet_verified",
+      "limitations": ["No se afirma acceso operativo a la API de producción.", "El dataset abierto de frecuencia diaria de actualización no es un feed garantizado de tiempo real.", "El total institucional incluye observación en altitud y no debe utilizarse como número de estaciones de superficie."]
+    },
+    {
+      "network_id": "inta_siga",
+      "name": "Sistema de Información y Gestión Agrometeorológica (SIGA)",
+      "operator": "Instituto Nacional de Tecnología Agropecuaria",
+      "network_class": ["agrometeorological_surface"],
+      "national_extent": true,
+      "published_network_size": null,
+      "published_size_scope": "El catálogo dinámico de estaciones debe descargarse para conocer el número y distribución vigentes.",
+      "observation_frequency": {"value": "per_station_series", "details": "La cadencia debe calcularse desde las marcas temporales de cada serie; el catálogo por sí solo no garantiza tiempo real."},
+      "data_access": [
+        {"kind": "public_station_catalog", "status": "documented_and_automated_in_repository", "url": "https://siga.inta.gob.ar/js/urlserver.js", "details": "El paquete SIGA de INTA descubre dinámicamente el endpoint de metadatos y expone id, nombre, tipo, localidad, provincia, coordenadas, altura y rango de serie."},
+        {"kind": "public_station_series", "status": "documented", "url": "https://siga.inta.gob.ar/", "details": "El paquete público AgRoMeteorologiaINTA/siga documenta descarga de series y metadatos por identificador de estación."}
+      ],
+      "integration_status": "catalogue_ingestion_implemented_pending_first_successful_run",
+      "live_station_health": "not_verified",
+      "limitations": ["Los rangos mínimo y máximo de la serie no son prueba de una última transmisión reciente.", "La descarga de series requiere validar estructura, unidades, variables y fechas por estación.", "No se debe asumir que toda estación SIGA es automática ni que toda serie es de alta frecuencia."]
+    },
+    {
+      "network_id": "agroclima",
+      "name": "Directorio público de estaciones AgroClima",
+      "operator": "AgroClima como plataforma publicadora; operador físico de cada estación no verificado",
+      "network_class": ["aggregated_public_station_pages"],
+      "national_extent": true,
+      "published_network_size": 192,
+      "published_size_scope": "Inventario local generado el 2026-11-02: 192 fichas, 187 con coordenadas y 138 con campo last_observation poblado. Son conteos del catálogo, no de estaciones actualmente activas.",
+      "observation_frequency": {"value": "per_station_variable", "details": "Se debe estimar por intervalos de timestamps de cada ficha. Una ficha de ejemplo publica filas separadas por unos cinco minutos, pero no es una frecuencia común demostrada."},
+      "data_access": [
+        {"kind": "public_station_map", "status": "documented", "url": "https://agroclima.com/3/public/mapa.php"},
+        {"kind": "public_station_page", "status": "page_parser_and_health_audit_implemented", "url": "https://agroclima.com/public/estacion.php?id=1490", "details": "Las fichas exponen nombre, ubicación, coordenadas, último registro y tablas recientes; la disponibilidad y recencia deben comprobarse estación por estación."}
+      ],
+      "integration_status": "inventory_available_health_audit_implemented_pending_first_run",
+      "live_station_health": "snapshot_pending",
+      "limitations": ["No atribuir la propiedad u operación a INTA, SMN, provincia o privado solo por el nombre de la ficha.", "HTTP 200 no equivale a una estación transmitiendo; se exige timestamp de observación y estado de frescura.", "Las estaciones pueden ser duplicados de otras redes; se requiere reconciliación por ubicación, nombre y códigos oficiales."]
+    },
+    {
+      "network_id": "regional_agromet",
+      "name": "Redes agrometeorológicas provinciales, académicas y sectoriales",
+      "operator": "Organismos provinciales, universidades, bolsas de cereales y entidades sectoriales",
+      "network_class": ["regional_surface_networks"],
+      "national_extent": false,
+      "published_network_size": null,
+      "observation_frequency": {"value": "varies_by_network", "details": "Requiere inventario individual por proveedor."},
+      "data_access": [
+        {"kind": "regional_network_discovery", "status": "documented_not_integrated", "url": "https://www.argentina.gob.ar/node/187798"},
+        {"kind": "salta_jujuy_inta_ema", "status": "documented_not_integrated", "url": "https://intasalta.github.io/emas/"},
+        {"kind": "buenos_aires_provincial_monitoring", "status": "candidate", "url": "https://www.argenpapa.com.ar/clima/estaciones-meteorologicas/"}
+      ],
+      "integration_status": "discovery_backlog",
+      "live_station_health": "not_verified",
+      "limitations": ["No se agregan puntos de mapas externos sin verificar coordenadas, proveedor, última observación y condiciones de uso.", "El proyecto de fortalecimiento de redes en Chaco y Corrientes es antecedente institucional; no demuestra acceso actual a todas sus estaciones."]
+    },
+    {
+      "network_id": "crc_sas",
+      "name": "Centro Regional del Clima para el Sur de América del Sur",
+      "operator": "CRC-SAS",
+      "network_class": ["conventional_surface_observations", "climate_products"],
+      "national_extent": false,
+      "published_network_size": 384,
+      "published_size_scope": "Total regional informado para seis países, no número de estaciones argentinas.",
+      "observation_frequency": {"value": "daily_records", "details": "La documentación describe registros in situ diarios."},
+      "data_access": [
+        {"kind": "authenticated_api", "status": "restricted", "url": "https://api.crc-sas.org", "details": "La documentación requiere autenticación Basic y autorización institucional; el acceso a observaciones diarias está restringido a miembros de los servicios meteorológicos e hidrológicos."}
+      ],
+      "integration_status": "not_available_without_authorized_credentials",
+      "live_station_health": "not_applicable_to_public_view",
+      "limitations": ["No es una fuente pública anónima.", "No sumar 384 a los conteos argentinos: incluye seis países."]
+    }
+  ],
+  "deduplication_policy": {
+    "identity": "Mantener network_id + station_id como identidad de origen.",
+    "possible_duplicates": "Relacionar candidatos por distancia geográfica, nombre, códigos OMM/OACI y metadatos; nunca fusionar automáticamente sin evidencia.",
+    "operator_attribution": "Solo asignar operador cuando la fuente primaria lo declara explícitamente."
+  },
+  "freshness_policy": {
+    "fresh": "Última observación con antigüedad <= 120 minutos; umbral operativo inicial configurable.",
+    "delayed": "Antigüedad > 120 y <= 720 minutos.",
+    "stale": "Antigüedad > 720 minutos.",
+    "unknown": "No hay timestamp interpretable.",
+    "unreachable": "La ficha o endpoint no respondió correctamente.",
+    "note": "Los umbrales sirven para clasificar telemetría, no para afirmar que una estación debería reportar con esa frecuencia. La frecuencia esperada debe registrarse por estación."
+  }
+}

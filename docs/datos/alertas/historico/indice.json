@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": null,
+  "months": [
+    {
+      "month": "2026-12",
+      "record_count": 0,
+      "path": "historico/2026-12.json"
+    }
+  ],
+  "message": "Pendiente de la primera ingesta. El archivo mensual se poblará con documentos CAP oficiales cuando el workflow se active."
+}

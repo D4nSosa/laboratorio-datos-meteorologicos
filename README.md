@@ -76,10 +76,13 @@ No convertimos datos faltantes en cero, no inventamos mediciones y no presentamo
 - [Auditoría técnica y de datos](investigaciones/auditoria-tecnica-datos-2026-10-29.md)
 - [Cierre de estabilización y estado de respuestas — 7 de noviembre de 2026](investigaciones/cierre-estabilizacion-2026-11-07.md)
 - [Conector AgroClima en Vercel](docs/agroclima-vercel.md)
+- [Observatorio meteorológico en tiempo casi real](docs/observatorio-tiempo-casi-real.md) · [Red nacional de estaciones](docs/red-nacional-estaciones.md)
+- [Catálogo nacional de fenómenos](docs/datos/catalogo-fenomenos.json) · [Marco de investigación meteorológica e hidrometeorológica](docs/investigacion-fenomenos-nacionales.md)
 - [Archivo y criterios de revisión de eventos](research/events/README.md)
+- [Contrato canónico de observaciones](schemas/observation-record.schema.json) · [Catálogo de observaciones](research/observations/catalog.json)
 - [Entorno experimental de investigación neuronal](research/neural/README.md)
 
-## Desarrollo y validación
+### Verificación de pronósticos\n\nEl flujo experimental descarga pronósticos históricos por anticipación fija y compara esos pronósticos archivados con observaciones de estación que tengan control de calidad aceptable, misma estación, variable, instante válido y unidad. Informa sesgo, MAE, RMSE y, para precipitación, POD/FAR/CSI con umbral explícito. No utiliza ERA5 ni satélite como observaciones de verdad. Ver [metodología y ejecución](docs/verificacion-pronosticos.md).\n\n## Desarrollo y validación
 
 El frontend público estático vive en `docs/` y se publica mediante GitHub Pages. Vercel aloja endpoints API; no es una segunda copia del frontend.
 
@@ -90,6 +93,8 @@ python -m pip install -r requirements.txt
 PYTHONPATH=src python -m unittest discover -s tests -v
 PYTHONPATH=src python -m lnm sources
 PYTHONPATH=src python -m lnm events
+PYTHONPATH=src python -m lnm phenomena
+PYTHONPATH=src python -m lnm observations
 node --check docs/assets/js/laboratorio-nacional.js
 node --check docs/assets/js/lnm-center.js
 ```
@@ -103,3 +108,30 @@ Proyecto personal de **DAN SOSA**, desde Gobernador Virasoro, Corrientes, Argent
 Sitio personal: https://dansosa.vercel.app
 
 La licencia MIT de la raíz aplica al código original de este repositorio, no a datos, imágenes, documentos ni materiales de terceros. Cada fuente conserva sus propias condiciones de uso y atribución.
+
+
+## Consulta histórica canónica
+
+Se incorpora una consulta reproducible sobre `research/observations/catalog.json` que conserva cada registro y su procedencia, sin mezclar estaciones con satélite, radar, reanálisis o pronósticos:
+
+```bash
+PYTHONPATH=src python -m lnm.cli historical \
+  --variable precipitation \
+  --start 2026-01-01T00:00:00Z \
+  --end 2026-01-31T23:59:59Z
+```
+
+Para consultar un identificador de estación que ya figure en los registros, agregar `--station-id IDENTIFICADOR_EXISTENTE`. Se puede seleccionar otro catálogo mediante `--path`. La consulta excluye registros inválidos, conserva unidades y banderas de calidad, no interpola huecos y no interpreta una consulta vacía como precipitación cero. Ver [documentación de consulta histórica](docs/consulta-historica-canonica.md).
+
+Esta capacidad consulta los registros presentes en el catálogo; no descarga automáticamente nuevas fuentes ni implica que la cobertura histórica nacional esté completa.
+
+
+## Los tres motores del laboratorio
+
+El Laboratorio integra tres circuitos distintos y conserva el tipo de evidencia de cada uno:
+
+- **Histórico:** consulta canónica de registros regionales diarios de Corrientes, totales anuales ERA5 para la celda de Virasoro y, cuando se publica el snapshot, observaciones recientes de estaciones AgroClima. No asigna a Virasoro registros departamentales de otras localidades ni convierte reanálisis en mediciones. La adaptación del consolidado SIGA queda bloqueada hasta verificar el diccionario de unidades.
+- **Tiempo real:** el observatorio consulta radar RainViewer, imagen GOES-19, pronóstico puntual Open-Meteo y un snapshot de observaciones de estaciones AgroClima. Se agrega una ingesta automatizada de tablas públicas cada 15 minutos. Los valores parseados permanecen `unchecked`; la frescura de una página no certifica el sensor.
+- **Predictivo:** se archivan pronósticos Previous Runs de ECMWF IFS, NOAA GFS e ICON para un punto territorial de Virasoro y una estación SIGA-INTA identificada en el catálogo (A872971, Ituzaingó). Se ejecuta verificación determinista contra observaciones de estación que superen los controles de calidad. Si no hay pares elegibles, el informe lo declara y no calcula métricas.
+
+Los workflows de ingesta y archivo quedan programados en GitHub Actions. Su primera ejecución efectiva requiere que la PR sea incorporada a `main`; la programación definida en una rama de PR no se ejecuta como tarea recurrente. La CI de la PR valida código y contratos, pero no sustituye esas ejecuciones externas ni acredita telemetría o habilidad predictiva.
