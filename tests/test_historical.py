@@ -8,8 +8,8 @@ def record(record_id, time, value, *, kind="station_observation", station="VNA-0
         "record_id": record_id, "source_id": "verified-network", "product_id": "surface",
         "variable": "precipitation", "value": value, "unit": unit,
         "observation_kind": kind, "time_start": time, "time_end": time,
-        "retrieved_at": "2026-12-20T13:00:00Z", "spatial_support": "station",
-        "location": {"station_id": station}, "quality": {"flag": quality},
+        "retrieved_at": "2026-12-20T13:00:00Z", "spatial_support": "point" if kind == "satellite_estimate" else "station",
+        "location": {"latitude": -28.5, "longitude": -57.1} if kind == "satellite_estimate" else {"station_id": station}, "quality": {"flag": quality},
         "provenance": {"source_url": "https://example.org/observations", "retrieval_method": "provider API"},
     }
 
