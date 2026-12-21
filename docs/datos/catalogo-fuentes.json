@@ -73,12 +73,12 @@
       "name": "Servicio Meteorológico Nacional",
       "organization": "SMN Argentina",
       "type": "surface_observations_and_official_products",
-      "status": "documented",
+      "status": "operational",
       "products": [
-        "Red sinóptica de superficie y observación en altitud",
+        "Reportes meteorológicos actuales de la red oficial vía /map_items/weather",
+        "Alertas y avisos oficiales CAP/RSS",
         "Catálogo de estaciones y datasets horarios abiertos publicados en Datos Argentina",
-        "API de prueba con georreferenciación de estaciones y reportes meteorológicos, pendiente de acceso de producción",
-        "Alertas y avisos oficiales CAP/RSS"
+        "Pronósticos oficiales por localidad y productos de imágenes"
       ],
       "variables": [
         "temperature",
@@ -87,11 +87,11 @@
         "pressure",
         "wind"
       ],
-      "temporal_resolution": "product-dependent",
+      "temporal_resolution": "Current station reports; provider timestamp and station schedule dependent",
       "spatial_resolution": "station / product grid",
       "coverage": "Argentina; station and product availability varies",
       "url": "https://www.smn.gob.ar/descarga-de-datos",
-      "limitations": "El SMN declara 125 estaciones sinópticas de superficie y observación en altitud en conjunto; no equivale a 125 EMAs. El catálogo público de estaciones disponible en Datos Argentina registra actualización 2019 y el dataset horario 2021. La API Swagger encontrada corresponde a api-test.smn.gob.ar y requiere autenticación; no se declara operativa en producción."
+      "limitations": "El endpoint map_items/weather publica el último reporte por estación; updated debe ser interpretable para determinar frescura. La API de prueba api-test.smn.gob.ar es independiente y requiere autenticación. La disponibilidad del endpoint público puede variar. Los reportes quedan unchecked hasta control independiente; no todos los sensores publican todas las variables."
     },
     {
       "id": "noaa_climate_indices",
