@@ -12,7 +12,7 @@ VARIABLES = ("temperature_2m", "precipitation", "wind_speed_10m")
 UNITS_FALLBACK = {"temperature_2m": "°C", "precipitation": "mm", "wind_speed_10m": "km/h"}
 
 
-def build_records(payload, station_id, latitude, longitude, model, retrieved_at):
+def build_records(payload, station_id, latitude, longitude, model, retrieved_at, location_kind="station", location_id=None):
     hourly = payload.get("hourly") or {}
     times = hourly.get("time") or []
     units = payload.get("hourly_units") or {}
@@ -46,7 +46,10 @@ def build_records(payload, station_id, latitude, longitude, model, retrieved_at)
                     "valid_time": valid_utc.isoformat().replace("+00:00", "Z"),
                     "lead_hours": lead_hours, "lead_definition": f"fixed_offset_{lead_hours}h_before_valid_time",
                     "spatial_support": "point",
-                    "location": {"verification_station_id": str(station_id), "latitude": latitude, "longitude": longitude},
+                    "location": {
+                        **({"verification_station_id": str(station_id)} if location_kind == "station" else {"reference_point_id": str(location_id or station_id)}),
+                        "latitude": latitude, "longitude": longitude
+                    },
                     "quality": {"flag": "unchecked", "notes": "Pronóstico de modelo muestreado en coordenadas de estación; no es una observación."},
                     "provenance": {"source_url": ENDPOINT, "retrieval_method": "Open-Meteo Previous Runs API", "retrieved_at": retrieved_at},
                 })
@@ -55,7 +58,9 @@ def build_records(payload, station_id, latitude, longitude, model, retrieved_at)
 
 def main():
     parser = argparse.ArgumentParser(description="Descarga pronósticos archivados por anticipación fija (1–7 días).")
-    parser.add_argument("--station-id", required=True)
+    parser.add_argument("--station-id")
+    parser.add_argument("--location-id")
+    parser.add_argument("--location-kind", choices=("station", "point"), default="station")
     parser.add_argument("--latitude", required=True, type=float)
     parser.add_argument("--longitude", required=True, type=float)
     parser.add_argument("--model", default="ecmwf_ifs025")
@@ -63,6 +68,11 @@ def main():
     args = parser.parse_args()
     if not -90 <= args.latitude <= 90 or not -180 <= args.longitude <= 180:
         parser.error("Coordenadas fuera de rango.")
+    if args.location_kind == "station" and not args.station_id:
+        parser.error("--station-id es obligatorio cuando --location-kind=station.")
+    if args.location_kind == "point" and not args.location_id:
+        parser.error("--location-id es obligatorio cuando --location-kind=point.")
+    reference_id = args.station_id if args.location_kind == "station" else args.location_id
     hourly = ",".join(f"{v}_previous_day{d}" for d in range(1, 8) for v in VARIABLES)
     query = urlencode({"latitude": args.latitude, "longitude": args.longitude, "hourly": hourly,
         "models": args.model, "timezone": "UTC", "past_days": 7, "forecast_days": 1,
@@ -72,12 +82,13 @@ def main():
         with urlopen(request, timeout=45) as response:
             payload = json.loads(response.read().decode("utf-8"))
         retrieved_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
-        rows = build_records(payload, args.station_id, args.latitude, args.longitude, args.model, retrieved_at)
+        rows = build_records(payload, reference_id, args.latitude, args.longitude, args.model, retrieved_at, args.location_kind, args.location_id)
     except Exception as exc:
         print(f"ERROR: no se pudo recuperar el archivo de pronósticos: {exc}", file=sys.stderr)
         return 2
     document = {"schema_version": "1.0.0", "dataset": "open_meteo_previous_runs",
-        "station_reference": {"station_id": args.station_id, "latitude": args.latitude, "longitude": args.longitude},
+        "location_reference": {"location_id": reference_id, "location_kind": args.location_kind,
+            "station_id": args.station_id, "latitude": args.latitude, "longitude": args.longitude},
         "model": args.model, "retrieved_at": retrieved_at, "record_count": len(rows), "records": rows,
         "warning": "Pronósticos de grilla consultados en coordenadas de estación; no son observaciones. El offset de 1–7 días es una anticipación fija, no el timestamp exacto de inicialización del modelo."}
     args.output.parent.mkdir(parents=True, exist_ok=True)
