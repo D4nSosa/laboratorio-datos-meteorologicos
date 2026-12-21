@@ -49,8 +49,16 @@ async function forecast(){
   const modelResults=settled.filter(x=>x.status==='fulfilled').map(x=>x.value);
   const failedModels=settled.map((x,i)=>x.status==='rejected'?models[i]:null).filter(Boolean);
   if(!modelResults.length)throw Error('Ninguno de los tres modelos respondió.');
-  const selectedResult=selectedModel==='best_match'?await requestModel('best_match'):modelResults.find(x=>x.model===selectedModel)?.data||modelResults[0].data;
-  const primary=selectedResult;
+  let primaryModel=selectedModel;
+  let primary;
+  if(selectedModel==='best_match'){
+   try{primary=await requestModel('best_match');}
+   catch(error){primary=modelResults[0].data;primaryModel=modelResults[0].model;}
+  }else{
+   const match=modelResults.find(x=>x.model===selectedModel);
+   primary=match?.data||modelResults[0].data;
+   if(!match)primaryModel=modelResults[0].model;
+  }
   const rows=(primary.daily.time||[]).map((date,i)=>({date,tmax:primary.daily.temperature_2m_max?.[i],tmin:primary.daily.temperature_2m_min?.[i],rain:primary.daily.precipitation_sum?.[i],prob:primary.daily.precipitation_probability_max?.[i],cloud:primary.daily.cloud_cover_mean?.[i],humidity:primary.daily.relative_humidity_2m_mean?.[i],pressure:primary.daily.pressure_msl_mean?.[i],wind:primary.daily.wind_speed_10m_max?.[i],gust:primary.daily.wind_gusts_10m_max?.[i]}));
   table('forecast-table',rows,[['date','Fecha'],['tmax','Máx. °C'],['tmin','Mín. °C'],['rain','Lluvia mm'],['prob','Prob. lluvia %'],['cloud','Nubosidad media %'],['humidity','Humedad media %'],['pressure','Presión hPa'],['wind','Viento máx. km/h'],['gust','Ráfagas km/h']]);
   const h=(primary.hourly.time||[]).slice(0,48).map((time,i)=>({time:time.replace('T',' '),temp:primary.hourly.temperature_2m?.[i],humidity:primary.hourly.relative_humidity_2m?.[i],dew:primary.hourly.dew_point_2m?.[i],rain:primary.hourly.precipitation?.[i],prob:primary.hourly.precipitation_probability?.[i],cloud:primary.hourly.cloud_cover?.[i],pressure:primary.hourly.pressure_msl?.[i],wind:primary.hourly.wind_speed_10m?.[i],direction:primary.hourly.wind_direction_10m?.[i],gust:primary.hourly.wind_gusts_10m?.[i],cape:primary.hourly.cape?.[i]}));
@@ -93,7 +101,7 @@ async function forecast(){
   });
   table('forecast-ensemble-table',ensembleRows,[['date','Fecha'],['rain_mean','Lluvia media ensemble mm'],['rain_range','Rango entre modelos mm'],['rain_normal','Normal diaria 1991–2020 mm'],['rain_anomaly','Anomalía lluvia mm'],['tmax_mean','T. máx. ensemble °C'],['tmax_normal','Normal T. máx. °C'],['tmax_anomaly','Anomalía T. máx. °C'],['model_count','Modelos'],['historical_years','Años históricos']]);
   const totals=models.map(model=>{
-   const daily=[...(modelDaily.get(model)?.values()||[])],sum=daily.map(x=>Number(x.rain)).filter(Number.isFinite),max=daily.map(x=>Number(x.tmax)).filter(Number.isFinite);
+   const daily=[...(modelDaily.get(model)?.values()||[])],sum=daily.map(x=>x.rain).filter(v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))).map(Number),max=daily.map(x=>x.tmax).filter(v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))).map(Number);
    return {model:modelNames[model],rain:sum.length?sum.reduce((a,b)=>a+b,0).toFixed(1):'—',tmax:max.length?(max.reduce((a,b)=>a+b,0)/max.length).toFixed(1):'—'};
   });
   table('forecast-model-comparison',totals,[['model','Modelo'],['rain','Lluvia acumulada 16 días mm'],['tmax','T. máx. media °C']]);
