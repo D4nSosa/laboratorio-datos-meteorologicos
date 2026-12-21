@@ -2,7 +2,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from lnm.historical_sources import load_corrientes_daily, load_era5_annual
+from lnm.historical_sources import (
+    build_archived_historical_catalog, load_corrientes_daily, load_era5_annual
+)
 
 
 class HistoricalSourceAdapterTests(unittest.TestCase):
@@ -23,6 +25,16 @@ class HistoricalSourceAdapterTests(unittest.TestCase):
         self.assertEqual(rows[0]["unit"], "mm")
         self.assertNotIn("station_id", rows[0]["location"])
         self.assertEqual(rows[0]["time_start"], "2026-10-01T03:00:00Z")
+
+    def test_repository_historical_catalog_loads_real_archived_sources(self):
+        root = Path(__file__).resolve().parents[1]
+        catalog = build_archived_historical_catalog(root)
+        sources = {row["source_id"] for row in catalog["records"]}
+        self.assertIn("corrientes_production", sources)
+        self.assertIn("era5", sources)
+        self.assertGreaterEqual(catalog["record_count"], 5000)
+        self.assertTrue(all(row["quality"]["flag"] == "unchecked" for row in catalog["records"]
+                            if row["source_id"] == "corrientes_production"))
 
     def test_era5_is_grid_reanalysis(self):
         with tempfile.TemporaryDirectory() as tmp:
