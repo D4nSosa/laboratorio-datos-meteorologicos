@@ -346,7 +346,7 @@ def run(inventory_path=DEFAULT_INVENTORY, status_path=DEFAULT_STATUS, workers=3,
         "records": observation_records,
         "quality_notice": "Los registros quedan unchecked: el parseo estructural no equivale a control de calidad instrumental.",
     }
-    write_json(ROOT / "research/observations/latest-agroclima.json", observation_snapshot)
+    write_json(ROOT / "docs/datos/agroclima/observaciones-recientes.json", observation_snapshot)
     write_json(inventory_path, inventory)
     write_json(status_path, snapshot)
     return snapshot
