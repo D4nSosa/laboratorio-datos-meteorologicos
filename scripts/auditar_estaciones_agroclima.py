@@ -97,7 +97,7 @@ def classify_freshness(observed_at, now):
 
 
 def _parse_numeric_cell(value: str):
-    cleaned = re.sub(r"[^0-9, .+\\-]", "", value or "").strip().replace(" ", "")
+    cleaned = re.sub(r"[^0-9, .+\-]", "", value or "").strip().replace(" ", "")
     if not cleaned:
         return None
     if "," in cleaned and "." in cleaned:
@@ -113,10 +113,10 @@ def _parse_numeric_cell(value: str):
 
 def extract_table_observations(page: str, station: dict, observed_at, checked_at: datetime):
     """Extract numeric values with explicit units from the provider's recent table."""
-    for table_match in re.finditer(r"<table\\b[^>]*>([\\s\\S]*?)</table>", page, re.I):
+    for table_match in re.finditer(r"<table\b[^>]*>([\s\\S]*?)</table>", page, re.I):
         rows = []
-        for row in re.finditer(r"<tr\\b[^>]*>([\\s\\S]*?)</tr>", table_match.group(1), re.I):
-            cells = [clean_text(cell) for cell in re.findall(r"<t[dh]\\b[^>]*>([\\s\\S]*?)</t[dh]>", row.group(1), re.I)]
+        for row in re.finditer(r"<tr\b[^>]*>([\s\\S]*?)</tr>", table_match.group(1), re.I):
+            cells = [clean_text(cell) for cell in re.findall(r"<t[dh]\b[^>]*>([\s\\S]*?)</t[dh]>", row.group(1), re.I)]
             if cells:
                 rows.append(cells)
         header_index = next((i for i, row in enumerate(rows)
@@ -146,7 +146,7 @@ def extract_table_observations(page: str, station: dict, observed_at, checked_at
         }
         records = []
         for row in rows[header_index + 1:]:
-            if not row or not re.fullmatch(r"\\d{1,2}:\\d{2}", row[0].strip()):
+            if not row or not re.fullmatch(r"\d{1,2}:\d{2}", row[0].strip()):
                 continue
             timestamp = parse_local_datetime(observed_at.strftime("%d-%m-%Y") + " " + row[0].zfill(5))
             if timestamp is None:
