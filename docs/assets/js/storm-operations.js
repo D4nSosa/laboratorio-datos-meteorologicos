@@ -244,7 +244,36 @@ async function loadLiveStations(){
   smnCount=parsed.length;
   smnLiveStations=selectNationalSample(smnLiveStations,12);
   sourceResults.push('SMN: '+smnCount+' estaciones con reporte público');
- }catch(error){sourceResults.push('SMN no disponible: '+error.message);smnLiveStations=[];}
+ }catch(error){
+  try{
+   const snapshot=await fetchJson('datos/smn/observaciones-recientes.json',12000),groups=new Map();
+   (snapshot.records||[]).forEach(record=>{
+    const id=record.location?.station_id,lat=Number(record.location?.latitude),lon=Number(record.location?.longitude);
+    if(!id||!Number.isFinite(lat)||!Number.isFinite(lon))return;
+    if(!groups.has(id))groups.set(id,{station:{station_id:String(id),name:record.location.station_name||String(id),province:record.location.province||null,latitude:lat,longitude:lon,network_id:'smn',availability_status:'unknown',page_url:snapshot.source_url},values:{},time:record.time_start});
+    const group=groups.get(id);
+    if(record.time_start>group.time)group.time=record.time_start;
+    group.values[record.variable]=record.value;
+   });
+   const fallback=[...groups.values()].map(group=>({
+    station:group.station,
+    payload:{ok:true,source_url:snapshot.source_url,latest_observation:{
+     observed_at_local:group.time,
+     temperature_c:group.values.air_temperature??null,
+     humidity_pct:group.values.relative_humidity??null,
+     pressure_hpa:group.values.air_pressure??null,
+     wind_speed_kmh:group.values.wind_speed??null,
+     visibility_km:group.values.visibility??null,
+     rain_mm:null
+    },observations:[]}
+   }));
+   smnLiveStations=fallback.map(x=>x.station);
+   fallback.forEach(({station,payload:reading})=>{readings.set('smn:'+station.station_id,reading);if(!stations.some(s=>s.network_id==='smn'&&String(s.station_id)===String(station.station_id)))stations.push(station);addStationMarker(station);});
+   smnLiveStations=selectNationalSample(smnLiveStations,12);
+   smnCount=fallback.length;
+   sourceResults.push('SMN API no disponible; snapshot local '+smnCount+' estaciones (frescura según hora de observación)');
+  }catch(snapshotError){sourceResults.push('SMN no disponible: '+error.message+'; snapshot: '+snapshotError.message);smnLiveStations=[];}
+ }
  if(base){
   let completed=0,index=0;
   async function worker(){
