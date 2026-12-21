@@ -21,6 +21,7 @@ def query_historical_series(
     end: str,
     station_id: str | None = None,
     observation_kinds: set[str] | None = None,
+    source_ids: set[str] | None = None,
     include_invalid: bool = False,
 ) -> dict:
     """Return canonical records in a UTC interval without inventing values."""
@@ -52,6 +53,8 @@ def query_historical_series(
             continue
         if observation_kinds and record["observation_kind"] not in observation_kinds:
             continue
+        if source_ids and record["source_id"] not in source_ids:
+            continue
         if station_id is not None:
             location = record.get("location") or {}
             if str(location.get("station_id", "")) != str(station_id):
@@ -77,6 +80,7 @@ def query_historical_series(
             "end_utc": end_at.isoformat().replace("+00:00", "Z"),
             "station_id": station_id,
             "observation_kinds": sorted(observation_kinds) if observation_kinds else None,
+            "source_ids": sorted(source_ids) if source_ids else None,
         },
         "status": "records_available" if selected else "no_matching_records",
         "record_count": len(selected),
