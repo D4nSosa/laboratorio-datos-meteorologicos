@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Puntos de referencia para archivar pronósticos multimodelo; no implican observación local.",
+  "models": ["ecmwf_ifs025", "ncep_gfs_seamless", "icon_seamless"],
+  "locations": [
+    {
+      "location_id": "virasoro-reference-grid",
+      "location_kind": "point",
+      "label": "Gobernador Virasoro · punto territorial de referencia",
+      "latitude": -28.536,
+      "longitude": -57.1732,
+      "station_id": null,
+      "note": "Punto de consulta geográfica; no representa una estación meteorológica."
+    },
+    {
+      "location_id": "A872971",
+      "location_kind": "station",
+      "label": "Ituzaingó · estación SIGA-INTA",
+      "latitude": -27.54,
+      "longitude": -56.58,
+      "station_id": "A872971",
+      "note": "Identidad y coordenadas tomadas del catálogo SIGA-INTA archivado. No se asume telemetría actual."
+    }
+  ]
+}
