@@ -108,3 +108,19 @@ Proyecto personal de **DAN SOSA**, desde Gobernador Virasoro, Corrientes, Argent
 Sitio personal: https://dansosa.vercel.app
 
 La licencia MIT de la raíz aplica al código original de este repositorio, no a datos, imágenes, documentos ni materiales de terceros. Cada fuente conserva sus propias condiciones de uso y atribución.
+
+
+## Consulta histórica canónica
+
+Se incorpora una consulta reproducible sobre `research/observations/catalog.json` que conserva cada registro y su procedencia, sin mezclar estaciones con satélite, radar, reanálisis o pronósticos:
+
+```bash
+PYTHONPATH=src python -m lnm.cli historical \
+  --variable precipitation \
+  --start 2026-01-01T00:00:00Z \
+  --end 2026-01-31T23:59:59Z
+```
+
+Para consultar un identificador de estación que ya figure en los registros, agregar `--station-id IDENTIFICADOR_EXISTENTE`. Se puede seleccionar otro catálogo mediante `--path`. La consulta excluye registros inválidos, conserva unidades y banderas de calidad, no interpola huecos y no interpreta una consulta vacía como precipitación cero. Ver [documentación de consulta histórica](docs/consulta-historica-canonica.md).
+
+Esta capacidad consulta los registros presentes en el catálogo; no descarga automáticamente nuevas fuentes ni implica que la cobertura histórica nacional esté completa.
