@@ -18,7 +18,7 @@ class SMNIngestionTests(unittest.TestCase):
             "lat": "-28.536", "lon": "-56.02", "updated": 1797865200,
             "weather": {"temp": 29.2, "humidity": 70, "pressure": 1007.4, "wind_speed": 12, "visibility": 10}
         }]
-        result = module.normalize(payload, datetime(2026, 12, 21, 12, tzinfo=timezone.utc))
+        result = module.normalize(payload, datetime(2026, 12, 21, 15, 5, tzinfo=timezone.utc))
         self.assertEqual(result["station_count"], 1)
         self.assertEqual(result["record_count"], 5)
         self.assertEqual(result["records"][0]["source_id"], "smn")
