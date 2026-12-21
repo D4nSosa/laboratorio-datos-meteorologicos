@@ -37,7 +37,41 @@ async function checkStationFeed(){
    label+' · '+reachable+' fichas accesibles · última observación '+latestLabel+' · snapshot '+Math.max(0,Math.round(age))+' min · calidad unchecked (sin QC independiente).');
  }catch(error){paint('lnm-station-state','error','No disponible',error.message+' · No se muestran datos anteriores como actuales.')}
 }
-async function checkAll(){const button=$('lnm-refresh-status');if(button){button.disabled=true;button.textContent='Actualizando…'}if($('lnm-last-check'))$('lnm-last-check').textContent='Comprobación iniciada · '+new Date().toLocaleString('es-AR');await Promise.all([checkWeather(),checkRadar(),checkSatellite(),checkStationFeed()]);if($('lnm-last-check'))$('lnm-last-check').textContent='Última comprobación · '+new Date().toLocaleString('es-AR');if(button){button.disabled=false;button.textContent='↻ Actualizar estado'}}
+async function checkNetworkCatalogs(){
+ paint('lnm-network-state','loading','Leyendo catálogos…','INTA-SIGA y AgroClima · metadatos nacionales');
+ try{
+  const [sigaResponse,agroResponse]=await Promise.all([
+   timedFetch('datos/siga/estaciones.json'),
+   timedFetch('datos/agroclima/estaciones.json')
+  ]);
+  const [siga,agro]=await Promise.all([sigaResponse.json(),agroResponse.json()]);
+  const sigaRows=Array.isArray(siga.stations)?siga.stations:[];
+  const agroRows=Array.isArray(agro.stations)?agro.stations:[];
+  if(!sigaRows.length&&!agroRows.length)throw Error('Los catálogos no contienen estaciones');
+  const date=[siga.generated_at_utc,agro.generated_at_utc].filter(Boolean).sort().pop()||'fecha no declarada';
+  paint('lnm-network-state','ok',(sigaRows.length+agroRows.length)+' fichas', 'INTA-SIGA: '+sigaRows.length+' · AgroClima: '+agroRows.length+' · actualización más reciente: '+date+'. Son inventarios; la telemetría se verifica por consulta individual y no se infiere del catálogo.');
+ }catch(error){paint('lnm-network-state','error','Catálogos no disponibles',error.message+' · No se altera ni se reconstruye el inventario local.')}
+}
+async function checkOfficialAlerts(){
+ paint('lnm-alert-state','loading','Consultando snapshot…','Servicio Meteorológico Nacional · CAP/RSS');
+ try{
+  const response=await timedFetch('datos/alertas/actuales.json'),payload=await response.json();
+  if(payload.status==='pending_first_ingestion'||!payload.last_checked_at){
+   paint('lnm-alert-state','error','Ingesta pendiente','Todavía no hay una consulta CAP confirmada. El estado de alertas es desconocido; verificá el sitio oficial del SMN.');
+   return;
+  }
+  if(payload.status==='unavailable'){
+   paint('lnm-alert-state','error','Fuente no disponible','La última consulta no pudo confirmar el estado de alertas. No se interpreta como cero alertas.');
+   return;
+  }
+  const checked=new Date(payload.last_checked_at),age=(Date.now()-checked.getTime())/60000;
+  if(!Number.isFinite(checked.getTime())||age< -5)throw Error('La fecha de consulta no es válida');
+  const active=Number(payload.active_count||0),fresh=age<=60;
+  paint('lnm-alert-state',fresh?'ok':'error',active+' alertas · '+(fresh?'consulta reciente':'consulta demorada'),
+   'Última consulta '+checked.toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Argentina/Cordoba'})+' · '+Math.max(0,Math.round(age))+' min. Fuente oficial SMN; no son alertas generadas por el Laboratorio.');
+ }catch(error){paint('lnm-alert-state','error','No disponible',error.message+' · Consultá el sistema oficial del SMN.')}
+}
+async function checkAll(){const button=$('lnm-refresh-status');if(button){button.disabled=true;button.textContent='Actualizando…'}if($('lnm-last-check'))$('lnm-last-check').textContent='Comprobación iniciada · '+new Date().toLocaleString('es-AR');await Promise.all([checkWeather(),checkRadar(),checkSatellite(),checkStationFeed(),checkNetworkCatalogs(),checkOfficialAlerts()]);if($('lnm-last-check'))$('lnm-last-check').textContent='Última comprobación · '+new Date().toLocaleString('es-AR');if(button){button.disabled=false;button.textContent='↻ Actualizar estado'}}
 async function init(){if(!$('lnm-center'))return;try{const response=await timedFetch('datos/catalogo-fuentes.json');renderSources(await response.json())}catch(error){if($('lnm-source-grid'))$('lnm-source-grid').innerHTML='<p class="empty">No se pudo cargar el catálogo: '+esc(error.message)+'.</p>';if($('lnm-catalog-status'))$('lnm-catalog-status').textContent='Catálogo no disponible'}const button=$('lnm-refresh-status');if(button)button.addEventListener('click',checkAll);checkAll();setInterval(checkAll,10*60*1000)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
