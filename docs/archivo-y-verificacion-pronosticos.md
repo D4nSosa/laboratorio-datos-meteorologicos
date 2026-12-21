@@ -32,3 +32,10 @@ python scripts/evaluar_pronosticos_archivados.py
 ```
 
 La CI valida código y pruebas. La operación programada y la evaluación real requieren workflows activos en `main`, conectividad a proveedores y pares observacionales elegibles.
+
+
+## Pronóstico experimental por analogías históricas
+
+La interfaz incorpora un segundo enfoque, independiente del pronóstico numérico: compara los últimos siete días del estado atmosférico modelado por Open-Meteo con ventanas históricas de ERA5 (1991–2020), selecciona hasta 30 situaciones análogas y resume la precipitación y temperatura de los siete días posteriores mediante mediana, percentiles 10–90 y frecuencia de precipitación diaria igual o superior a 1 mm.
+
+El resultado se contrasta día a día con el pronóstico numérico seleccionado. La condición inicial reciente proviene de Open-Meteo, no de una estación de superficie. Los análogos son reanálisis históricos, no observaciones independientes. El método es experimental: todavía no se publica como pronóstico validado ni se recomienda para decisiones críticas. Antes de elevar su estado se requiere backtesting temporal fuera de muestra, comparación contra climatología simple y modelos numéricos, y evaluación de sesgo, MAE, RMSE, Brier score y calibración de probabilidades por horizonte y región.
