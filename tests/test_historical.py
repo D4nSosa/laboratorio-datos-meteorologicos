@@ -58,6 +58,15 @@ class HistoricalSeriesTests(unittest.TestCase):
             query_historical_series(self.catalog, variable="precipitation",
                                     start="2026-12-21T10:00:00Z", end="2026-12-20T13:00:00Z")
 
+    def test_source_and_kind_filters_keep_evidence_separate(self):
+        result = query_historical_series(
+            self.catalog, variable="precipitation",
+            start="2026-12-20T10:00:00Z", end="2026-12-20T13:00:00Z",
+            observation_kinds={"satellite_estimate"}, source_ids={"verified-network"},
+        )
+        self.assertEqual(result["record_count"], 1)
+        self.assertEqual(result["records"][0]["observation_kind"], "satellite_estimate")
+
     def test_empty_result_is_explicit_not_zero_precipitation(self):
         result = query_historical_series(
             self.catalog, variable="relative_humidity",
