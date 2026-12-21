@@ -19,7 +19,9 @@ def evaluate(archive_path: Path, output_path: Path) -> dict:
     canonical = json.loads(canonical_path.read_text(encoding="utf-8")) if canonical_path.exists() else {"records": []}
     live_path = ROOT / "docs/datos/agroclima/observaciones-recientes.json"
     live = json.loads(live_path.read_text(encoding="utf-8")) if live_path.exists() else {"records": []}
-    observations = list(canonical.get("records", [])) + list(live.get("records", []))
+    smn_path = ROOT / "docs/datos/smn/observaciones-recientes.json"
+    smn = json.loads(smn_path.read_text(encoding="utf-8")) if smn_path.exists() else {"records": []}
+    observations = list(canonical.get("records", [])) + list(live.get("records", [])) + list(smn.get("records", []))
     result = verify_forecasts(archive.get("records", []), observations)
     report = {
         **result,
@@ -28,6 +30,7 @@ def evaluate(archive_path: Path, output_path: Path) -> dict:
         "observation_catalogs": {
             "canonical_research_records": len(canonical.get("records", [])),
             "latest_agroclima_records": len(live.get("records", [])),
+            "latest_smn_records": len(smn.get("records", [])),
         },
         "message": (
             "Hay pares elegibles; consultar métricas por modelo, variable y anticipación."

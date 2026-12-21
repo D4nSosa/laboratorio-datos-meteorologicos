@@ -119,6 +119,11 @@ def build_archived_historical_catalog(root: Path) -> dict:
     canonical_path = root / "research/observations/catalog.json"
     existing = json.loads(canonical_path.read_text(encoding="utf-8")) if canonical_path.exists() else {"records": []}
     records = list(existing.get("records", [])) if isinstance(existing, dict) else []
+    smn_path = root / "docs/datos/smn/observaciones-recientes.json"
+    if smn_path.exists():
+        smn = json.loads(smn_path.read_text(encoding="utf-8"))
+        if isinstance(smn, dict) and isinstance(smn.get("records"), list):
+            records.extend(smn["records"])
     recent_path = root / "docs/datos/agroclima/observaciones-recientes.json"
     if recent_path.exists():
         recent = json.loads(recent_path.read_text(encoding="utf-8"))
@@ -135,6 +140,7 @@ def build_archived_historical_catalog(root: Path) -> dict:
         "record_count": len(unique),
         "records": list(unique.values()),
         "source_adapters": [
+            {"source_id": "smn", "status": "loaded_if_snapshot_exists", "record_semantics": "official current-weather station reports; quality remains unchecked"},
             {"source_id": "agroclima", "status": "loaded_if_snapshot_exists", "record_semantics": "published station table values; quality remains unchecked"},
             {"source_id": "corrientes_production", "status": "loaded", "record_semantics": "regional reported daily rainfall; not a point station"},
             {"source_id": "era5", "status": "loaded", "record_semantics": "annual reanalysis at ERA5 grid cell; not a station observation"},

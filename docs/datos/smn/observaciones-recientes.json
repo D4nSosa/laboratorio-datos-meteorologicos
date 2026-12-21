@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0.0",
+  "source_id": "smn",
+  "source_url": "https://ws.smn.gob.ar/map_items/weather",
+  "generated_at_utc": null,
+  "status": "pending_first_ingestion",
+  "station_count": 0,
+  "record_count": 0,
+  "records": [],
+  "skipped": {},
+  "quality_notice": "La primera ingesta automática aún no se ejecutó. Los reportes futuros se conservarán como unchecked hasta evaluación independiente."
+}
