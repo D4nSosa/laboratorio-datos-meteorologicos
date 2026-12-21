@@ -13,6 +13,7 @@ from .catalog import (
     validate_source_catalog,
 )
 from .coverage import build_coverage_snapshot
+from .historical import query_historical_series
 from .observations import validate_observation_catalog
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -28,10 +29,14 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "target",
-        choices=("sources", "events", "phenomena", "observations", "coverage"),
+        choices=("sources", "events", "phenomena", "observations", "coverage", "historical"),
         help="Catálogo o reporte a procesar",
     )
     parser.add_argument("--path", help="Ruta alternativa al catálogo JSON")
+    parser.add_argument("--variable", help="Variable canónica para consultas históricas")
+    parser.add_argument("--start", help="Inicio ISO-8601 con zona horaria")
+    parser.add_argument("--end", help="Fin ISO-8601 con zona horaria")
+    parser.add_argument("--station-id", help="Identificador exacto de estación, sin modificar el inventario")
     args = parser.parse_args(argv)
 
     defaults = {
@@ -41,6 +46,17 @@ def main(argv: list[str] | None = None) -> int:
         "observations": DEFAULT_OBSERVATIONS,
     }
     try:
+        if args.target == "historical":
+            if not args.variable or not args.start or not args.end:
+                parser.error("historical requiere --variable, --start y --end.")
+            catalog = load_json(Path(args.path) if args.path else DEFAULT_OBSERVATIONS)
+            report = query_historical_series(
+                catalog, variable=args.variable, start=args.start, end=args.end,
+                station_id=args.station_id,
+            )
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+            return 0
+
         if args.target == "coverage":
             report = build_coverage_snapshot(
                 load_json(ROOT / "docs/datos/redes-estaciones.json"),
