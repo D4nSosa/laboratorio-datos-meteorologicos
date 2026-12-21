@@ -14,6 +14,7 @@ from .catalog import (
 )
 from .coverage import build_coverage_snapshot
 from .historical import query_historical_series
+from .historical_sources import build_archived_historical_catalog
 from .observations import validate_observation_catalog
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -49,7 +50,11 @@ def main(argv: list[str] | None = None) -> int:
         if args.target == "historical":
             if not args.variable or not args.start or not args.end:
                 parser.error("historical requiere --variable, --start y --end.")
-            catalog = load_json(Path(args.path) if args.path else DEFAULT_OBSERVATIONS)
+            catalog = (
+                load_json(Path(args.path))
+                if args.path
+                else build_archived_historical_catalog(ROOT)
+            )
             report = query_historical_series(
                 catalog, variable=args.variable, start=args.start, end=args.end,
                 station_id=args.station_id,
