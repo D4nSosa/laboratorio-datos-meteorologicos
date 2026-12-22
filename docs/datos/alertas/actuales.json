@@ -1,224 +1,20 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-22T03:31:01Z",
+  "generated_at": "2026-12-22T10:49:16Z",
   "source": "Servicio Meteorológico Nacional · CAP/RSS oficial",
   "feeds": {
     "alertas": "https://ssl.smn.gob.ar/CAP/AR.php",
     "avisos_corto_plazo": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/rss_acpCAP.xml"
   },
   "status": "ok",
-  "last_checked_at": "2026-12-22T03:31:01Z",
+  "last_checked_at": "2026-12-22T10:49:16Z",
   "errors": [],
-  "active_count": 8,
+  "active_count": 6,
   "alerts": [
     {
-      "identifier": "urn:oid:2.49.0.1.32.0.2026.12.22.03.21.00",
+      "identifier": "urn:oid:2.49.0.1.32.0.2026.12.22.10.40.00",
       "sender": "smn@smn.gov.ar",
-      "sent": "2026-12-22T03:21:00-03:00",
-      "status": "Actual",
-      "message_type": "Alert",
-      "feed_type": "avisos_corto_plazo",
-      "event": "TORMENTAS FUERTES",
-      "headline": "AVISO NARANJA POR TORMENTAS FUERTES CON LLUVIAS INTENSAS, RAFAGAS Y OCASIONAL CAIDA DE GRANIZO",
-      "description": "TORMENTAS FUERTES CON LLUVIAS INTENSAS, RAFAGAS Y OCASIONAL CAIDA DE GRANIZO",
-      "instruction": "Retirá o asegurá objetos que puedan ser arrojados por el viento. Cerrá y alejate de puertas y ventanas. No te refugies debajo de marquesinas, carteles publicitarios, árboles o postes. Permanecé en construcciones cerradas como casas, escuelas o edificios públicos. Desconectá los electrodomésticos y cortá el suministro eléctrico si ingresa agua. Alejate de zonas inundables y no ingreses en calles anegadas. Mantenete alejado de artefactos eléctricos y evitá el uso de teléfonos con cable. Si estás al aire libre, buscá refugio inmediato en un edificio, casa o vehículo cerrado. Para minimizar el riesgo de ser alcanzado por un rayo, no permanezcas en playas, ríos, lagunas o piletas.",
-      "severity": "Severe",
-      "urgency": "Immediate",
-      "certainty": "Observed",
-      "effective": null,
-      "onset": null,
-      "expires": "2026-12-22T05:21:00-03:00",
-      "areas": [
-        {
-          "description": "CORDOBA: CALAMUCHITA - JUAREZ CELMAN - RIO CUARTO - SAN JAVIER. SAN LUIS: AYACUCHO - BELGRANO - CHACABUCO - JUNIN - LDOR GRAL SAN MARTIN.",
-          "polygon": [
-            "-32.18,-66.48 -32.58,-66.46 -32.57,-65.74 -32.50,-65.07 -33.44,-64.72 -33.71,-64.26 -33.59,-63.92 -33.26,-63.91 -33.20,-63.92 -32.78,-64.40 -32.04,-64.68 -31.99,-65.08 -32.11,-65.21 -32.18,-66.48"
-          ],
-          "circle": [],
-          "geocodes": []
-        }
-      ],
-      "area_descriptions": [
-        "CORDOBA: CALAMUCHITA - JUAREZ CELMAN - RIO CUARTO - SAN JAVIER. SAN LUIS: AYACUCHO - BELGRANO - CHACABUCO - JUNIN - LDOR GRAL SAN MARTIN."
-      ],
-      "cap_url": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_22_0321_cap_es.xml",
-      "content_hash": "2dfea31ee4ef4f7b1ba428e3aecbd9f1540ad3ae35194b3fe6573cb1e8988c1b",
-      "active": true
-    },
-    {
-      "identifier": "urn:oid:2.49.0.1.32.0.2026.12.22.03.17.00",
-      "sender": "smn@smn.gov.ar",
-      "sent": "2026-12-22T03:17:00-03:00",
-      "status": "Actual",
-      "message_type": "Alert",
-      "feed_type": "avisos_corto_plazo",
-      "event": "TORMENTAS FUERTES",
-      "headline": "AVISO NARANJA POR TORMENTAS FUERTES CON LLUVIAS INTENSAS, RAFAGAS Y CAIDA DE GRANIZO",
-      "description": "TORMENTAS FUERTES CON LLUVIAS INTENSAS, RAFAGAS Y CAIDA DE GRANIZO",
-      "instruction": "Retirá o asegurá objetos que puedan ser arrojados por el viento. Cerrá y alejate de puertas y ventanas. No te refugies debajo de marquesinas, carteles publicitarios, árboles o postes. Permanecé en construcciones cerradas como casas, escuelas o edificios públicos. Desconectá los electrodomésticos y cortá el suministro eléctrico si ingresa agua. Alejate de zonas inundables y no ingreses en calles anegadas. Mantenete alejado de artefactos eléctricos y evitá el uso de teléfonos con cable. Si estás al aire libre, buscá refugio inmediato en un edificio, casa o vehículo cerrado. Para minimizar el riesgo de ser alcanzado por un rayo, no permanezcas en playas, ríos, lagunas o piletas.",
-      "severity": "Severe",
-      "urgency": "Immediate",
-      "certainty": "Observed",
-      "effective": null,
-      "onset": null,
-      "expires": "2026-12-22T05:17:00-03:00",
-      "areas": [
-        {
-          "description": "CORDOBA: CALAMUCHITA - CORDOBA - PUNILLA - RIO PRIMERO - RIO SEGUNDO - SAN ALBERTO - SANTA MARIA - TERCERO ARRIBA.",
-          "polygon": [
-            "-32.02,-64.68 -31.58,-64.77 -31.45,-64.08 -31.56,-63.77 -32.02,-63.87 -32.02,-64.68"
-          ],
-          "circle": [],
-          "geocodes": []
-        }
-      ],
-      "area_descriptions": [
-        "CORDOBA: CALAMUCHITA - CORDOBA - PUNILLA - RIO PRIMERO - RIO SEGUNDO - SAN ALBERTO - SANTA MARIA - TERCERO ARRIBA."
-      ],
-      "cap_url": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_22_0317_cap_es.xml",
-      "content_hash": "d60df98b50f20f9cb4d4d8878f3c88bcbfc0842c3fd1929e7bac2aa2a19c2759",
-      "active": true
-    },
-    {
-      "identifier": "urn:oid:2.49.0.1.32.0.2026.12.22.02.51.00",
-      "sender": "smn@smn.gov.ar",
-      "sent": "2026-12-22T02:51:00-03:00",
-      "status": "Actual",
-      "message_type": "Alert",
-      "feed_type": "avisos_corto_plazo",
-      "event": "TORMENTAS FUERTES",
-      "headline": "AVISO NARANJA POR TORMENTAS FUERTES CON LLUVIAS INTENSAS, RAFAGAS Y OCASIONAL CAIDA DE GRANIZO",
-      "description": "TORMENTAS FUERTES CON LLUVIAS INTENSAS, RAFAGAS Y OCASIONAL CAIDA DE GRANIZO",
-      "instruction": "Retirá o asegurá objetos que puedan ser arrojados por el viento. Cerrá y alejate de puertas y ventanas. No te refugies debajo de marquesinas, carteles publicitarios, árboles o postes. Permanecé en construcciones cerradas como casas, escuelas o edificios públicos. Desconectá los electrodomésticos y cortá el suministro eléctrico si ingresa agua. Alejate de zonas inundables y no ingreses en calles anegadas. Mantenete alejado de artefactos eléctricos y evitá el uso de teléfonos con cable. Si estás al aire libre, buscá refugio inmediato en un edificio, casa o vehículo cerrado. Para minimizar el riesgo de ser alcanzado por un rayo, no permanezcas en playas, ríos, lagunas o piletas.",
-      "severity": "Severe",
-      "urgency": "Immediate",
-      "certainty": "Observed",
-      "effective": null,
-      "onset": null,
-      "expires": "2026-12-22T04:51:00-03:00",
-      "areas": [
-        {
-          "description": "LA RIOJA: GRAL SAN MARTIN. CORDOBA: CALAMUCHITA - CRUZ DEL EJE - POCHO - SAN ALBERTO - SAN JAVIER - SANTA MARIA. SAN LUIS: AYACUCHO - JUNIN.",
-          "polygon": [
-            "-31.92,-66.02 -31.57,-66.07 -31.32,-64.83 -32.01,-64.71 -31.92,-66.02"
-          ],
-          "circle": [],
-          "geocodes": []
-        }
-      ],
-      "area_descriptions": [
-        "LA RIOJA: GRAL SAN MARTIN. CORDOBA: CALAMUCHITA - CRUZ DEL EJE - POCHO - SAN ALBERTO - SAN JAVIER - SANTA MARIA. SAN LUIS: AYACUCHO - JUNIN."
-      ],
-      "cap_url": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_22_0251_cap_es.xml",
-      "content_hash": "e7efe70ef22315d6c1b3300b07610e3de556a06c2f876c44f5d3ffb87e46c37f",
-      "active": true
-    },
-    {
-      "identifier": "urn:oid:2.49.0.1.32.0.2026.12.22.02.45.00",
-      "sender": "smn@smn.gov.ar",
-      "sent": "2026-12-22T02:45:00-03:00",
-      "status": "Actual",
-      "message_type": "Alert",
-      "feed_type": "avisos_corto_plazo",
-      "event": "TORMENTAS FUERTES",
-      "headline": "AVISO NARANJA POR TORMENTAS FUERTES CON LLUVIAS INTENSAS, RAFAGAS Y OCASIONAL CAIDA DE GRANIZO",
-      "description": "TORMENTAS FUERTES CON LLUVIAS INTENSAS, RAFAGAS Y OCASIONAL CAIDA DE GRANIZO",
-      "instruction": "Retirá o asegurá objetos que puedan ser arrojados por el viento. Cerrá y alejate de puertas y ventanas. No te refugies debajo de marquesinas, carteles publicitarios, árboles o postes. Permanecé en construcciones cerradas como casas, escuelas o edificios públicos. Desconectá los electrodomésticos y cortá el suministro eléctrico si ingresa agua. Alejate de zonas inundables y no ingreses en calles anegadas. Mantenete alejado de artefactos eléctricos y evitá el uso de teléfonos con cable. Si estás al aire libre, buscá refugio inmediato en un edificio, casa o vehículo cerrado. Para minimizar el riesgo de ser alcanzado por un rayo, no permanezcas en playas, ríos, lagunas o piletas.",
-      "severity": "Severe",
-      "urgency": "Immediate",
-      "certainty": "Observed",
-      "effective": null,
-      "onset": null,
-      "expires": "2026-12-22T04:45:00-03:00",
-      "areas": [
-        {
-          "description": "SANTA FE: CASTELLANOS - LA CAPITAL - LAS COLONIAS - SAN CRISTOBAL - SAN JUSTO. CORDOBA: RIO PRIMERO - SAN JUSTO - TULUMBA.",
-          "polygon": [
-            "-30.79,-60.35 -31.22,-60.66 -31.58,-62.25 -31.91,-62.27 -31.56,-63.18 -30.36,-62.81 -30.79,-60.35"
-          ],
-          "circle": [],
-          "geocodes": []
-        }
-      ],
-      "area_descriptions": [
-        "SANTA FE: CASTELLANOS - LA CAPITAL - LAS COLONIAS - SAN CRISTOBAL - SAN JUSTO. CORDOBA: RIO PRIMERO - SAN JUSTO - TULUMBA."
-      ],
-      "cap_url": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_22_0245_cap_es.xml",
-      "content_hash": "d8020859c4649ac2b85d8dd6efb20c8916c30a8ea3079988836f8e924e16e0fd",
-      "active": true
-    },
-    {
-      "identifier": "urn:oid:2.49.0.1.32.0.2026.12.22.02.32.00",
-      "sender": "smn@smn.gov.ar",
-      "sent": "2026-12-22T02:32:00-03:00",
-      "status": "Actual",
-      "message_type": "Alert",
-      "feed_type": "avisos_corto_plazo",
-      "event": "TORMENTAS FUERTES",
-      "headline": "AVISO NARANJA POR TORMENTAS FUERTES CON LLUVIAS INTENSAS, RAFAGAS Y OCASIONAL CAIDA DE GRANIZO",
-      "description": "TORMENTAS FUERTES CON LLUVIAS INTENSAS, RAFAGAS Y OCASIONAL CAIDA DE GRANIZO",
-      "instruction": "Retirá o asegurá objetos que puedan ser arrojados por el viento. Cerrá y alejate de puertas y ventanas. No te refugies debajo de marquesinas, carteles publicitarios, árboles o postes. Permanecé en construcciones cerradas como casas, escuelas o edificios públicos. Desconectá los electrodomésticos y cortá el suministro eléctrico si ingresa agua. Alejate de zonas inundables y no ingreses en calles anegadas. Mantenete alejado de artefactos eléctricos y evitá el uso de teléfonos con cable. Si estás al aire libre, buscá refugio inmediato en un edificio, casa o vehículo cerrado. Para minimizar el riesgo de ser alcanzado por un rayo, no permanezcas en playas, ríos, lagunas o piletas.",
-      "severity": "Severe",
-      "urgency": "Immediate",
-      "certainty": "Observed",
-      "effective": null,
-      "onset": null,
-      "expires": "2026-12-22T04:32:00-03:00",
-      "areas": [
-        {
-          "description": "CORDOBA: GRAL SAN MARTIN - JUAREZ CELMAN - RIO CUARTO - TERCERO ARRIBA - UNION.",
-          "polygon": [
-            "-32.26,-63.00 -32.78,-64.37 -33.25,-63.82 -32.44,-62.39 -32.26,-63.00"
-          ],
-          "circle": [],
-          "geocodes": []
-        }
-      ],
-      "area_descriptions": [
-        "CORDOBA: GRAL SAN MARTIN - JUAREZ CELMAN - RIO CUARTO - TERCERO ARRIBA - UNION."
-      ],
-      "cap_url": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_22_0232_cap_es.xml",
-      "content_hash": "73ab4770697347e641ce02ae8a2bea2870628bb7d213c1852287e3c33a433e56",
-      "active": true
-    },
-    {
-      "identifier": "urn:oid:2.49.0.1.32.0.2026.12.22.02.10.00",
-      "sender": "smn@smn.gov.ar",
-      "sent": "2026-12-22T02:10:00-03:00",
-      "status": "Actual",
-      "message_type": "Alert",
-      "feed_type": "avisos_corto_plazo",
-      "event": "TORMENTAS FUERTES",
-      "headline": "AVISO NARANJA POR TORMENTAS FUERTES CON LLUVIAS INTENSAS, RAFAGAS Y OCASIONAL CAIDA DE GRANIZO",
-      "description": "TORMENTAS FUERTES CON LLUVIAS INTENSAS, RAFAGAS Y OCASIONAL CAIDA DE GRANIZO",
-      "instruction": "Retirá o asegurá objetos que puedan ser arrojados por el viento. Cerrá y alejate de puertas y ventanas. No te refugies debajo de marquesinas, carteles publicitarios, árboles o postes. Permanecé en construcciones cerradas como casas, escuelas o edificios públicos. Desconectá los electrodomésticos y cortá el suministro eléctrico si ingresa agua. Alejate de zonas inundables y no ingreses en calles anegadas. Mantenete alejado de artefactos eléctricos y evitá el uso de teléfonos con cable. Si estás al aire libre, buscá refugio inmediato en un edificio, casa o vehículo cerrado. Para minimizar el riesgo de ser alcanzado por un rayo, no permanezcas en playas, ríos, lagunas o piletas.",
-      "severity": "Severe",
-      "urgency": "Immediate",
-      "certainty": "Observed",
-      "effective": null,
-      "onset": null,
-      "expires": "2026-12-22T04:10:00-03:00",
-      "areas": [
-        {
-          "description": "CORDOBA: RIO CUARTO. SAN LUIS: CHACABUCO - GRAL PEDERNERA - LDOR GRAL SAN MARTIN.",
-          "polygon": [
-            "-32.52,-65.07 -32.62,-65.95 -32.85,-65.77 -32.91,-65.57 -33.55,-65.57 -33.40,-64.75 -32.52,-65.07"
-          ],
-          "circle": [],
-          "geocodes": []
-        }
-      ],
-      "area_descriptions": [
-        "CORDOBA: RIO CUARTO. SAN LUIS: CHACABUCO - GRAL PEDERNERA - LDOR GRAL SAN MARTIN."
-      ],
-      "cap_url": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_22_0210_cap_es.xml",
-      "content_hash": "2d6b3e31817acf3539e5934485da88bd8db7dd354ea4521d2b20724ce70b6a62",
-      "active": true
-    },
-    {
-      "identifier": "urn:oid:2.49.0.1.32.0.2026.12.22.01.52.00",
-      "sender": "smn@smn.gov.ar",
-      "sent": "2026-12-22T01:52:00-03:00",
+      "sent": "2026-12-22T10:40:00-03:00",
       "status": "Actual",
       "message_type": "Alert",
       "feed_type": "avisos_corto_plazo",
@@ -231,28 +27,28 @@
       "certainty": "Observed",
       "effective": null,
       "onset": null,
-      "expires": "2026-12-22T03:52:00-03:00",
+      "expires": "2026-12-22T11:40:00-03:00",
       "areas": [
         {
-          "description": "ENTRE RIOS: COLON - CONCEPCION DEL URURGUAY - FEDERAL - LA PAZ - NOGOYA - PARANA - SAN SALVADOR - TALA - VILLAGUAY.",
+          "description": "SANTIAGO DEL ESTERO: RIVADAVIA. SANTA FE: SAN CRISTOBAL. CORDOBA: SAN JUSTO - TULUMBA.",
           "polygon": [
-            "-32.27,-59.96 -31.37,-59.92 -31.37,-58.60 -31.94,-58.59 -32.25,-58.63 -32.24,-59.19 -32.27,-59.96"
+            "-30.75,-62.20 -30.38,-62.54 -30.29,-62.24 -30.72,-61.85 -30.75,-62.20"
           ],
           "circle": [],
           "geocodes": []
         }
       ],
       "area_descriptions": [
-        "ENTRE RIOS: COLON - CONCEPCION DEL URURGUAY - FEDERAL - LA PAZ - NOGOYA - PARANA - SAN SALVADOR - TALA - VILLAGUAY."
+        "SANTIAGO DEL ESTERO: RIVADAVIA. SANTA FE: SAN CRISTOBAL. CORDOBA: SAN JUSTO - TULUMBA."
       ],
-      "cap_url": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_22_0152_cap_es.xml",
-      "content_hash": "bcf2d357c14d6b2fe52a93938abe9b66d72a9929ce1c8063e8a286dc70668040",
+      "cap_url": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_22_1040_cap_es.xml",
+      "content_hash": "72a0e9bf2262dd8fcfd42ce41f411e21f5c5c149ad47e853263e4f4c9380a808",
       "active": true
     },
     {
-      "identifier": "urn:oid:2.49.0.1.32.0.2026.12.22.01.43.00",
+      "identifier": "urn:oid:2.49.0.1.32.0.2026.12.22.10.04.00",
       "sender": "smn@smn.gov.ar",
-      "sent": "2026-12-22T01:43:00-03:00",
+      "sent": "2026-12-22T10:04:00-03:00",
       "status": "Actual",
       "message_type": "Alert",
       "feed_type": "avisos_corto_plazo",
@@ -265,22 +61,158 @@
       "certainty": "Observed",
       "effective": null,
       "onset": null,
-      "expires": "2026-12-22T03:43:00-03:00",
+      "expires": "2026-12-22T12:04:00-03:00",
       "areas": [
         {
-          "description": "SANTA FE: GARAY - LAS COLONIAS - SAN CRISTOBAL - SAN JAVIER - SAN JUSTO - VERA. CORRIENTES: ESQUINA - GOYA - SAUCE. ENTRE RIOS: FEDERAL - LA PAZ - S.  J.  DE FELICIANO.",
+          "description": "SANTIAGO DEL ESTERO: RIVADAVIA. SANTA FE: 9 DE JULIO - CASTELLANOS - GRAL OBLIGADO - LAS COLONIAS - SAN CRISTOBAL - SAN JAVIER - SAN JUSTO - VERA. CORDOBA: SAN JUSTO.",
           "polygon": [
-            "-30.58,-61.58 -29.80,-61.06 -29.98,-59.57 -30.42,-58.54 -31.17,-59.02 -30.79,-60.11 -30.58,-61.58"
+            "-30.33,-62.31 -28.95,-60.35 -29.24,-59.69 -30.09,-59.75 -30.90,-61.69 -30.33,-62.31"
           ],
           "circle": [],
           "geocodes": []
         }
       ],
       "area_descriptions": [
-        "SANTA FE: GARAY - LAS COLONIAS - SAN CRISTOBAL - SAN JAVIER - SAN JUSTO - VERA. CORRIENTES: ESQUINA - GOYA - SAUCE. ENTRE RIOS: FEDERAL - LA PAZ - S.  J.  DE FELICIANO."
+        "SANTIAGO DEL ESTERO: RIVADAVIA. SANTA FE: 9 DE JULIO - CASTELLANOS - GRAL OBLIGADO - LAS COLONIAS - SAN CRISTOBAL - SAN JAVIER - SAN JUSTO - VERA. CORDOBA: SAN JUSTO."
       ],
-      "cap_url": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_22_0143_cap_es.xml",
-      "content_hash": "e3703736a48181b34ec2a729699737c3160e74ec1c30ef063525fe0e6a8a3ec4",
+      "cap_url": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_22_1004_cap_es.xml",
+      "content_hash": "5f4a04e27448b377dd2246a9566e865c9ba1f4777cb6b9e18c85a0139d91a068",
+      "active": true
+    },
+    {
+      "identifier": "urn:oid:2.49.0.1.32.0.2026.12.22.09.55.00",
+      "sender": "smn@smn.gov.ar",
+      "sent": "2026-12-22T09:55:00-03:00",
+      "status": "Actual",
+      "message_type": "Alert",
+      "feed_type": "avisos_corto_plazo",
+      "event": "TORMENTAS SEVERAS",
+      "headline": "AVISO NARANJA POR TORMENTAS SEVERAS CON LLUVIAS INTENSAS, RAFAGAS Y CAIDA DE GRANIZO",
+      "description": "TORMENTAS SEVERAS CON LLUVIAS INTENSAS, RAFAGAS Y CAIDA DE GRANIZO",
+      "instruction": "Seguí las instrucciones de las autoridades locales. La calma es fundamental en estas situaciones. Permanecé en construcciones cerradas como casas, escuelas o edificios públicos. Evitá circular por calles inundadas o afectadas. Retirá o asegurá objetos que puedan ser arrastrados por el viento. No te refugies debajo de marquesinas, carteles publicitarios, árboles o postes. Mantenete alejado de artefactos eléctricos y evitá el uso de teléfonos con cable. Si estás al aire libre, buscá refugio inmediato en un edificio, casa o vehículo cerrado. Para minimizar el riesgo de ser alcanzado por un rayo, no permanezcas en playas, ríos, lagunas o piletas.",
+      "severity": "Severe",
+      "urgency": "Immediate",
+      "certainty": "Observed",
+      "effective": null,
+      "onset": null,
+      "expires": "2026-12-22T11:55:00-03:00",
+      "areas": [
+        {
+          "description": "SANTA FE: GRAL OBLIGADO - VERA. CORRIENTES: BELLA VISTA - CONCEPCION - CURUZU CUATIA - GOYA - LAVALLE - MERCEDES - SALADAS - SAN ROQUE.",
+          "polygon": [
+            "-29.46,-59.20 -28.93,-60.33 -28.20,-59.27 -28.75,-57.97 -29.46,-59.20"
+          ],
+          "circle": [],
+          "geocodes": []
+        }
+      ],
+      "area_descriptions": [
+        "SANTA FE: GRAL OBLIGADO - VERA. CORRIENTES: BELLA VISTA - CONCEPCION - CURUZU CUATIA - GOYA - LAVALLE - MERCEDES - SALADAS - SAN ROQUE."
+      ],
+      "cap_url": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_22_0955_cap_es.xml",
+      "content_hash": "3aa8b340d0bfe7373adca7abe163957bb7969c5a89a374aed323b8975be2ffdd",
+      "active": true
+    },
+    {
+      "identifier": "urn:oid:2.49.0.1.32.0.2026.12.22.09.35.00",
+      "sender": "smn@smn.gov.ar",
+      "sent": "2026-12-22T09:35:00-03:00",
+      "status": "Actual",
+      "message_type": "Alert",
+      "feed_type": "avisos_corto_plazo",
+      "event": "TORMENTAS SEVERAS",
+      "headline": "AVISO NARANJA POR TORMENTAS SEVERAS CON LLUVIAS INTENSAS, RAFAGAS Y CAIDA DE GRANIZO",
+      "description": "TORMENTAS SEVERAS CON LLUVIAS INTENSAS, RAFAGAS Y CAIDA DE GRANIZO",
+      "instruction": "Seguí las instrucciones de las autoridades locales. La calma es fundamental en estas situaciones. Permanecé en construcciones cerradas como casas, escuelas o edificios públicos. Evitá circular por calles inundadas o afectadas. Retirá o asegurá objetos que puedan ser arrastrados por el viento. No te refugies debajo de marquesinas, carteles publicitarios, árboles o postes. Mantenete alejado de artefactos eléctricos y evitá el uso de teléfonos con cable. Si estás al aire libre, buscá refugio inmediato en un edificio, casa o vehículo cerrado. Para minimizar el riesgo de ser alcanzado por un rayo, no permanezcas en playas, ríos, lagunas o piletas.",
+      "severity": "Severe",
+      "urgency": "Immediate",
+      "certainty": "Observed",
+      "effective": null,
+      "onset": null,
+      "expires": "2026-12-22T11:35:00-03:00",
+      "areas": [
+        {
+          "description": "CORRIENTES: BERON DE ASTRADA - CONCEPCION - GRAL ALVEAR - GRAL PAZ - ITUZAINGO - MBURUCUYA - MERCEDES - SAN MARTIN - SAN MIGUEL - SANTO TOME. MISIONES: APOSTOLES.",
+          "polygon": [
+            "-28.89,-56.36 -28.30,-58.28 -27.42,-57.42 -27.59,-55.93 -28.13,-55.63 -28.89,-56.36"
+          ],
+          "circle": [],
+          "geocodes": []
+        }
+      ],
+      "area_descriptions": [
+        "CORRIENTES: BERON DE ASTRADA - CONCEPCION - GRAL ALVEAR - GRAL PAZ - ITUZAINGO - MBURUCUYA - MERCEDES - SAN MARTIN - SAN MIGUEL - SANTO TOME. MISIONES: APOSTOLES."
+      ],
+      "cap_url": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_22_0935_cap_es.xml",
+      "content_hash": "7767408ff0e9d52cfc61c69f892d4cd5a2a8a9fa74d2aacee118c0119abb1f80",
+      "active": true
+    },
+    {
+      "identifier": "urn:oid:2.49.0.1.32.0.2026.12.22.09.13.00",
+      "sender": "smn@smn.gov.ar",
+      "sent": "2026-12-22T09:13:00-03:00",
+      "status": "Actual",
+      "message_type": "Alert",
+      "feed_type": "avisos_corto_plazo",
+      "event": "TORMENTAS FUERTES",
+      "headline": "AVISO NARANJA POR TORMENTAS FUERTES CON LLUVIAS INTENSAS, RAFAGAS Y OCASIONAL CAIDA DE GRANIZO",
+      "description": "TORMENTAS FUERTES CON LLUVIAS INTENSAS, RAFAGAS Y OCASIONAL CAIDA DE GRANIZO",
+      "instruction": "Retirá o asegurá objetos que puedan ser arrojados por el viento. Cerrá y alejate de puertas y ventanas. No te refugies debajo de marquesinas, carteles publicitarios, árboles o postes. Permanecé en construcciones cerradas como casas, escuelas o edificios públicos. Desconectá los electrodomésticos y cortá el suministro eléctrico si ingresa agua. Alejate de zonas inundables y no ingreses en calles anegadas. Mantenete alejado de artefactos eléctricos y evitá el uso de teléfonos con cable. Si estás al aire libre, buscá refugio inmediato en un edificio, casa o vehículo cerrado. Para minimizar el riesgo de ser alcanzado por un rayo, no permanezcas en playas, ríos, lagunas o piletas.",
+      "severity": "Severe",
+      "urgency": "Immediate",
+      "certainty": "Observed",
+      "effective": null,
+      "onset": null,
+      "expires": "2026-12-22T11:13:00-03:00",
+      "areas": [
+        {
+          "description": "CORDOBA: CALAMUCHITA - SAN ALBERTO - SAN JAVIER - SANTA MARIA - TERCERO ARRIBA.",
+          "polygon": [
+            "-31.79,-65.06 -32.27,-64.87 -32.24,-64.04 -31.76,-64.09 -31.75,-64.76 -31.79,-65.06"
+          ],
+          "circle": [],
+          "geocodes": []
+        }
+      ],
+      "area_descriptions": [
+        "CORDOBA: CALAMUCHITA - SAN ALBERTO - SAN JAVIER - SANTA MARIA - TERCERO ARRIBA."
+      ],
+      "cap_url": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_22_0913_cap_es.xml",
+      "content_hash": "8e298655fb4a7fe5a6b3ef2f441471621f89acc43baf275e515706c8d5fa2e6f",
+      "active": true
+    },
+    {
+      "identifier": "urn:oid:2.49.0.1.32.0.2026.12.22.07.46.00",
+      "sender": "smn@smn.gov.ar",
+      "sent": "2026-12-22T07:46:00-03:00",
+      "status": "Actual",
+      "message_type": "Alert",
+      "feed_type": "avisos_corto_plazo",
+      "event": "TORMENTAS FUERTES",
+      "headline": "AVISO NARANJA POR TORMENTAS FUERTES CON LLUVIAS INTENSAS",
+      "description": "TORMENTAS FUERTES CON LLUVIAS INTENSAS",
+      "instruction": "Permanecé en construcciones cerradas como casas, escuelas o edificios públicos. Desconectá los electrodomésticos y cortá el suministro eléctrico si ingresa agua. Alejate de zonas inundables y no ingreses en calles anegadas. Mantenete alejado de artefactos eléctricos y evitá el uso de teléfonos con cable. Si estás al aire libre, buscá refugio inmediato en un edificio, casa o vehículo cerrado. Para minimizar el riesgo de ser alcanzado por un rayo, no permanezcas en playas, ríos, lagunas o piletas.",
+      "severity": "Severe",
+      "urgency": "Immediate",
+      "certainty": "Observed",
+      "effective": null,
+      "onset": null,
+      "expires": "2026-12-22T10:46:00-03:00",
+      "areas": [
+        {
+          "description": "CORDOBA: RIO PRIMERO - RIO SECO - SAN JUSTO - TULUMBA.",
+          "polygon": [
+            "-30.95,-63.14 -31.10,-63.19 -31.15,-62.66 -30.73,-61.89 -30.32,-62.32 -30.32,-62.76 -30.59,-63.56 -30.99,-63.53 -30.95,-63.14"
+          ],
+          "circle": [],
+          "geocodes": []
+        }
+      ],
+      "area_descriptions": [
+        "CORDOBA: RIO PRIMERO - RIO SECO - SAN JUSTO - TULUMBA."
+      ],
+      "cap_url": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_22_0746_cap_es.xml",
+      "content_hash": "d6b3f53a55fb403c4440ab5e37231e345107c5e4d6e4b2504bbc48ec2ff7c0da",
       "active": true
     }
   ]
