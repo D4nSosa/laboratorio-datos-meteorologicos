@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 import math
 import sys
+import time
+import urllib.error
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -167,12 +169,29 @@ def merge_snapshot(previous, incoming):
     return merged, True
 
 
-def fetch_payload(timeout=25):
+def fetch_payload(timeout=25, attempts=3, backoff_seconds=2):
+    """Fetch the live SMN feed, retrying transient upstream/network failures."""
     request = Request(URL, headers={"User-Agent": "LaboratorioDatosMeteorologicos/1.0", "Accept": "application/json"})
-    with urlopen(request, timeout=timeout) as response:
-        if response.status != 200:
-            raise RuntimeError(f"SMN respondió HTTP {response.status}")
-        return json.loads(response.read().decode("utf-8"))
+    transient_statuses = {429, 500, 502, 503, 504}
+    for attempt in range(max(1, attempts)):
+        try:
+            with urlopen(request, timeout=timeout) as response:
+                if response.status != 200:
+                    raise RuntimeError(f"SMN respondió HTTP {response.status}")
+                return json.loads(response.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            if exc.code not in transient_statuses or attempt + 1 >= max(1, attempts):
+                raise
+            delay = backoff_seconds * (2 ** attempt)
+            print(f"AVISO: SMN respondió HTTP {exc.code}; reintento en {delay}s ({attempt + 1}/{attempts}).", file=sys.stderr)
+            time.sleep(delay)
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+            if attempt + 1 >= max(1, attempts):
+                raise
+            delay = backoff_seconds * (2 ** attempt)
+            print(f"AVISO: fallo transitorio de red con SMN ({type(exc).__name__}); reintento en {delay}s ({attempt + 1}/{attempts}).", file=sys.stderr)
+            time.sleep(delay)
+    raise RuntimeError("No se pudo obtener una respuesta válida del SMN tras varios intentos.")
 
 
 def main():
@@ -182,7 +201,21 @@ def main():
         previous = json.loads(OUTPUT.read_text(encoding="utf-8")) if OUTPUT.exists() else {}
         payload, changed = merge_snapshot(previous, payload)
     except Exception as exc:
-        print(f"ERROR: no se pudo actualizar SMN: {exc}", file=sys.stderr)
+        # A transient upstream outage must not erase or invalidate the last known snapshot.
+        if OUTPUT.exists():
+            try:
+                previous = json.loads(OUTPUT.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                previous = None
+            if isinstance(previous, dict) and isinstance(previous.get("records"), list) and previous["records"]:
+                print(f"AVISO: no se pudo actualizar SMN ({exc}); se conserva el último snapshot válido.", file=sys.stderr)
+                print(json.dumps({
+                    "status": "stale_preserved",
+                    "station_count": previous.get("station_count", 0),
+                    "record_count": previous.get("record_count", len(previous["records"]))
+                }, ensure_ascii=False))
+                return 0
+        print(f"ERROR: no se pudo actualizar SMN y no existe un snapshot válido para conservar: {exc}", file=sys.stderr)
         return 2
     if not changed:
         print(json.dumps({"status": "unchanged", "station_count": payload.get("station_count", 0), "record_count": payload.get("record_count", 0)}, ensure_ascii=False))
