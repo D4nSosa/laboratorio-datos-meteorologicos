@@ -1,4 +1,8 @@
 import importlib.util
+import contextlib
+import io
+import json
+import tempfile
 import sys
 import unittest
 from datetime import datetime, timezone
@@ -76,6 +80,27 @@ class SMNIngestionTests(unittest.TestCase):
         }])
         self.assertEqual(result["record_count"], 0)
         self.assertEqual(result["skipped"]["invalid_station"], 1)
+
+
+    def test_main_preserves_last_valid_snapshot_when_upstream_is_unavailable(self):
+        previous = {
+            "station_count": 1,
+            "record_count": 1,
+            "records": [{"record_id": "smn:station:air_temperature:2026-12-23T00:00:00Z"}]
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "observaciones-recientes.json"
+            output.write_text(json.dumps(previous), encoding="utf-8")
+            stdout = io.StringIO()
+            stderr = io.StringIO()
+            with unittest.mock.patch.object(module, "OUTPUT", output), \
+                 unittest.mock.patch.object(module, "fetch_payload", side_effect=RuntimeError("HTTP Error 503: Service Unavailable")), \
+                 contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                result = module.main()
+            self.assertEqual(result, 0)
+            self.assertEqual(json.loads(output.read_text(encoding="utf-8")), previous)
+            self.assertIn("stale_preserved", stdout.getvalue())
+            self.assertIn("snapshot válido", stderr.getvalue())
 
 
 if __name__ == "__main__":
