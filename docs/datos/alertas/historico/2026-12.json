@@ -31945,6 +31945,138 @@
         }
       ],
       "content_hash": "3a0a17557ab00827b21425132793e9d39d4142f954e73dfbbe13b0441971641c"
+    },
+    {
+      "identifier": "urn:oid:2.49.0.1.32.0.2026.12.24.20.10.00",
+      "sender": "smn@smn.gov.ar",
+      "sent": "2026-12-24T20:10:00-03:00",
+      "status": "Actual",
+      "message_type": "Alert",
+      "scope": "Public",
+      "references": null,
+      "feed_type": "avisos_corto_plazo",
+      "cap_url": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_24_2010_cap_es.xml",
+      "fetched_at": "2026-12-24T21:18:30Z",
+      "info": [
+        {
+          "language": null,
+          "category": [
+            "Met"
+          ],
+          "event": "TORMENTAS FUERTES",
+          "response_type": [],
+          "urgency": "Immediate",
+          "severity": "Severe",
+          "certainty": "Observed",
+          "effective": null,
+          "onset": null,
+          "expires": "2026-12-24T22:10:00-03:00",
+          "sender_name": "SERVICIO METEOROLOGICO NACIONAL - ARGENTINA",
+          "headline": "AVISO NARANJA POR TORMENTAS FUERTES CON LLUVIAS INTENSAS Y OCASIONAL CAIDA DE GRANIZO",
+          "description": "TORMENTAS FUERTES CON LLUVIAS INTENSAS Y OCASIONAL CAIDA DE GRANIZO",
+          "instruction": "Permanecé en construcciones cerradas como casas, escuelas o edificios públicos. Desconectá los electrodomésticos y cortá el suministro eléctrico si ingresa agua. Alejate de zonas inundables y no ingreses en calles anegadas. Mantenete alejado de artefactos eléctricos y evitá el uso de teléfonos con cable. Si estás al aire libre, buscá refugio inmediato en un edificio, casa o vehículo cerrado. Para minimizar el riesgo de ser alcanzado por un rayo, no permanezcas en playas, ríos, lagunas o piletas.",
+          "web": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_24_2010_cap_es.xml",
+          "areas": [
+            {
+              "description": "TUCUMAN: CHICLIGASTA - CRUZ ALTA - FAMAILLA - J.  B.  ALBERDI - LA COCHA - LEALES - LULES - MONTEROS - RIO CHICO - S.  M.  DE TUCUMAN - SIMOCA.",
+              "polygon": [
+                "-26.84,-65.53 -26.89,-65.18 -27.24,-65.34 -27.66,-65.51 -27.59,-65.91 -27.18,-65.86 -26.84,-65.53"
+              ],
+              "circle": [],
+              "geocodes": []
+            }
+          ]
+        }
+      ],
+      "content_hash": "f36cc13eaecf5547df376696ff9f63c0f143f91573b9e62bc129ef3f1142a996"
+    },
+    {
+      "identifier": "urn:oid:2.49.0.1.32.0.2026.12.24.21.01.00",
+      "sender": "smn@smn.gov.ar",
+      "sent": "2026-12-24T21:01:00-03:00",
+      "status": "Actual",
+      "message_type": "Alert",
+      "scope": "Public",
+      "references": null,
+      "feed_type": "avisos_corto_plazo",
+      "cap_url": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_24_2101_cap_es.xml",
+      "fetched_at": "2026-12-24T21:18:30Z",
+      "info": [
+        {
+          "language": null,
+          "category": [
+            "Met"
+          ],
+          "event": "TORMENTAS FUERTES",
+          "response_type": [],
+          "urgency": "Immediate",
+          "severity": "Severe",
+          "certainty": "Observed",
+          "effective": null,
+          "onset": null,
+          "expires": "2026-12-24T23:01:00-03:00",
+          "sender_name": "SERVICIO METEOROLOGICO NACIONAL - ARGENTINA",
+          "headline": "AVISO NARANJA POR TORMENTAS FUERTES CON LLUVIAS INTENSAS Y OCASIONAL CAIDA DE GRANIZO",
+          "description": "TORMENTAS FUERTES CON LLUVIAS INTENSAS Y OCASIONAL CAIDA DE GRANIZO",
+          "instruction": "Permanecé en construcciones cerradas como casas, escuelas o edificios públicos. Desconectá los electrodomésticos y cortá el suministro eléctrico si ingresa agua. Alejate de zonas inundables y no ingreses en calles anegadas. Mantenete alejado de artefactos eléctricos y evitá el uso de teléfonos con cable. Si estás al aire libre, buscá refugio inmediato en un edificio, casa o vehículo cerrado. Para minimizar el riesgo de ser alcanzado por un rayo, no permanezcas en playas, ríos, lagunas o piletas.",
+          "web": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_24_2101_cap_es.xml",
+          "areas": [
+            {
+              "description": "TUCUMAN: CHICLIGASTA - J.  B.  ALBERDI - LA COCHA - MONTEROS - RIO CHICO. CATAMARCA: AMBATO - ANDALGALA - PACLIN - POMAN - SANTA MARIA.",
+              "polygon": [
+                "-26.96,-65.66 -26.96,-66.06 -27.30,-66.18 -27.84,-66.18 -28.08,-65.51 -27.64,-65.51 -27.59,-65.93 -26.96,-65.66"
+              ],
+              "circle": [],
+              "geocodes": []
+            }
+          ]
+        }
+      ],
+      "content_hash": "126c6b22b04fd7262d8a365d5e52609774d8900b98bd84ee4c0427b042346fbb"
+    },
+    {
+      "identifier": "urn:oid:2.49.0.1.32.0.2026.12.24.21.03.00",
+      "sender": "smn@smn.gov.ar",
+      "sent": "2026-12-24T21:03:00-03:00",
+      "status": "Actual",
+      "message_type": "Alert",
+      "scope": "Public",
+      "references": null,
+      "feed_type": "avisos_corto_plazo",
+      "cap_url": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_24_2103_cap_es.xml",
+      "fetched_at": "2026-12-24T21:18:30Z",
+      "info": [
+        {
+          "language": null,
+          "category": [
+            "Met"
+          ],
+          "event": "TORMENTAS FUERTES",
+          "response_type": [],
+          "urgency": "Immediate",
+          "severity": "Severe",
+          "certainty": "Observed",
+          "effective": null,
+          "onset": null,
+          "expires": "2026-12-24T23:03:00-03:00",
+          "sender_name": "SERVICIO METEOROLOGICO NACIONAL - ARGENTINA",
+          "headline": "AVISO NARANJA POR TORMENTAS FUERTES CON LLUVIAS INTENSAS Y OCASIONAL CAIDA DE GRANIZO",
+          "description": "TORMENTAS FUERTES CON LLUVIAS INTENSAS Y OCASIONAL CAIDA DE GRANIZO",
+          "instruction": "Permanecé en construcciones cerradas como casas, escuelas o edificios públicos. Desconectá los electrodomésticos y cortá el suministro eléctrico si ingresa agua. Alejate de zonas inundables y no ingreses en calles anegadas. Mantenete alejado de artefactos eléctricos y evitá el uso de teléfonos con cable. Si estás al aire libre, buscá refugio inmediato en un edificio, casa o vehículo cerrado. Para minimizar el riesgo de ser alcanzado por un rayo, no permanezcas en playas, ríos, lagunas o piletas.",
+          "web": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_24_2103_cap_es.xml",
+          "areas": [
+            {
+              "description": "SALTA: CAFAYATE - GUACHIPAS - LA CANDELARIA - LA VINIA - METAN - R.  DE LA FRONTERA - SAN CARLOS. TUCUMAN: TRANCAS.",
+              "polygon": [
+                "-25.58,-66.20 -26.07,-66.22 -26.49,-65.19 -25.61,-64.77 -25.58,-66.20"
+              ],
+              "circle": [],
+              "geocodes": []
+            }
+          ]
+        }
+      ],
+      "content_hash": "8d872b167f8d9fbe0a18481b6602b26e6c360674d92d64c1f1c1599d0fc10b21"
     }
   ]
 }
