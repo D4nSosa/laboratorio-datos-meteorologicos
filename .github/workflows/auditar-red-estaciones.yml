@@ -24,7 +24,12 @@ jobs:
         with:
           python-version: "3.12"
       - name: Update public INTA-SIGA station catalogue
+        id: siga_catalogue
+        continue-on-error: true
         run: python scripts/actualizar_catalogo_siga.py
+      - name: Report SIGA catalogue refresh failure without blocking independent audits
+        if: steps.siga_catalogue.outcome == 'failure'
+        run: echo "::warning::No se pudo actualizar el catálogo SIGA; se conserva el catálogo previo y continúa la auditoría AgroClima."
       - name: Audit AgroClima public station pages
         run: python scripts/auditar_estaciones_agroclima.py --workers 3 --timeout 15
       - name: Validate audit parsers
