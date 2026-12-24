@@ -3,13 +3,13 @@
   "method": "same_station_same_valid_time_exact_unit",
   "reference_policy": "quality_controlled_station_observations_only",
   "precipitation_threshold_mm": 1.0,
-  "forecast_records": 25416,
+  "forecast_records": 27792,
   "eligible_station_observations": 0,
   "excluded_observations": 0,
   "paired_samples": 0,
   "skipped_forecasts": {
-    "missing_station_identity": 12960,
-    "no_unique_station_reference": 12456
+    "missing_station_identity": 14400,
+    "no_unique_station_reference": 13392
   },
   "scores": [],
   "limitations": [
@@ -18,7 +18,7 @@
     "La coincidencia espacial exige identidad de estación; no se aproxima una grilla a una estación.",
     "Las métricas de precipitación dependen del umbral declarado y no sustituyen la evaluación probabilística."
   ],
-  "evaluated_at_utc": "2026-12-23T14:01:59.832664Z",
+  "evaluated_at_utc": "2026-12-24T14:05:48.586635Z",
   "status": "awaiting_quality_controlled_station_pairs",
   "observation_catalogs": {
     "canonical_research_records": 0,
