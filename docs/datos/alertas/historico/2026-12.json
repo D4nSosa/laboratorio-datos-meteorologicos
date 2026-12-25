@@ -32385,6 +32385,226 @@
         }
       ],
       "content_hash": "431ffa18a8c9acf56adb2a747dfd68caf555cef8ac22558df0c9556279a5d656"
+    },
+    {
+      "identifier": "urn:oid:2.49.0.1.32.0.2026.12.25.20.10.00",
+      "sender": "smn@smn.gov.ar",
+      "sent": "2026-12-25T20:10:00-03:00",
+      "status": "Actual",
+      "message_type": "Alert",
+      "scope": "Public",
+      "references": null,
+      "feed_type": "avisos_corto_plazo",
+      "cap_url": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_25_2010_cap_es.xml",
+      "fetched_at": "2026-12-25T20:54:00Z",
+      "info": [
+        {
+          "language": null,
+          "category": [
+            "Met"
+          ],
+          "event": "TORMENTAS FUERTES",
+          "response_type": [],
+          "urgency": "Immediate",
+          "severity": "Severe",
+          "certainty": "Observed",
+          "effective": null,
+          "onset": null,
+          "expires": "2026-12-25T21:10:00-03:00",
+          "sender_name": "SERVICIO METEOROLOGICO NACIONAL - ARGENTINA",
+          "headline": "AVISO NARANJA POR TORMENTAS FUERTES CON LLUVIAS INTENSAS, RAFAGAS Y OCASIONAL CAIDA DE GRANIZO",
+          "description": "TORMENTAS FUERTES CON LLUVIAS INTENSAS, RAFAGAS Y OCASIONAL CAIDA DE GRANIZO",
+          "instruction": "Retirá o asegurá objetos que puedan ser arrojados por el viento. Cerrá y alejate de puertas y ventanas. No te refugies debajo de marquesinas, carteles publicitarios, árboles o postes. Permanecé en construcciones cerradas como casas, escuelas o edificios públicos. Desconectá los electrodomésticos y cortá el suministro eléctrico si ingresa agua. Alejate de zonas inundables y no ingreses en calles anegadas. Mantenete alejado de artefactos eléctricos y evitá el uso de teléfonos con cable. Si estás al aire libre, buscá refugio inmediato en un edificio, casa o vehículo cerrado. Para minimizar el riesgo de ser alcanzado por un rayo, no permanezcas en playas, ríos, lagunas o piletas.",
+          "web": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_25_2010_cap_es.xml",
+          "areas": [
+            {
+              "description": "SAN LUIS: AYACUCHO - BELGRANO - LDOR GRAL SAN MARTIN.",
+              "polygon": [
+                "-32.65,-66.44 -32.36,-66.37 -32.37,-65.46 -32.73,-65.47 -32.65,-66.44"
+              ],
+              "circle": [],
+              "geocodes": []
+            }
+          ]
+        }
+      ],
+      "content_hash": "6695d3679783e7331fcacd19b888044dd51e61dfea27f3091c9754102bb2ed0c"
+    },
+    {
+      "identifier": "urn:oid:2.49.0.1.32.0.2026.12.25.20.14.00",
+      "sender": "smn@smn.gov.ar",
+      "sent": "2026-12-25T20:14:00-03:00",
+      "status": "Actual",
+      "message_type": "Alert",
+      "scope": "Public",
+      "references": null,
+      "feed_type": "avisos_corto_plazo",
+      "cap_url": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_25_2014_cap_es.xml",
+      "fetched_at": "2026-12-25T20:54:00Z",
+      "info": [
+        {
+          "language": null,
+          "category": [
+            "Met"
+          ],
+          "event": "TORMENTAS FUERTES",
+          "response_type": [],
+          "urgency": "Immediate",
+          "severity": "Severe",
+          "certainty": "Observed",
+          "effective": null,
+          "onset": null,
+          "expires": "2026-12-25T22:14:00-03:00",
+          "sender_name": "SERVICIO METEOROLOGICO NACIONAL - ARGENTINA",
+          "headline": "AVISO NARANJA POR TORMENTAS FUERTES CON LLUVIAS INTENSAS, RAFAGAS Y OCASIONAL CAIDA DE GRANIZO",
+          "description": "TORMENTAS FUERTES CON LLUVIAS INTENSAS, RAFAGAS Y OCASIONAL CAIDA DE GRANIZO",
+          "instruction": "Retirá o asegurá objetos que puedan ser arrojados por el viento. Cerrá y alejate de puertas y ventanas. No te refugies debajo de marquesinas, carteles publicitarios, árboles o postes. Permanecé en construcciones cerradas como casas, escuelas o edificios públicos. Desconectá los electrodomésticos y cortá el suministro eléctrico si ingresa agua. Alejate de zonas inundables y no ingreses en calles anegadas. Mantenete alejado de artefactos eléctricos y evitá el uso de teléfonos con cable. Si estás al aire libre, buscá refugio inmediato en un edificio, casa o vehículo cerrado. Para minimizar el riesgo de ser alcanzado por un rayo, no permanezcas en playas, ríos, lagunas o piletas.",
+          "web": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_25_2014_cap_es.xml",
+          "areas": [
+            {
+              "description": "MENDOZA: GRAL ALVEAR. SAN LUIS: GDOR DUPUY.",
+              "polygon": [
+                "-35.73,-66.86 -34.75,-66.63 -34.89,-65.14 -35.99,-65.16 -35.73,-66.86"
+              ],
+              "circle": [],
+              "geocodes": []
+            }
+          ]
+        }
+      ],
+      "content_hash": "1c4ea0f8470ac0bdbb1dc70328e35d27d673547acddec51a29a61f21f1ee0f82"
+    },
+    {
+      "identifier": "urn:oid:2.49.0.1.32.0.2026.12.25.20.31.00",
+      "sender": "smn@smn.gov.ar",
+      "sent": "2026-12-25T20:31:00-03:00",
+      "status": "Actual",
+      "message_type": "Alert",
+      "scope": "Public",
+      "references": null,
+      "feed_type": "avisos_corto_plazo",
+      "cap_url": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_25_2031_cap_es.xml",
+      "fetched_at": "2026-12-25T20:54:00Z",
+      "info": [
+        {
+          "language": null,
+          "category": [
+            "Met"
+          ],
+          "event": "TORMENTAS FUERTES",
+          "response_type": [],
+          "urgency": "Immediate",
+          "severity": "Severe",
+          "certainty": "Observed",
+          "effective": null,
+          "onset": null,
+          "expires": "2026-12-25T22:31:00-03:00",
+          "sender_name": "SERVICIO METEOROLOGICO NACIONAL - ARGENTINA",
+          "headline": "AVISO NARANJA POR TORMENTAS FUERTES CON LLUVIAS INTENSAS, RAFAGAS Y CAIDA DE GRANIZO",
+          "description": "TORMENTAS FUERTES CON LLUVIAS INTENSAS, RAFAGAS Y CAIDA DE GRANIZO",
+          "instruction": "Retirá o asegurá objetos que puedan ser arrojados por el viento. Cerrá y alejate de puertas y ventanas. No te refugies debajo de marquesinas, carteles publicitarios, árboles o postes. Permanecé en construcciones cerradas como casas, escuelas o edificios públicos. Desconectá los electrodomésticos y cortá el suministro eléctrico si ingresa agua. Alejate de zonas inundables y no ingreses en calles anegadas. Mantenete alejado de artefactos eléctricos y evitá el uso de teléfonos con cable. Si estás al aire libre, buscá refugio inmediato en un edificio, casa o vehículo cerrado. Para minimizar el riesgo de ser alcanzado por un rayo, no permanezcas en playas, ríos, lagunas o piletas.",
+          "web": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_25_2031_cap_es.xml",
+          "areas": [
+            {
+              "description": "LA RIOJA: GRAL JUAN F.  QUIROGA - GRAL OCAMPO.",
+              "polygon": [
+                "-31.05,-66.74 -30.77,-66.74 -30.79,-66.02 -31.24,-66.07 -31.07,-66.45 -31.05,-66.74"
+              ],
+              "circle": [],
+              "geocodes": []
+            }
+          ]
+        }
+      ],
+      "content_hash": "11eeeee4ca5f53fba0352558eb563d853f8ed13d1abb2af1ee5a4f0a65341e39"
+    },
+    {
+      "identifier": "urn:oid:2.49.0.1.32.0.2026.12.25.20.40.00",
+      "sender": "smn@smn.gov.ar",
+      "sent": "2026-12-25T20:40:00-03:00",
+      "status": "Actual",
+      "message_type": "Alert",
+      "scope": "Public",
+      "references": null,
+      "feed_type": "avisos_corto_plazo",
+      "cap_url": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_25_2040_cap_es.xml",
+      "fetched_at": "2026-12-25T20:54:00Z",
+      "info": [
+        {
+          "language": null,
+          "category": [
+            "Met"
+          ],
+          "event": "TORMENTAS FUERTES",
+          "response_type": [],
+          "urgency": "Immediate",
+          "severity": "Severe",
+          "certainty": "Observed",
+          "effective": null,
+          "onset": null,
+          "expires": "2026-12-25T21:40:00-03:00",
+          "sender_name": "SERVICIO METEOROLOGICO NACIONAL - ARGENTINA",
+          "headline": "AVISO NARANJA POR TORMENTAS FUERTES CON LLUVIAS INTENSAS Y OCASIONAL CAIDA DE GRANIZO",
+          "description": "TORMENTAS FUERTES CON LLUVIAS INTENSAS Y OCASIONAL CAIDA DE GRANIZO",
+          "instruction": "Permanecé en construcciones cerradas como casas, escuelas o edificios públicos. Desconectá los electrodomésticos y cortá el suministro eléctrico si ingresa agua. Alejate de zonas inundables y no ingreses en calles anegadas. Mantenete alejado de artefactos eléctricos y evitá el uso de teléfonos con cable. Si estás al aire libre, buscá refugio inmediato en un edificio, casa o vehículo cerrado. Para minimizar el riesgo de ser alcanzado por un rayo, no permanezcas en playas, ríos, lagunas o piletas.",
+          "web": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_25_2040_cap_es.xml",
+          "areas": [
+            {
+              "description": "BUENOS AIRES: 25 DE MAYO - CANUELAS - CHIVILCOY - GRAL LAS HERAS - LOBOS - MERCEDES - NAVARRO - ROQUE PEREZ - S.  M.  DEL MONTE - SUIPACHA.",
+              "polygon": [
+                "-35.23,-59.87 -34.85,-59.95 -34.79,-59.22 -35.16,-58.86 -35.52,-59.00 -35.23,-59.87"
+              ],
+              "circle": [],
+              "geocodes": []
+            }
+          ]
+        }
+      ],
+      "content_hash": "8de21a706115b7bb2d0e5dbbb352b0cba9d68c7fd79a9c0dd329eaa2777e6a1d"
+    },
+    {
+      "identifier": "urn:oid:2.49.0.1.32.0.2026.12.25.20.44.00",
+      "sender": "smn@smn.gov.ar",
+      "sent": "2026-12-25T20:44:00-03:00",
+      "status": "Actual",
+      "message_type": "Alert",
+      "scope": "Public",
+      "references": null,
+      "feed_type": "avisos_corto_plazo",
+      "cap_url": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_25_2044_cap_es.xml",
+      "fetched_at": "2026-12-25T20:54:00Z",
+      "info": [
+        {
+          "language": null,
+          "category": [
+            "Met"
+          ],
+          "event": "TORMENTAS FUERTES",
+          "response_type": [],
+          "urgency": "Immediate",
+          "severity": "Severe",
+          "certainty": "Observed",
+          "effective": null,
+          "onset": null,
+          "expires": "2026-12-25T21:44:00-03:00",
+          "sender_name": "SERVICIO METEOROLOGICO NACIONAL - ARGENTINA",
+          "headline": "AVISO NARANJA POR TORMENTAS FUERTES CON LLUVIAS INTENSAS, RAFAGAS Y OCASIONAL CAIDA DE GRANIZO",
+          "description": "TORMENTAS FUERTES CON LLUVIAS INTENSAS, RAFAGAS Y OCASIONAL CAIDA DE GRANIZO",
+          "instruction": "Retirá o asegurá objetos que puedan ser arrojados por el viento. Cerrá y alejate de puertas y ventanas. No te refugies debajo de marquesinas, carteles publicitarios, árboles o postes. Permanecé en construcciones cerradas como casas, escuelas o edificios públicos. Desconectá los electrodomésticos y cortá el suministro eléctrico si ingresa agua. Alejate de zonas inundables y no ingreses en calles anegadas. Mantenete alejado de artefactos eléctricos y evitá el uso de teléfonos con cable. Si estás al aire libre, buscá refugio inmediato en un edificio, casa o vehículo cerrado. Para minimizar el riesgo de ser alcanzado por un rayo, no permanezcas en playas, ríos, lagunas o piletas.",
+          "web": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_25_2044_cap_es.xml",
+          "areas": [
+            {
+              "description": "SANTA FE: GRAL LOPEZ. BUENOS AIRES: FLORENTINO AMEGHINO - GRAL ARENALES - GRAL PINTO - GRAL VILLEGAS - JUNIN - L.  N.  ALEM - LINCOLN.",
+              "polygon": [
+                "-34.71,-62.40 -34.19,-62.39 -34.08,-61.32 -34.39,-61.13 -34.75,-61.25 -34.71,-62.40"
+              ],
+              "circle": [],
+              "geocodes": []
+            }
+          ]
+        }
+      ],
+      "content_hash": "4bdc81e895cce8cb914ecf87e3a7222bcf4876fa58372cc4b336987efe86d813"
     }
   ]
 }
