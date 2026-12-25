@@ -1,54 +1,54 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-24T21:18:30Z",
+  "generated_at": "2026-12-25T01:31:06Z",
   "source": "Servicio Meteorológico Nacional · CAP/RSS oficial",
   "feeds": {
     "alertas": "https://ssl.smn.gob.ar/CAP/AR.php",
     "avisos_corto_plazo": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/rss_acpCAP.xml"
   },
   "status": "ok",
-  "last_checked_at": "2026-12-24T21:18:30Z",
+  "last_checked_at": "2026-12-25T01:31:06Z",
   "errors": [],
-  "active_count": 3,
+  "active_count": 2,
   "alerts": [
     {
-      "identifier": "urn:oid:2.49.0.1.32.0.2026.12.24.21.03.00",
+      "identifier": "urn:oid:2.49.0.1.32.0.2026.12.25.01.15.00",
       "sender": "smn@smn.gov.ar",
-      "sent": "2026-12-24T21:03:00-03:00",
+      "sent": "2026-12-25T01:15:00-03:00",
       "status": "Actual",
       "message_type": "Alert",
       "feed_type": "avisos_corto_plazo",
       "event": "TORMENTAS FUERTES",
-      "headline": "AVISO NARANJA POR TORMENTAS FUERTES CON LLUVIAS INTENSAS Y OCASIONAL CAIDA DE GRANIZO",
-      "description": "TORMENTAS FUERTES CON LLUVIAS INTENSAS Y OCASIONAL CAIDA DE GRANIZO",
+      "headline": "AVISO NARANJA POR TORMENTAS FUERTES CON LLUVIAS INTENSAS",
+      "description": "TORMENTAS FUERTES CON LLUVIAS INTENSAS",
       "instruction": "Permanecé en construcciones cerradas como casas, escuelas o edificios públicos. Desconectá los electrodomésticos y cortá el suministro eléctrico si ingresa agua. Alejate de zonas inundables y no ingreses en calles anegadas. Mantenete alejado de artefactos eléctricos y evitá el uso de teléfonos con cable. Si estás al aire libre, buscá refugio inmediato en un edificio, casa o vehículo cerrado. Para minimizar el riesgo de ser alcanzado por un rayo, no permanezcas en playas, ríos, lagunas o piletas.",
       "severity": "Severe",
       "urgency": "Immediate",
       "certainty": "Observed",
       "effective": null,
       "onset": null,
-      "expires": "2026-12-24T23:03:00-03:00",
+      "expires": "2026-12-25T03:15:00-03:00",
       "areas": [
         {
-          "description": "SALTA: CAFAYATE - GUACHIPAS - LA CANDELARIA - LA VINIA - METAN - R.  DE LA FRONTERA - SAN CARLOS. TUCUMAN: TRANCAS.",
+          "description": "JUJUY: DR MANUEL BELGRANO - EL CARMEN - PALPALA - SAN ANTONIO - SAN PEDRO - SANTA BARBARA. SALTA: ANTA - CERRILLOS - GRAL GUEMES - LA CALDERA - SALTA.",
           "polygon": [
-            "-25.58,-66.20 -26.07,-66.22 -26.49,-65.19 -25.61,-64.77 -25.58,-66.20"
+            "-24.05,-65.43 -24.91,-65.52 -24.99,-64.99 -24.98,-64.72 -24.21,-64.66 -24.07,-65.03 -24.05,-65.43"
           ],
           "circle": [],
           "geocodes": []
         }
       ],
       "area_descriptions": [
-        "SALTA: CAFAYATE - GUACHIPAS - LA CANDELARIA - LA VINIA - METAN - R.  DE LA FRONTERA - SAN CARLOS. TUCUMAN: TRANCAS."
+        "JUJUY: DR MANUEL BELGRANO - EL CARMEN - PALPALA - SAN ANTONIO - SAN PEDRO - SANTA BARBARA. SALTA: ANTA - CERRILLOS - GRAL GUEMES - LA CALDERA - SALTA."
       ],
-      "cap_url": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_24_2103_cap_es.xml",
-      "content_hash": "8d872b167f8d9fbe0a18481b6602b26e6c360674d92d64c1f1c1599d0fc10b21",
+      "cap_url": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_25_0115_cap_es.xml",
+      "content_hash": "a84a45177dd0167d39fd6958af05619756bee48d53741278dac84f080fb081c1",
       "active": true
     },
     {
-      "identifier": "urn:oid:2.49.0.1.32.0.2026.12.24.21.01.00",
+      "identifier": "urn:oid:2.49.0.1.32.0.2026.12.25.00.01.00",
       "sender": "smn@smn.gov.ar",
-      "sent": "2026-12-24T21:01:00-03:00",
+      "sent": "2026-12-25T00:01:00-03:00",
       "status": "Actual",
       "message_type": "Alert",
       "feed_type": "avisos_corto_plazo",
@@ -61,56 +61,22 @@
       "certainty": "Observed",
       "effective": null,
       "onset": null,
-      "expires": "2026-12-24T23:01:00-03:00",
+      "expires": "2026-12-25T02:01:00-03:00",
       "areas": [
         {
-          "description": "TUCUMAN: CHICLIGASTA - J.  B.  ALBERDI - LA COCHA - MONTEROS - RIO CHICO. CATAMARCA: AMBATO - ANDALGALA - PACLIN - POMAN - SANTA MARIA.",
+          "description": "TUCUMAN: BURRUYACU - CRUZ ALTA - FAMAILLA - LEALES - LULES - S.  M.  DE TUCUMAN - SIMOCA - TAFI VIEJO - YERBA BUENA.",
           "polygon": [
-            "-26.96,-65.66 -26.96,-66.06 -27.30,-66.18 -27.84,-66.18 -28.08,-65.51 -27.64,-65.51 -27.59,-65.93 -26.96,-65.66"
+            "-26.68,-65.34 -26.87,-65.29 -27.27,-65.41 -27.35,-65.14 -27.31,-64.98 -26.99,-64.84 -26.75,-64.86 -26.66,-65.11 -26.68,-65.34"
           ],
           "circle": [],
           "geocodes": []
         }
       ],
       "area_descriptions": [
-        "TUCUMAN: CHICLIGASTA - J.  B.  ALBERDI - LA COCHA - MONTEROS - RIO CHICO. CATAMARCA: AMBATO - ANDALGALA - PACLIN - POMAN - SANTA MARIA."
+        "TUCUMAN: BURRUYACU - CRUZ ALTA - FAMAILLA - LEALES - LULES - S.  M.  DE TUCUMAN - SIMOCA - TAFI VIEJO - YERBA BUENA."
       ],
-      "cap_url": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_24_2101_cap_es.xml",
-      "content_hash": "126c6b22b04fd7262d8a365d5e52609774d8900b98bd84ee4c0427b042346fbb",
-      "active": true
-    },
-    {
-      "identifier": "urn:oid:2.49.0.1.32.0.2026.12.24.20.10.00",
-      "sender": "smn@smn.gov.ar",
-      "sent": "2026-12-24T20:10:00-03:00",
-      "status": "Actual",
-      "message_type": "Alert",
-      "feed_type": "avisos_corto_plazo",
-      "event": "TORMENTAS FUERTES",
-      "headline": "AVISO NARANJA POR TORMENTAS FUERTES CON LLUVIAS INTENSAS Y OCASIONAL CAIDA DE GRANIZO",
-      "description": "TORMENTAS FUERTES CON LLUVIAS INTENSAS Y OCASIONAL CAIDA DE GRANIZO",
-      "instruction": "Permanecé en construcciones cerradas como casas, escuelas o edificios públicos. Desconectá los electrodomésticos y cortá el suministro eléctrico si ingresa agua. Alejate de zonas inundables y no ingreses en calles anegadas. Mantenete alejado de artefactos eléctricos y evitá el uso de teléfonos con cable. Si estás al aire libre, buscá refugio inmediato en un edificio, casa o vehículo cerrado. Para minimizar el riesgo de ser alcanzado por un rayo, no permanezcas en playas, ríos, lagunas o piletas.",
-      "severity": "Severe",
-      "urgency": "Immediate",
-      "certainty": "Observed",
-      "effective": null,
-      "onset": null,
-      "expires": "2026-12-24T22:10:00-03:00",
-      "areas": [
-        {
-          "description": "TUCUMAN: CHICLIGASTA - CRUZ ALTA - FAMAILLA - J.  B.  ALBERDI - LA COCHA - LEALES - LULES - MONTEROS - RIO CHICO - S.  M.  DE TUCUMAN - SIMOCA.",
-          "polygon": [
-            "-26.84,-65.53 -26.89,-65.18 -27.24,-65.34 -27.66,-65.51 -27.59,-65.91 -27.18,-65.86 -26.84,-65.53"
-          ],
-          "circle": [],
-          "geocodes": []
-        }
-      ],
-      "area_descriptions": [
-        "TUCUMAN: CHICLIGASTA - CRUZ ALTA - FAMAILLA - J.  B.  ALBERDI - LA COCHA - LEALES - LULES - MONTEROS - RIO CHICO - S.  M.  DE TUCUMAN - SIMOCA."
-      ],
-      "cap_url": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_24_2010_cap_es.xml",
-      "content_hash": "f36cc13eaecf5547df376696ff9f63c0f143f91573b9e62bc129ef3f1142a996",
+      "cap_url": "https://ssl.smn.gob.ar/feeds/CAP/avisocortoplazo/2026_12_25_0001_cap_es.xml",
+      "content_hash": "3a5835e43ed43af61d079cae77fddde8583fe809e350e2a91b2cde113a927101",
       "active": true
     }
   ]
